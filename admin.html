@@ -616,19 +616,18 @@
             else if(sectionId === 'passwordSection') loadSystemPasswords();
         }
 
-        // دالة توليد رقم الصف مع الحرف (مثل 3A, 3B .. أو 1A للمدرس والطالب)
         function getShortGradePrefix(gradeName) {
-            if (!gradeName) return "الفصل";
-            if (gradeName.includes("الأول الابتدائي")) return "1P";
-            if (gradeName.includes("الثاني الابتدائي")) return "2P";
-            if (gradeName.includes("الثالث الابتدائي")) return "3P";
-            if (gradeName.includes("الرابع الابتدائي")) return "4P";
-            if (gradeName.includes("الخامس الابتدائي")) return "5P";
-            if (gradeName.includes("السادس الابتدائي")) return "6P";
-            if (gradeName.includes("الصف الأول الإعدادي") || gradeName.includes("الأول الإعدادي")) return "1";
-            if (gradeName.includes("الصف الثاني الإعدادي") || gradeName.includes("الثاني الإعدادي")) return "2";
-            if (gradeName.includes("الصف الثالث الإعدادي") || gradeName.includes("الثالث الإعدادي")) return "3";
-            return "فصل";
+            if (!gradeName) return "";
+            if (gradeName.includes("الأول الابتدائي")) return "1";
+            if (gradeName.includes("الثاني الابتدائي")) return "2";
+            if (gradeName.includes("الثالث الابتدائي")) return "3";
+            if (gradeName.includes("الرابع الابتدائي")) return "4";
+            if (gradeName.includes("الخامس الابتدائي")) return "5";
+            if (gradeName.includes("السادس الابتدائي")) return "6";
+            if (gradeName.includes("الأول الإعدادي")) return "1";
+            if (gradeName.includes("الثاني الإعدادي")) return "2";
+            if (gradeName.includes("الثالث الإعدادي")) return "3";
+            return "";
         }
 
         function onAdminGradeChange() {
@@ -653,9 +652,7 @@
 
             sections.forEach(sec => {
                 const opt = document.createElement('option');
-                // القيمة تخزن متطابقة مع صفحة الطالب: "الصف الثالث الإعدادي - A"
                 opt.value = `${grade} - ${sec}`;
-                // التنسيق المعروض للمدرس بشكل مختصر ومرتب: 3A, 3B ...
                 opt.textContent = `${shortNum}${sec} (فصل ${sec})`;
                 classSelect.appendChild(opt);
             });
@@ -1105,7 +1102,6 @@
                     document.getElementById('adminGradeSelect').value = loggedInTeacher.grade || '';
                     onAdminGradeChange();
                     
-                    // إخفاء الأقسام غير المتاحة للمدرس
                     document.getElementById('menuNews').style.display = 'none';
                     document.getElementById('menuTeachersAdmin').style.display = 'none';
                     document.getElementById('menuControl').style.display = 'none';
