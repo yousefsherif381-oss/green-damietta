@@ -613,17 +613,31 @@
             document.getElementById('sidebarOverlay').classList.remove('active');
         }
 
+        function getShortGradePrefix(gradeName) {
+            if (!gradeName) return "";
+            if (gradeName.includes("الأول الابتدائي")) return "1P";
+            if (gradeName.includes("الثاني الابتدائي")) return "2P";
+            if (gradeName.includes("الثالث الابتدائي")) return "3P";
+            if (gradeName.includes("الرابع الابتدائي")) return "4P";
+            if (gradeName.includes("الخامس الابتدائي")) return "5P";
+            if (gradeName.includes("السادس الابتدائي")) return "6P";
+            if (gradeName.includes("الأول الإعدادي")) return "1";
+            if (gradeName.includes("الثاني الإعدادي")) return "2";
+            if (gradeName.includes("الثالث الإعدادي")) return "3";
+            return "";
+        }
+
         function updateClassRoomsList() {
             const grade = document.getElementById('signUpGrade').value;
             const classSelect = document.getElementById('signUpClassRoom');
             classSelect.innerHTML = '';
             
-            // توليد الفصول تلقائياً مرتبطة بالصف (مثال: الصف الثالث الإعدادي - A) لتتطابق تماماً مع لوحة التحكم
+            const shortNum = getShortGradePrefix(grade);
             const sections = ['A', 'B', 'C', 'D', 'E'];
             sections.forEach(sec => {
                 const opt = document.createElement('option');
                 opt.value = `${grade} - ${sec}`;
-                opt.textContent = `${grade} (فصل ${sec})`;
+                opt.textContent = `${shortNum}${sec} (فصل ${sec})`;
                 classSelect.appendChild(opt);
             });
         }
@@ -829,35 +843,41 @@
             const idLower = identifier.toLowerCase();
 
             db.ref('adminConfig').once('value').then(adminSnap => {
-                const raw = adminSnap.val();
-                const config = raw || {
-                    usernameAdmin: 'admin', pass: '1234',
-                    usernameControl: 'control', passControl: '1234',
-                    usernameAttendance: 'attendance', passAttendance: '1234'
+                const config = adminSnap.val() || { 
+                    usernameAdmin: 'admin', pass: '1234', 
+                    usernameControl: 'control', passControl: '1234', 
+                    usernameAttendance: 'attendance', passAttendance: '1234' 
                 };
 
-                // مقارنة آمنة: تحويل لنص + إزالة المسافات (فايربيز بيحفظ الأرقام كـ number)
-                const norm = v => (v === undefined || v === null) ? '' : String(v).trim();
-                const sameUser = (stored, fallback) => idLower === (norm(stored) || fallback).toLowerCase();
-
-                const roles = [
-                    { user: config.usernameAdmin, userDef: 'admin', pass: config.pass, perm: 'admin',
-                      ok: "مرحباً بك في لوحة الإدارة العامة 🔓", bad: "كلمة مرور الإدارة غير صحيحة ❌", missing: "كلمة مرور الإدارة غير مسجلة في Firebase" },
-                    { user: config.usernameControl, userDef: 'control', pass: config.passControl, perm: 'control',
-                      ok: "مرحباً بك في كنترول المدرسة 🏆", bad: "كلمة مرور الكنترول غير صحيحة ❌", missing: "كلمة مرور الكنترول غير مسجلة في Firebase" },
-                    { user: config.usernameAttendance, userDef: 'attendance', pass: config.passAttendance, perm: 'attendance',
-                      ok: "مرحباً بك في شؤون الطلاب 👥", bad: "كلمة مرور شؤون الطلاب غير صحيحة ❌", missing: "كلمة مرور شؤون الطلاب غير مسجلة في Firebase" }
-                ];
-
-                for (const r of roles) {
-                    if (!sameUser(r.user, r.userDef)) continue;
-                    if (!norm(r.pass)) { showToast(r.missing, "⚠️"); return; }
-                    if (norm(password) === norm(r.pass)) {
-                        showToast(r.ok, "✅");
-                        localStorage.setItem('adminPermission', r.perm);
+                if (idLower === (config.usernameAdmin || 'admin').toLowerCase()) {
+                    if (password === config.pass) {
+                        showToast("مرحباً بك في لوحة الإدارة العامة 🔓", "✅");
+                        localStorage.setItem('adminPermission', 'admin');
                         setTimeout(() => { window.location.href = 'admin.html'; }, 800);
                     } else {
-                        showToast(r.bad, "⚠️");
+                        showToast("كلمة مرور الإدارة غير صحيحة ❌", "⚠️");
+                    }
+                    return;
+                }
+
+                if (idLower === (config.usernameControl || 'control').toLowerCase()) {
+                    if (password === config.passControl) {
+                        showToast("مرحباً بك في كنترول المدرسة 🏆", "✅");
+                        localStorage.setItem('adminPermission', 'control');
+                        setTimeout(() => { window.location.href = 'admin.html'; }, 800);
+                    } else {
+                        showToast("كلمة مرور الكنترول غير صحيحة ❌", "⚠️");
+                    }
+                    return;
+                }
+
+                if (idLower === (config.usernameAttendance || 'attendance').toLowerCase()) {
+                    if (password === config.passAttendance) {
+                        showToast("مرحباً بك في شؤون الطلاب 👥", "✅");
+                        localStorage.setItem('adminPermission', 'attendance');
+                        setTimeout(() => { window.location.href = 'admin.html'; }, 800);
+                    } else {
+                        showToast("كلمة مرور شؤون الطلاب غير صحيحة ❌", "⚠️");
                     }
                     return;
                 }
@@ -881,7 +901,7 @@
                     });
 
                     if (foundUser) {
-                        if (String(foundUser.password === undefined || foundUser.password === null ? '' : foundUser.password).trim() === password) {
+                        if (foundUser.password === password) {
                             currentUser = foundUser;
                             currentUserKey = foundKey;
                             localStorage.setItem('currentUserKey', foundKey);
