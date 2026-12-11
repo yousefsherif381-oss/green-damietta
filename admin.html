@@ -1077,7 +1077,7 @@
         }
 
         function fetchAllStudents() {
-            db.ref('users').once('value').then(snap => {
+            return db.ref('users').once('value').then(snap => {
                 allStudentsCache = [];
                 snap.forEach(child => {
                     const u = child.val();
@@ -1085,15 +1085,17 @@
                         allStudentsCache.push({ key: child.key, ...u });
                     }
                 });
+                loadStudentsForControl();
+                loadStudentsForAttendance();
             });
         }
 
         window.onload = function() {
-            fetchAllStudents();
             loadAdminNews();
 
             const permission = localStorage.getItem('adminPermission');
             if (permission === 'teacher') {
+                fetchAllStudents();
                 loggedInTeacher = JSON.parse(localStorage.getItem('teacherData') || 'null');
                 if (loggedInTeacher) {
                     document.getElementById('sidebarTitleText').textContent = `👨‍🏫 ${loggedInTeacher.fullName}`;
@@ -1121,6 +1123,7 @@
                 document.getElementById('menuTickets').style.display = 'none';
                 document.getElementById('menuPassword').style.display = 'none';
                 switchAdminSection('controlSection', document.getElementById('menuControl'));
+                fetchAllStudents();
             } else if (permission === 'attendance') {
                 document.getElementById('menuNews').style.display = 'none';
                 document.getElementById('menuTeachersAdmin').style.display = 'none';
@@ -1130,6 +1133,9 @@
                 document.getElementById('menuTickets').style.display = 'none';
                 document.getElementById('menuPassword').style.display = 'none';
                 switchAdminSection('attendanceSection', document.getElementById('menuAttendance'));
+                fetchAllStudents();
+            } else {
+                fetchAllStudents();
             }
         };
     </script>
