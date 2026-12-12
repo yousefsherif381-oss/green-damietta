@@ -174,6 +174,25 @@
         .new-tag { display: inline-block; background: #EF4444; color: #fff; font-size: 11px; font-weight: 900; padding: 2px 9px; border-radius: 999px; margin-right: 8px; vertical-align: middle; }
         @media (max-width: 480px) { .dash-grid { grid-template-columns: 1fr 1fr; gap: 10px; } .dash-card { padding: 14px 12px; } .dash-val { font-size: 15px; } }
 
+
+        /* ===== هيكل التحميل ===== */
+        .sk-card { background: rgba(255,255,255,0.85); border-radius: 20px; padding: 24px; margin-bottom: 16px; }
+        .sk-line { height: 14px; border-radius: 8px; margin-bottom: 12px; background: linear-gradient(90deg,#E2E8F0 25%,#F1F5F9 50%,#E2E8F0 75%); background-size: 200% 100%; animation: skShimmer 1.3s linear infinite; }
+        .sk-line.w60 { width: 60%; } .sk-line.w40 { width: 40%; } .sk-line.w90 { width: 90%; } .sk-line.h20 { height: 20px; }
+        @keyframes skShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+        @media (prefers-reduced-motion: reduce) { .sk-line { animation: none; } }
+        /* ===== رسم الدرجات ===== */
+        .gchart { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 16px; padding: 16px; margin-bottom: 18px; }
+        .gchart-title { font-size: 14px; font-weight: 900; color: var(--primary-dark); margin-bottom: 12px; }
+        .gbar-row { display: grid; grid-template-columns: minmax(90px, 28%) 1fr 48px; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .gbar-name { font-size: 13px; font-weight: 800; color: var(--text-dark); overflow-wrap: anywhere; }
+        .gbar-track { height: 14px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+        .gbar-fill { height: 100%; border-radius: 999px; width: 0; transition: width .8s cubic-bezier(.16,1,.3,1); }
+        .gbar-fill.g { background: linear-gradient(90deg,#10B981,#059669); } .gbar-fill.y { background: linear-gradient(90deg,#FBBF24,#F59E0B); } .gbar-fill.r { background: linear-gradient(90deg,#F87171,#DC2626); }
+        .gbar-val { font-size: 13px; font-weight: 900; color: var(--text-dark); text-align: left; direction: ltr; }
+        .gchart-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--text-muted); margin-top: 6px; }
+        .gchart-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-left: 5px; vertical-align: middle; }
+
         .news-card { display: block; }
 
         .news-card:hover, .view-section:hover {
@@ -261,6 +280,26 @@
             .header-actions { width: 100%; justify-content: center; }
         }
         #termResultPanel { display:none; margin-bottom:18px; background:#F0F9FF; border:2px solid #BAE6FD; border-radius:16px; padding:16px; }
+
+        /* ===== طباعة شهادة النتيجة ===== */
+        .term-print-btn { display:none; margin:12px auto 0; padding:10px 22px; border:none; border-radius:12px; background:var(--primary); color:#fff; font-weight:800; font-size:14px; cursor:pointer; }
+        .term-print-btn:hover { background:var(--primary-dark); }
+        #printCert { display:none; }
+        @media print {
+            body > *:not(#printCert) { display:none !important; }
+            body { background:#fff !important; animation:none !important; }
+            #printCert { display:block !important; direction:rtl; color:#000; font-family:'Cairo',sans-serif; padding:24px; }
+            #printCert .pc-head { text-align:center; border-bottom:3px double #0369A1; padding-bottom:12px; margin-bottom:18px; }
+            #printCert .pc-school { font-size:22px; font-weight:900; color:#0369A1; }
+            #printCert .pc-title { font-size:18px; font-weight:800; margin-top:6px; }
+            #printCert .pc-meta { display:flex; justify-content:space-between; gap:12px; margin-bottom:14px; font-size:14px; }
+            #printCert table { width:100%; border-collapse:collapse; }
+            #printCert th, #printCert td { border:1px solid #333; padding:8px 10px; font-size:14px; text-align:right; }
+            #printCert th { background:#E0F2FE; color:#000 !important; width:45%; }
+            #printCert td { color:#000 !important; background:#fff !important; }
+            #printCert .pc-foot { margin-top:30px; display:flex; justify-content:space-between; font-size:13px; color:#333; }
+            @page { size:A4; margin:14mm; }
+        }
         #termResultPanel h3 { font-size:16px; font-weight:900; color:var(--primary-dark); margin-bottom:10px; }
         .sidebar-item.off { opacity: .45; filter: grayscale(1); cursor: not-allowed; }
         .sidebar-item.off:hover { transform: none; background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.2); box-shadow:none; }
@@ -301,6 +340,13 @@
             .tk-bubble { max-width: 94%; }
         }
     </style>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#0284C7">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="بوابة التعلم">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="icon" type="image/png" href="icon-192.png">
 </head>
 <body>
 
@@ -373,7 +419,7 @@
 
             <div class="logo-area" onclick="showHomePage()">
                 <div class="logo-box">
-                    <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=150&auto=format&fit=crop&q=80" alt="شعار النظام">
+                    <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=150&auto=format&fit=crop&q=80" onerror="this.onerror=null;this.src='icon-192.png'" alt="شعار النظام">
                 </div>
                 <span class="logo-text">بوابة التعلم الذكي</span>
             </div>
@@ -411,7 +457,7 @@
             </div>
             <div class="news-header-title">📢 أحدث التنبيهات والإعلانات التعليمية</div>
             <div class="news-feed" id="newsFeedList">
-                <p style="color: #FFFFFF; text-align: center; padding: 30px;">جاري تحميل الأخبار والتحديثات...</p>
+                <div class="sk-card"><div class="sk-line h20 w60"></div><div class="sk-line w40"></div><div class="sk-line w90"></div><div class="sk-line w60"></div></div><div class="sk-card"><div class="sk-line h20 w60"></div><div class="sk-line w40"></div><div class="sk-line w90"></div><div class="sk-line w60"></div></div>
             </div>
         </div>
 
@@ -497,8 +543,11 @@
                 <div id="termResultPanel">
                     <h3 id="termResultTitle"></h3>
                     <div class="table-responsive"><table><tbody id="termResultBody"></tbody></table></div>
+                    <button type="button" class="term-print-btn" id="termPrintBtn" onclick="printTermResult()">🖨️ طباعة / حفظ PDF</button>
                 </div>
                 
+                <div class="gchart" id="gradesChart" style="display:none;"></div>
+
                 <div class="grades-summary-card">
                     <div class="grades-summary-item">
                         <h4>المجموع الكلي</h4>
@@ -887,6 +936,7 @@
 
         function loadNewsFeed() {
             const feed = document.getElementById('newsFeedList');
+            if (!feed.querySelector('.news-card')) feed.innerHTML = '<div class="sk-card"><div class="sk-line h20 w60"></div><div class="sk-line w40"></div><div class="sk-line w90"></div><div class="sk-line w60"></div></div><div class="sk-card"><div class="sk-line h20 w60"></div><div class="sk-line w40"></div><div class="sk-line w90"></div><div class="sk-line w60"></div></div>';
             db.ref('news').once('value').then(snap => {
                 if (!snap.exists()) {
                     feed.innerHTML = '<p style="color: #FFFFFF; text-align: center; padding: 30px;">لا توجد إعلانات أو فيديوهات منشورة حالياً.</p>';
@@ -1345,6 +1395,32 @@
             });
         }
 
+
+        // رسم أعمدة بسيطة لدرجات كل مادة (من 100): أخضر 85+، أصفر 50-84، أحمر أقل من 50
+        function renderGradesChart(subjects, userGrades) {
+            const box = document.getElementById('gradesChart');
+            if (!box || !subjects.length) { if (box) box.style.display = 'none'; return; }
+            box.textContent = '';
+            const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+            box.appendChild(mk('div', 'gchart-title', '📊 مستواك في كل مادة'));
+            const fills = [];
+            subjects.forEach(sub => {
+                const d = userGrades[sub.id] || {};
+                const total = Math.max(0, Math.min(100, (Number(d.termWork) || 0) + (Number(d.weekly) || 0) + (Number(d.exam) || 0)));
+                const row = mk('div', 'gbar-row');
+                row.appendChild(mk('div', 'gbar-name', sub.name));
+                const track = mk('div', 'gbar-track'); const fill = mk('div', 'gbar-fill ' + (total >= 85 ? 'g' : total >= 50 ? 'y' : 'r'));
+                track.appendChild(fill); row.appendChild(track);
+                row.appendChild(mk('div', 'gbar-val', total + '/100'));
+                box.appendChild(row); fills.push([fill, total]);
+            });
+            const lg = mk('div', 'gchart-legend');
+            [['#10B981', '85 فأكثر'], ['#F59E0B', '50 - 84'], ['#DC2626', 'أقل من 50']].forEach(([c, t]) => { const sp = mk('span'); const i = mk('i'); i.style.background = c; sp.appendChild(i); sp.appendChild(document.createTextNode(t)); lg.appendChild(sp); });
+            box.appendChild(lg);
+            box.style.display = 'block';
+            requestAnimationFrame(() => requestAnimationFrame(() => fills.forEach(([f, t]) => { f.style.width = t + '%'; })));
+        }
+
         function loadStudentGradesView() {
             const tbody = document.getElementById('gradesTableBody');
             const gradeName = currentUser.grade;
@@ -1377,6 +1453,7 @@
                     `;
                 });
 
+                renderGradesChart(subjects, userGrades);
                 document.getElementById('summaryTotal').textContent = `${totalSum} / ${maxPossible}`;
                 const percentage = maxPossible > 0 ? ((totalSum / maxPossible) * 100).toFixed(1) : 0;
                 document.getElementById('summaryPercentage').textContent = `${percentage}%`;
@@ -1533,6 +1610,45 @@
             openTermResult(term);
         }
 
+
+        // طباعة شهادة نتيجة الترم (من نفس البيانات المعروضة، بدون أي HTML خام)
+        function printTermResult() {
+            const panel = document.getElementById('termResultPanel');
+            if (!currentUser || !panel || panel.dataset.hasData !== '1') { showToast('مفيش نتيجة جاهزة للطباعة', '⚠️'); return; }
+            const cert = document.getElementById('printCert');
+            cert.textContent = '';
+            const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+            const head = mk('div', 'pc-head');
+            head.appendChild(mk('div', 'pc-school', 'بوابة التعلم الذكي'));
+            head.appendChild(mk('div', 'pc-title', 'شهادة ' + document.getElementById('termResultTitle').textContent.replace('🏆', '').trim()));
+            cert.appendChild(head);
+            const meta = mk('div', 'pc-meta');
+            const isParent = currentUser.role === 'parent';
+            if (!isParent) meta.appendChild(mk('div', '', 'الاسم: ' + (currentUser.fullName || '')));
+            meta.appendChild(mk('div', '', 'الصف: ' + (currentUser.grade || '---')));
+            meta.appendChild(mk('div', '', 'الفصل: ' + (shortClassIdx(currentUser.classRoom) || '---')));
+            cert.appendChild(meta);
+            const table = mk('table'); const tb = mk('tbody');
+            document.querySelectorAll('#termResultBody tr').forEach(tr => {
+                const r = mk('tr');
+                tr.querySelectorAll('th,td').forEach(c => r.appendChild(mk(c.tagName.toLowerCase(), '', c.textContent)));
+                tb.appendChild(r);
+            });
+            table.appendChild(tb); cert.appendChild(table);
+            const foot = mk('div', 'pc-foot');
+            foot.appendChild(mk('div', '', 'تاريخ الطباعة: ' + new Date().toLocaleDateString('ar-EG')));
+            foot.appendChild(mk('div', '', 'هذه نسخة مطبوعة من البوابة الإلكترونية، والمعتمد هو سجل الإدارة'));
+            cert.appendChild(foot);
+            window.print();
+        }
+        function shortClassIdx(cr) {
+            const m = String(cr || '').match(/^(.*?)\s*-\s*([A-Za-z])$/);
+            if (!m) return cr || '';
+            const map = [['الأول',1],['الاول',1],['الثاني',2],['الثالث',3],['الرابع',4],['الخامس',5],['السادس',6]];
+            for (const [w, n] of map) if (m[1].indexOf(w) > -1) return n + m[2].toUpperCase();
+            return cr;
+        }
+
         function openTermResult(term) {
             if (!currentUser) { showToast('يجب تسجيل الدخول أولاً 🔒', '⚠️'); openSignInPage(); return; }
             if (!termPublished[term]) { showToast('نتيجة ' + TERM_LABELS[term] + ' لم تُنشر بعد', '⏳'); return; }
@@ -1557,6 +1673,8 @@
                 panel.dataset.term = term;
                 document.getElementById('termResultTitle').textContent = '🏆 نتيجة ' + TERM_LABELS[term];
                 body.textContent = '';
+                panel.dataset.hasData = values.length ? '1' : '0';
+                document.getElementById('termPrintBtn').style.display = values.length ? 'block' : 'none';
 
                 if (!values.length) {
                     const tr = document.createElement('tr'), td = document.createElement('td');
@@ -1584,6 +1702,12 @@
             showHomePage();
             updateClassRoomsList();
         };
+    </script>
+    <div id="printCert"></div>
+<script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    }
     </script>
 </body>
 </html>
