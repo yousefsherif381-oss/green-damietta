@@ -619,8 +619,42 @@
             if (kind === 'image') return /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(s) || /^https?:\/\//i.test(s) ? s : '';
             return /^data:video\//i.test(s) || /^https?:\/\//i.test(s) ? s : '';
         }
+
+        // ===== إدارة الجلسات وتأخير محاولات الدخول (طبقة ردع من جهة المتصفح) =====
+        const STAFF_IDLE_MS = 30 * 60 * 1000;          // موظفين/مدرسين: 30 دقيقة خمول
+        const USER_IDLE_MS  = 7 * 24 * 60 * 60 * 1000; // طلاب/أولياء أمور: 7 أيام
+        const MAX_FAILS = 5;
+        function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+        function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+        function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+        function touchSession(){ lsSet('lastActiveAt', String(Date.now())); }
+        function sessionExpired(){
+            const t = parseInt(lsGet('lastActiveAt') || '0', 10);
+            if (!t) return true;
+            const limit = lsGet('adminPermission') ? STAFF_IDLE_MS : USER_IDLE_MS;
+            return (Date.now() - t) > limit;
+        }
+        function loginLockLeft(){
+            const until = parseInt(lsGet('loginLockUntil') || '0', 10);
+            return Math.max(0, until - Date.now());
+        }
+        function registerFail(){
+            const n = parseInt(lsGet('loginFails') || '0', 10) + 1;
+            lsSet('loginFails', String(n));
+            if (n >= MAX_FAILS) {
+                const lockSec = Math.min(900, 30 * Math.pow(2, n - MAX_FAILS)); // 30ث، 60ث، 2د ... حد أقصى 15د
+                lsSet('loginLockUntil', String(Date.now() + lockSec * 1000));
+                showToast('محاولات كتير غلط. استنى ' + (lockSec >= 60 ? Math.ceil(lockSec/60) + ' دقيقة' : lockSec + ' ثانية') + ' وجرب تاني', '⚠️');
+            }
+        }
+        function clearFails(){ lsDel('loginFails'); lsDel('loginLockUntil'); }
+        // انتهاء الجلسة عند فتح الصفحة
+        if (lsGet('currentUserKey') || lsGet('adminPermission')) {
+            if (sessionExpired()) { ['currentUserKey','adminPermission','teacherData','lastActiveAt'].forEach(lsDel); }
+        }
         let currentUser = null;
-        let currentUserKey = localStorage.getItem('currentUserKey') || null;
+        let currentUserKey = lsGet('currentUserKey') || null;
+        ['click','keydown','touchstart'].forEach(ev => document.addEventListener(ev, () => { if (lsGet('currentUserKey') || lsGet('adminPermission')) touchSession(); }, {passive:true}));
 
         const curriculumByGrade = {
             "الصف الأول الابتدائي": [
@@ -1019,6 +1053,8 @@
 
         function handleSignIn(e) {
             e.preventDefault();
+            const lockLeft = loginLockLeft();
+            if (lockLeft > 0) { showToast('الدخول متوقف مؤقتاً. استنى ' + Math.ceil(lockLeft/1000) + ' ثانية', '⚠️'); return; }
             const identifier = document.getElementById('loginIdentifierInput').value.trim();
             const password = document.getElementById('authPasswordInput').value.trim();
             const idLower = identifier.toLowerCase();
@@ -1049,10 +1085,11 @@
                     if (!norm(r.pass)) { showToast(r.missing, "⚠️"); return; }
                     if (norm(password) === norm(r.pass)) {
                         showToast(r.ok, "✅");
+                        clearFails(); touchSession();
                         localStorage.setItem('adminPermission', r.perm);
                         setTimeout(() => { window.location.href = 'admin.html'; }, 800);
                     } else {
-                        showToast(r.bad, "⚠️");
+                        showToast(r.bad, "⚠️"); registerFail();
                     }
                     return;
                 }
@@ -1086,6 +1123,7 @@
                             currentUser = foundUser;
                             currentUserKey = foundKey;
                             localStorage.setItem('currentUserKey', foundKey);
+                            clearFails(); touchSession();
                             
                             if (foundUser.role === 'teacher') {
                                 showToast("مرحباً بك يا أستاذنا الفاضل! 👨‍🏫", "🎉");
@@ -1097,10 +1135,10 @@
                                 setTimeout(() => { showHomePage(); updateHeaderUI(); }, 800);
                             }
                         } else {
-                            showToast("كلمة المرور غير صحيحة ❌", "⚠️");
+                            showToast("كلمة المرور غير صحيحة ❌", "⚠️"); registerFail();
                         }
                     } else {
-                        showToast("بيانات الدخول غير مسجلة بالسيستم 🔍", "⚠️");
+                        showToast("بيانات الدخول غير مسجلة بالسيستم 🔍", "⚠️"); registerFail();
                     }
                 });
             });
@@ -1240,6 +1278,7 @@
             localStorage.removeItem('currentUserKey');
             localStorage.removeItem('adminPermission');
             localStorage.removeItem('teacherData');
+            lsDel('lastActiveAt');
             showToast("تم تسجيل الخروج بنجاح 👋", "✅");
             showHomePage();
             updateHeaderUI();
