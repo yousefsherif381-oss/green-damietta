@@ -6,9 +6,7 @@
     <title>بوابة التعلم الذكي | المنصة التعليمية</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
 
     <style>
         :root {
@@ -202,26 +200,95 @@
         tr:nth-child(even) { background-color: #F8FAFC; }
 
         .custom-toast {
-            position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px);
-            background: #0F172A; color: white; padding: 12px 24px; border-radius: 30px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2); border: 1px solid var(--accent);
-            display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 13.5px;
-            z-index: 2000; opacity: 0; transition: all 0.3s ease; pointer-events: none;
+            --toast-color: #10B981;
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-120px);
+            background: #0F172A; color: #fff; padding: 13px 22px; border-radius: 16px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.35); border: 2px solid var(--toast-color);
+            display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 14px; line-height: 1.6;
+            width: max-content; max-width: min(92vw, 520px); text-align: right;
+            z-index: 4000; opacity: 0; transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: none;
         }
         .custom-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .custom-toast.error { --toast-color: #EF4444; }
+        .custom-toast.warn { --toast-color: #F59E0B; }
+        .custom-toast.info { --toast-color: #38BDF8; }
+        .custom-toast .toast-icon { font-size: 20px; flex-shrink: 0; }
+
+        .confirm-overlay { position: fixed; inset: 0; background: rgba(12, 74, 110, 0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 5000; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .confirm-overlay.show { display: flex; }
+        .confirm-box { background: #fff; border-radius: 22px; padding: 26px 24px 22px; width: 100%; max-width: 380px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.35); border-top: 5px solid #EF4444; animation: confirmPop .25s ease; }
+        @keyframes confirmPop { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .confirm-icon { font-size: 38px; margin-bottom: 8px; }
+        .confirm-text { font-size: 15.5px; font-weight: 800; color: #0F172A; line-height: 1.7; margin-bottom: 20px; }
+        .confirm-actions { display: flex; gap: 10px; }
+        .confirm-btn { flex: 1; padding: 11px 14px; border: none; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; transition: transform .2s; }
+        .confirm-btn:hover { transform: translateY(-2px); }
+        .confirm-btn.yes { background: #EF4444; color: #fff; }
+        .confirm-btn.no { background: #E2E8F0; color: #0F172A; }
 
         @media (max-width: 768px) {
             .logo-area { position: static; transform: none; margin: 0 auto; }
             .nav-container { flex-wrap: wrap; gap: 10px; justify-content: center; }
             .header-actions { width: 100%; justify-content: center; }
         }
+        #termResultPanel { display:none; margin-bottom:18px; background:#F0F9FF; border:2px solid #BAE6FD; border-radius:16px; padding:16px; }
+        #termResultPanel h3 { font-size:16px; font-weight:900; color:var(--primary-dark); margin-bottom:10px; }
+        .sidebar-item.off { opacity: .45; filter: grayscale(1); cursor: not-allowed; }
+        .sidebar-item.off:hover { transform: none; background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.2); box-shadow:none; }
+        .sidebar-item.term-active { border-color: var(--accent); background: rgba(2,132,199,.5); }
+
+        /* ===== مركز الشكاوى ===== */
+        .tk-tabs { display: flex; gap: 8px; background: #E2E8F0; padding: 5px; border-radius: 16px; margin-bottom: 20px; }
+        .tk-tab { flex: 1; border: none; background: transparent; padding: 11px 8px; border-radius: 12px; font-size: 14px; font-weight: 800; color: #475569; cursor: pointer; transition: all .25s ease; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .tk-tab.active { background: #fff; color: var(--primary-dark); box-shadow: 0 4px 12px rgba(2, 132, 199, 0.18); }
+        .tk-count { background: var(--primary); color: #fff; border-radius: 20px; min-width: 22px; padding: 1px 7px; font-size: 12px; }
+        .tk-note { font-size: 12px; color: var(--text-muted); font-weight: 700; margin: -6px 0 12px; }
+        .form-control[readonly] { background: #F1F5F9; color: #475569; cursor: not-allowed; }
+        .tk-chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .tk-chip { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 10px; background: #fff; border: 1.5px solid var(--border); border-radius: 14px; font-size: 13.5px; font-weight: 800; color: #475569; cursor: pointer; transition: all .2s ease; }
+        .tk-chip span { font-size: 20px; }
+        .tk-chip:hover { border-color: var(--primary); transform: translateY(-2px); }
+        .tk-chip.selected { border-color: var(--primary); background: rgba(2, 132, 199, 0.1); color: var(--primary-dark); box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15); }
+        .tk-counter { text-align: left; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-top: 4px; }
+        #ticketsListContainer { display: flex; flex-direction: column; gap: 14px; }
+        .tk-card { background: #F8FAFC; border: 1px solid #E2E8F0; border-right: 6px solid #F59E0B; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; text-align: right; }
+        .tk-card.done { border-right-color: #10B981; }
+        .tk-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .tk-subject { font-size: 14px; font-weight: 900; color: var(--primary-dark); }
+        .tk-status { font-size: 12px; font-weight: 800; padding: 3px 11px; border-radius: 20px; background: #FEF3C7; color: #B45309; }
+        .tk-card.done .tk-status { background: #D1FAE5; color: #047857; }
+        .tk-bubble { max-width: 88%; padding: 10px 14px; font-size: 13.5px; line-height: 1.7; color: var(--text-dark); white-space: pre-wrap; word-break: break-word; }
+        .tk-bubble.me { align-self: flex-start; background: #E0F2FE; border-radius: 16px 16px 16px 4px; }
+        .tk-bubble.admin { align-self: flex-end; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 16px 16px 4px 16px; }
+        .tk-bubble.admin b { display: block; font-size: 12px; color: #047857; margin-bottom: 2px; }
+        .tk-wait { align-self: flex-end; font-size: 12.5px; font-weight: 700; color: var(--text-muted); background: #fff; border: 1px dashed #CBD5E1; border-radius: 12px; padding: 7px 12px; }
+        .tk-foot { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--text-muted); font-weight: 700; }
+        .tk-del { background: #FEE2E2; border: 1px solid #FCA5A5; color: #DC2626; border-radius: 10px; width: 34px; height: 34px; font-size: 15px; cursor: pointer; transition: transform .2s; }
+        .tk-del:hover { transform: scale(1.08); }
+        .tk-empty { text-align: center; padding: 28px 12px; color: var(--text-muted); font-weight: 700; font-size: 14px; line-height: 1.9; }
+        .tk-empty .tk-empty-icon { font-size: 40px; display: block; margin-bottom: 6px; }
+        @media (max-width: 600px) {
+            .btn-back-home { position: static; display: block; margin: 0 0 14px auto; }
+            .tk-bubble { max-width: 94%; }
+        }
     </style>
 </head>
 <body>
 
-    <div id="customToast" class="custom-toast">
-        <span id="toastIcon">✨</span>
+    <div id="customToast" class="custom-toast" role="status" aria-live="polite">
+        <span id="toastIcon" class="toast-icon">✨</span>
         <span id="toastMessage">تمت العملية بنجاح</span>
+    </div>
+
+    <div id="confirmOverlay" class="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirmText">
+        <div class="confirm-box">
+            <div class="confirm-icon">🗑️</div>
+            <p id="confirmText" class="confirm-text"></p>
+            <div class="confirm-actions">
+                <button type="button" id="confirmNoBtn" class="confirm-btn no">إلغاء</button>
+                <button type="button" id="confirmYesBtn" class="confirm-btn yes">تأكيد الحذف</button>
+            </div>
+        </div>
     </div>
 
     <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
@@ -239,6 +306,14 @@
             <div class="sidebar-item" onclick="closeSidebar(); checkAuthAndNavigate('gradesSection');">
                 <span class="sidebar-icon">📊</span>
                 <span class="sidebar-label">الدرجات والنتائج</span>
+            </div>
+            <div class="sidebar-item off" id="termBtn_term1" onclick="openTermFromMenu('term1')">
+                <span class="sidebar-icon">🏆</span>
+                <span class="sidebar-label">نتيجة الترم الأول</span>
+            </div>
+            <div class="sidebar-item off" id="termBtn_term2" onclick="openTermFromMenu('term2')">
+                <span class="sidebar-icon">🏆</span>
+                <span class="sidebar-label">نتيجة الترم الثاني</span>
             </div>
             <div class="sidebar-item" onclick="closeSidebar(); checkAuthAndNavigate('attendanceSection');">
                 <span class="sidebar-icon">📅</span>
@@ -297,41 +372,50 @@
         <div class="view-section" id="ticketsSection">
             <button onclick="showHomePage()" class="btn-back-home">➡️ العودة للرئيسية</button>
             <h2 style="font-size: 20px; font-weight: 900; color: var(--primary-dark); margin-bottom: 6px; text-align: center; margin-top: 10px;">📨 مركز الشكاوى والاستفسارات</h2>
-            <p style="text-align: center; font-size: 13px; color: var(--text-muted); margin-bottom: 24px;">أدخل بياناتك واختر نوع الاستفسار ثم اكتب التفاصيل لتصل للإدارة</p>
+            <p style="text-align: center; font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">اختر نوع الاستفسار واكتب التفاصيل لتصل للإدارة، وتابع الردود من تبويب «شكاواي».</p>
 
-            <form onsubmit="submitTicket(event)">
-                <div class="form-grid">
+            <div class="tk-tabs" role="tablist">
+                <button type="button" id="tkTabNew" class="tk-tab active" role="tab" onclick="switchTicketTab('new')">✍️ شكوى جديدة</button>
+                <button type="button" id="tkTabList" class="tk-tab" role="tab" onclick="switchTicketTab('list')">📋 شكاواي <span id="tkCount" class="tk-count">0</span></button>
+            </div>
+
+            <div id="tkPaneNew">
+                <form onsubmit="submitTicket(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>اسم الطالب:</label>
+                            <input type="text" id="ticketStudentName" class="form-control" placeholder="أدخل اسم الطالب الرباعي" required>
+                        </div>
+                        <div class="form-group">
+                            <label>كود الطالب / الرقم القومي:</label>
+                            <input type="text" id="ticketStudentCode" class="form-control" placeholder="أدخل كود الطالب أو الرقم القومي" required>
+                        </div>
+                    </div>
+                    <p id="tkAutoNote" class="tk-note" style="display: none;">🔒 البيانات مأخوذة من حسابك تلقائياً.</p>
+
                     <div class="form-group">
-                        <label>اسم الطالب:</label>
-                        <input type="text" id="ticketStudentName" class="form-control" placeholder="أدخل اسم الطالب الرباعي" required>
+                        <label>نوع الشكوى:</label>
+                        <input type="hidden" id="ticketSubjectValue">
+                        <div class="tk-chips" id="tkChips">
+                            <button type="button" class="tk-chip" data-subject="مشكلة في الدرجات والنتائج" onclick="pickTicketSubject(this)"><span>📊</span>الدرجات والنتائج</button>
+                            <button type="button" class="tk-chip" data-subject="مشكلة في الحضور والغياب" onclick="pickTicketSubject(this)"><span>📅</span>الحضور والغياب</button>
+                            <button type="button" class="tk-chip" data-subject="استفسار تقني أو الدخول للمنصة" onclick="pickTicketSubject(this)"><span>💻</span>مشكلة تقنية</button>
+                            <button type="button" class="tk-chip" data-subject="شكوى عامة / أخرى" onclick="pickTicketSubject(this)"><span>📌</span>شكوى عامة / أخرى</button>
+                        </div>
                     </div>
                     <div class="form-group">
-                        <label>كود الطالب / الرقم القومي:</label>
-                        <input type="text" id="ticketStudentCode" class="form-control" placeholder="أدخل كود الطالب أو الرقم القومي" required>
+                        <label>تفاصيل الشكوى:</label>
+                        <textarea id="ticketMessageInput" class="form-control" rows="4" maxlength="500" placeholder="اكتب تفاصيل الشكوى هنا..." oninput="document.getElementById('tkCharCount').textContent = this.value.length" required></textarea>
+                        <div class="tk-counter"><span id="tkCharCount">0</span> / 500</div>
                     </div>
-                </div>
-                <div class="form-group">
-                    <label>شكوى عن إيه (نوع الاستفسار):</label>
-                    <select id="ticketSubjectSelect" class="form-control" required>
-                        <option value="" disabled selected>اختر موضوع الشكوى أو الاستفسار</option>
-                        <option value="مشكلة في الدرجات والنتائج">مشكلة في الدرجات والنتائج 📊</option>
-                        <option value="مشكلة في الحضور والغياب">مشكلة في الحضور والغياب 📅</option>
-                        <option value="استفسار تقني أو الدخول للمنصة">استفسار تقني أو الدخول للمنصة 💻</option>
-                        <option value="شكوى عامة / أخرى">شكوى عامة / أخرى 📌</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>تفاصيل الشكوى:</label>
-                    <textarea id="ticketMessageInput" class="form-control" rows="4" placeholder="اكتب تفاصيل الشكوى هنا..." required></textarea>
-                </div>
-                <button type="submit" class="btn-submit">إرسال الشكوى للإدارة 🚀</button>
-            </form>
+                    <button type="submit" class="btn-submit">إرسال الشكوى للإدارة 🚀</button>
+                </form>
+            </div>
 
-            <hr style="margin: 30px 0; border: none; border-top: 1px solid #E2E8F0;">
-
-            <h3 style="font-size: 16px; font-weight: 900; color: var(--primary-dark); margin-bottom: 15px; text-align: right;">📋 سجل الشكاوى والاستفسارات المرسلة وحالة الرد:</h3>
-            <div id="ticketsListContainer" style="display: flex; flex-direction: column; gap: 14px;">
-                <p style="color: var(--text-muted); text-align: center; font-size: 13.5px;">جاري تحميل الشكاوى السابقة...</p>
+            <div id="tkPaneList" style="display: none;">
+                <div id="ticketsListContainer">
+                    <p class="tk-empty">جاري تحميل الشكاوى...</p>
+                </div>
             </div>
         </div>
 
@@ -363,6 +447,11 @@
             <button onclick="showHomePage()" class="btn-back-home">➡️ العودة للرئيسية</button>
             <div class="grades-card-box">
                 <h2 style="font-size: 20px; font-weight: 900; color: var(--primary-dark); margin-bottom: 16px; text-align: center; margin-top: 10px;">📊 كشف درجات وتقييم الطالب</h2>
+
+                <div id="termResultPanel">
+                    <h3 id="termResultTitle"></h3>
+                    <div class="table-responsive"><table><tbody id="termResultBody"></tbody></table></div>
+                </div>
                 
                 <div class="grades-summary-card">
                     <div class="grades-summary-item">
@@ -520,6 +609,16 @@
         const firebaseConfig = { databaseURL: "https://green-damietta-b0a29-default-rtdb.firebaseio.com" };
         if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
         const db = firebase.database();
+        function esc(v) {
+            return String(v === undefined || v === null ? '' : v)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function safeMediaUrl(u, kind) {
+            const s = String(u || '').trim();
+            if (kind === 'image') return /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(s) || /^https?:\/\//i.test(s) ? s : '';
+            return /^data:video\//i.test(s) || /^https?:\/\//i.test(s) ? s : '';
+        }
         let currentUser = null;
         let currentUserKey = localStorage.getItem('currentUserKey') || null;
 
@@ -595,12 +694,41 @@
             ]
         };
 
-        function showToast(message, icon = "✨") {
+        let toastTimer = null;
+        function showToast(message, icon = "✅") {
             const toast = document.getElementById('customToast');
+            // الأيقونة تظهر مرة واحدة فقط: نشيل أي إيموجي مكرر من نص الرسالة
+            const clean = String(message).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').replace(/\s{2,}/g, ' ').trim();
+            const type = icon === '❌' ? 'error' : icon === '⚠️' ? 'warn' : (icon === '⏳' || icon === '⏸️') ? 'info' : 'success';
             document.getElementById('toastIcon').textContent = icon;
-            document.getElementById('toastMessage').textContent = message;
-            toast.classList.add('show');
-            setTimeout(() => { toast.classList.remove('show'); }, 3000);
+            document.getElementById('toastMessage').textContent = clean;
+            toast.classList.remove('success', 'error', 'warn', 'info');
+            toast.classList.add(type, 'show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { toast.classList.remove('show'); }, 3200);
+        }
+
+        function askConfirm(message, yesLabel = 'تأكيد الحذف') {
+            return new Promise(resolve => {
+                const overlay = document.getElementById('confirmOverlay');
+                const yes = document.getElementById('confirmYesBtn');
+                const no = document.getElementById('confirmNoBtn');
+                document.getElementById('confirmText').textContent = message;
+                yes.textContent = yesLabel;
+                const done = val => {
+                    overlay.classList.remove('show');
+                    yes.onclick = no.onclick = overlay.onclick = null;
+                    document.removeEventListener('keydown', onKey);
+                    resolve(val);
+                };
+                const onKey = e => { if (e.key === 'Escape') done(false); };
+                yes.onclick = () => done(true);
+                no.onclick = () => done(false);
+                overlay.onclick = e => { if (e.target === overlay) done(false); };
+                document.addEventListener('keydown', onKey);
+                overlay.classList.add('show');
+                no.focus();
+            });
         }
 
         function toggleSidebar() {
@@ -613,31 +741,17 @@
             document.getElementById('sidebarOverlay').classList.remove('active');
         }
 
-        function getShortGradePrefix(gradeName) {
-            if (!gradeName) return "";
-            if (gradeName.includes("الأول الابتدائي")) return "1";
-            if (gradeName.includes("الثاني الابتدائي")) return "2";
-            if (gradeName.includes("الثالث الابتدائي")) return "3";
-            if (gradeName.includes("الرابع الابتدائي")) return "4";
-            if (gradeName.includes("الخامس الابتدائي")) return "5";
-            if (gradeName.includes("السادس الابتدائي")) return "6";
-            if (gradeName.includes("الأول الإعدادي")) return "1";
-            if (gradeName.includes("الثاني الإعدادي")) return "2";
-            if (gradeName.includes("الثالث الإعدادي")) return "3";
-            return "";
-        }
-
         function updateClassRoomsList() {
             const grade = document.getElementById('signUpGrade').value;
             const classSelect = document.getElementById('signUpClassRoom');
             classSelect.innerHTML = '';
             
-            const shortNum = getShortGradePrefix(grade);
+            // توليد الفصول تلقائياً مرتبطة بالصف (مثال: الصف الثالث الإعدادي - A) لتتطابق تماماً مع لوحة التحكم
             const sections = ['A', 'B', 'C', 'D', 'E'];
             sections.forEach(sec => {
                 const opt = document.createElement('option');
                 opt.value = `${grade} - ${sec}`;
-                opt.textContent = `${shortNum}${sec} (فصل ${sec})`;
+                opt.textContent = `${grade} (فصل ${sec})`;
                 classSelect.appendChild(opt);
             });
         }
@@ -667,75 +781,146 @@
                     return;
                 }
                 feed.innerHTML = '';
-                snap.forEach(child => {
-                    const n = child.val();
-                    let videoHtml = '';
-                    if (n.videoUrl) {
-                        videoHtml = `
+                // الأحدث أولاً
+                const newsItems = [];
+                snap.forEach(child => { newsItems.push(child.val()); });
+                newsItems.reverse().forEach(n => {
+                    let mediaHtml = '';
+                    const imgSrc = safeMediaUrl(n.imageUrl, 'image');
+                    const vidSrc = safeMediaUrl(n.videoUrl, 'video');
+                    if (imgSrc) {
+                        mediaHtml += `<img src="${esc(imgSrc)}" alt="" style="margin-top: 12px; width: 100%; max-height: 400px; object-fit: cover; border-radius: 12px; display: block;">`;
+                    }
+                    if (vidSrc) {
+                        mediaHtml += `
                             <div style="margin-top: 15px; width: 100%; border-radius: 12px; overflow: hidden; background: #000;">
-                                <video controls style="width: 100%; max-height: 400px; display: block;" src="${n.videoUrl}"></video>
+                                <video controls playsinline preload="metadata" style="width: 100%; max-height: 400px; display: block;" src="${esc(vidSrc)}"></video>
                             </div>
                         `;
                     }
                     feed.innerHTML += `
                         <div class="news-card">
-                            <h3 style="color: var(--primary-dark); font-weight: 900; margin-bottom: 8px;">${n.title || 'إعلان هام'}</h3>
-                            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 10px;">🕒 ${n.date || ''}</p>
-                            <p style="color: var(--text-dark); font-size: 14.5px; line-height: 1.6; white-space: pre-wrap; margin-bottom: 10px;">${n.content || ''}</p>
-                            ${videoHtml}
+                            <h3 style="color: var(--primary-dark); font-weight: 900; margin-bottom: 8px;">${esc(n.title || 'إعلان هام')}</h3>
+                            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 10px;">🕒 ${esc(n.date || '')}</p>
+                            <p style="color: var(--text-dark); font-size: 14.5px; line-height: 1.6; white-space: pre-wrap; margin-bottom: 10px;">${esc(n.content || '')}</p>
+                            ${mediaHtml}
                         </div>
                     `;
                 });
             });
+        }
+
+
+        const TICKET_ICONS = {
+            'مشكلة في الدرجات والنتائج': '📊',
+            'مشكلة في الحضور والغياب': '📅',
+            'استفسار تقني أو الدخول للمنصة': '💻',
+            'شكوى عامة / أخرى': '📌'
+        };
+
+        function switchTicketTab(tab) {
+            const isNew = tab === 'new';
+            document.getElementById('tkPaneNew').style.display = isNew ? 'block' : 'none';
+            document.getElementById('tkPaneList').style.display = isNew ? 'none' : 'block';
+            document.getElementById('tkTabNew').classList.toggle('active', isNew);
+            document.getElementById('tkTabList').classList.toggle('active', !isNew);
+            if (!isNew) loadStudentTickets();
+        }
+
+        function pickTicketSubject(btn) {
+            document.querySelectorAll('#tkChips .tk-chip').forEach(c => c.classList.remove('selected'));
+            btn.classList.add('selected');
+            document.getElementById('ticketSubjectValue').value = btn.getAttribute('data-subject');
+        }
+
+        function resetTicketForm() {
+            document.querySelectorAll('#tkChips .tk-chip').forEach(c => c.classList.remove('selected'));
+            document.getElementById('ticketSubjectValue').value = '';
+            document.getElementById('ticketMessageInput').value = '';
+            document.getElementById('tkCharCount').textContent = '0';
+        }
+
+        function prepareTicketsPage() {
+            const nameEl = document.getElementById('ticketStudentName');
+            const codeEl = document.getElementById('ticketStudentCode');
+            if (currentUser) {
+                nameEl.value = currentUser.fullName || '';
+                codeEl.value = currentUser.nationalId || currentUser.linkedStudentCode || '';
+            }
+            nameEl.readOnly = codeEl.readOnly = !!currentUser;
+            document.getElementById('tkAutoNote').style.display = currentUser ? 'block' : 'none';
+            switchTicketTab('new');
+            if (currentUser) loadStudentTickets();
+        }
+
+        // الشكوى تخص المستخدم الحالي لو سجّلها بحسابه أو بكوده (الطالب: رقمه القومي، ولي الأمر: كود الطالب المرتبط)
+        function ticketBelongsToMe(t) {
+            if (!currentUser || !t) return false;
+            if (currentUserKey && t.userId && t.userId === currentUserKey) return true;
+            const mine = [currentUser.nationalId, currentUser.linkedStudentCode].map(normKey).filter(Boolean);
+            const code = normKey(t.studentCode || t.nationalId);
+            return !!code && mine.includes(code);
+        }
+
+        function ticketCardHtml(k, t) {
+            const reply = t.reply || t.adminReply || '';
+            const replied = /تم الرد/.test(t.status || '') || (reply && reply !== 'لم تقم الإدارة بالرد بعد');
+            const icon = TICKET_ICONS[t.subject] || '📌';
+            return `
+                <div class="tk-card ${replied ? 'done' : ''}">
+                    <div class="tk-head">
+                        <span class="tk-subject">${icon} ${esc(t.subject || '---')}</span>
+                        <span class="tk-status">${replied ? '✅ تم الرد' : '⏳ قيد المراجعة'}</span>
+                    </div>
+                    <div class="tk-bubble me">${esc(t.message || '')}</div>
+                    ${replied
+                        ? `<div class="tk-bubble admin"><b>رد الإدارة</b>${esc(reply)}</div>`
+                        : `<div class="tk-wait">بانتظار رد الإدارة…</div>`}
+                    <div class="tk-foot">
+                        <span>🕒 ${esc(t.date || '')}</span>
+                        <button type="button" class="tk-del" onclick="deleteTicket('${k}')" aria-label="حذف الشكوى" title="حذف">🗑️</button>
+                    </div>
+                </div>`;
         }
 
         function loadStudentTickets() {
             const container = document.getElementById('ticketsListContainer');
+            const countEl = document.getElementById('tkCount');
+            if (!currentUser) {
+                countEl.textContent = '0';
+                container.innerHTML = `<div class="tk-empty"><span class="tk-empty-icon">🔒</span>سجّل دخولك لمتابعة شكاواك والاطلاع على ردود الإدارة.<br><button type="button" class="btn-submit" style="max-width: 220px; margin-top: 12px;" onclick="openSignInPage()">تسجيل الدخول</button></div>`;
+                return;
+            }
             db.ref('tickets').once('value').then(snap => {
-                if (!snap.exists()) {
-                    container.innerHTML = '<p style="color: var(--text-muted); text-align: center; font-size: 13.5px;">لا توجد شكاوى مسجلة حتى الآن.</p>';
+                const mine = [];
+                snap.forEach(child => {
+                    const t = child.val();
+                    if (ticketBelongsToMe(t)) mine.push({ k: child.key, t });
+                });
+                mine.reverse();
+                countEl.textContent = mine.length;
+                if (!mine.length) {
+                    container.innerHTML = '<div class="tk-empty"><span class="tk-empty-icon">📭</span>لا توجد شكاوى مسجلة باسمك حتى الآن.</div>';
                     return;
                 }
-                container.innerHTML = '';
-                snap.forEach(child => {
-                    const tKey = child.key;
-                    const t = child.val();
-                    const sName = t.studentName || t.senderName || 'طالب';
-                    const sCode = t.studentCode || t.nationalId || '---';
-                    const adminReplyText = t.reply || t.adminReply || 'لم تقم الإدارة بالرد بعد';
-                    const ticketStatus = t.status || 'قيد المراجعة 🔄';
-
-                    container.innerHTML += `
-                        <div style="background: #F8FAFC; padding: 16px; border-radius: 14px; border: 1px solid #E2E8F0; text-align: right; position: relative;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
-                                <span style="font-weight: 900; color: var(--primary-dark); font-size: 14px;">👤 ${sName} (كود: ${sCode})</span>
-                                <div style="display: flex; gap: 8px; align-items: center;">
-                                    <span style="font-size: 12px; font-weight: 800; color: #10B981; background: #ECFDF5; padding: 3px 10px; border-radius: 20px;">${ticketStatus}</span>
-                                    <button onclick="deleteTicket('${tKey}')" style="background: #FEE2E2; color: #DC2626; border: 1px solid #FCA5A5; border-radius: 8px; padding: 3px 10px; font-size: 12px; font-weight: 800; cursor: pointer;" title="حذف الرسالة">🗑️ حذف</button>
-                                </div>
-                            </div>
-                            <p style="font-size: 13px; font-weight: 800; color: var(--accent); margin-bottom: 4px;">📌 نوع الاستفسار: ${t.subject || '---'}</p>
-                            <p style="font-size: 13.5px; color: var(--text-dark); margin-bottom: 8px;">💬 <strong>التفاصيل:</strong> ${t.message || ''}</p>
-                            <div style="background: #FFFFFF; padding: 10px; border-radius: 10px; border: 1px dashed #CBD5E1; margin-top: 8px;">
-                                <span style="font-size: 12px; font-weight: 800; color: var(--primary);">💬 رد الإدارة:</span>
-                                <p style="font-size: 13px; color: var(--text-dark); margin-top: 2px;">${adminReplyText}</p>
-                            </div>
-                            <span style="font-size: 11px; color: var(--text-muted); display: block; margin-top: 6px; text-align: left;">🕒 ${t.date || ''}</span>
-                        </div>
-                    `;
-                });
+                container.innerHTML = mine.map(({ k, t }) => ticketCardHtml(k, t)).join('');
             });
         }
 
         function deleteTicket(ticketKey) {
-            if (confirm("هل أنت متأكد من حذف هذه الشكوى؟")) {
-                db.ref('tickets/' + ticketKey).remove().then(() => {
-                    showToast("تم حذف الشكوى بنجاح 🗑️", "✅");
+            askConfirm("هل أنت متأكد من حذف هذه الشكوى؟").then(ok => {
+                if (!ok) return;
+                db.ref('tickets/' + ticketKey).once('value').then(s => {
+                    if (!ticketBelongsToMe(s.val())) { showToast("لا يمكنك حذف شكوى لا تخصك", "⚠️"); return null; }
+                    return db.ref('tickets/' + ticketKey).remove().then(() => true);
+                }).then(done => {
+                    if (!done) return;
+                    showToast("تم حذف الشكوى بنجاح", "✅");
                     loadStudentTickets();
                 }).catch(() => {
                     showToast("حدث خطأ أثناء حذف الشكوى", "❌");
                 });
-            }
+            });
         }
 
         function showHomePage() {
@@ -771,11 +956,7 @@
             document.getElementById(sectionId).style.display = 'block';
 
             if (sectionId === 'ticketsSection') {
-                if (currentUser) {
-                    document.getElementById('ticketStudentName').value = currentUser.fullName || '';
-                    document.getElementById('ticketStudentCode').value = currentUser.nationalId || currentUser.linkedStudentCode || '';
-                }
-                loadStudentTickets();
+                prepareTicketsPage();
             } else if (sectionId === 'profileSection' && currentUser) {
                 document.getElementById('profileFullName').value = currentUser.fullName || '';
                 document.getElementById('profileNationalId').value = currentUser.nationalId || '';
@@ -805,7 +986,8 @@
             e.preventDefault();
             const studentName = document.getElementById('ticketStudentName').value.trim();
             const studentCode = document.getElementById('ticketStudentCode').value.trim();
-            const subject = document.getElementById('ticketSubjectSelect').value;
+            const subject = document.getElementById('ticketSubjectValue').value;
+            if (!subject) { showToast("اختر نوع الشكوى أولاً", "⚠️"); return; }
             const message = document.getElementById('ticketMessageInput').value.trim();
             const date = new Date().toLocaleDateString('ar-EG');
 
@@ -828,9 +1010,8 @@
                     document.getElementById('ticketStudentName').value = '';
                     document.getElementById('ticketStudentCode').value = '';
                 }
-                document.getElementById('ticketSubjectSelect').selectedIndex = 0;
-                document.getElementById('ticketMessageInput').value = '';
-                loadStudentTickets();
+                resetTicketForm();
+                switchTicketTab('list');
             }).catch(() => {
                 showToast("حدث خطأ أثناء إرسال الشكوى", "❌");
             });
@@ -843,41 +1024,35 @@
             const idLower = identifier.toLowerCase();
 
             db.ref('adminConfig').once('value').then(adminSnap => {
-                const config = adminSnap.val() || { 
-                    usernameAdmin: 'admin', pass: '1234', 
-                    usernameControl: 'control', passControl: '1234', 
-                    usernameAttendance: 'attendance', passAttendance: '1234' 
+                const raw = adminSnap.val();
+                const config = raw || {
+                    usernameAdmin: 'admin', pass: '1234',
+                    usernameControl: 'control', passControl: '1234',
+                    usernameAttendance: 'attendance', passAttendance: '1234'
                 };
 
-                if (idLower === (config.usernameAdmin || 'admin').toLowerCase()) {
-                    if (password === config.pass) {
-                        showToast("مرحباً بك في لوحة الإدارة العامة 🔓", "✅");
-                        localStorage.setItem('adminPermission', 'admin');
-                        setTimeout(() => { window.location.href = 'admin.html'; }, 800);
-                    } else {
-                        showToast("كلمة مرور الإدارة غير صحيحة ❌", "⚠️");
-                    }
-                    return;
-                }
+                // مقارنة آمنة: تحويل لنص + إزالة المسافات (فايربيز بيحفظ الأرقام كـ number)
+                const norm = v => (v === undefined || v === null) ? '' : String(v).trim();
+                const sameUser = (stored, fallback) => idLower === (norm(stored) || fallback).toLowerCase();
 
-                if (idLower === (config.usernameControl || 'control').toLowerCase()) {
-                    if (password === config.passControl) {
-                        showToast("مرحباً بك في كنترول المدرسة 🏆", "✅");
-                        localStorage.setItem('adminPermission', 'control');
-                        setTimeout(() => { window.location.href = 'admin.html'; }, 800);
-                    } else {
-                        showToast("كلمة مرور الكنترول غير صحيحة ❌", "⚠️");
-                    }
-                    return;
-                }
+                const roles = [
+                    { user: config.usernameAdmin, userDef: 'admin', pass: config.pass, perm: 'admin',
+                      ok: "مرحباً بك في لوحة الإدارة العامة 🔓", bad: "كلمة مرور الإدارة غير صحيحة ❌", missing: "كلمة مرور الإدارة غير مسجلة في Firebase" },
+                    { user: config.usernameControl, userDef: 'control', pass: config.passControl, perm: 'control',
+                      ok: "مرحباً بك في كنترول المدرسة 🏆", bad: "كلمة مرور الكنترول غير صحيحة ❌", missing: "كلمة مرور الكنترول غير مسجلة في Firebase" },
+                    { user: config.usernameAttendance, userDef: 'attendance', pass: config.passAttendance, perm: 'attendance',
+                      ok: "مرحباً بك في شؤون الطلاب 👥", bad: "كلمة مرور شؤون الطلاب غير صحيحة ❌", missing: "كلمة مرور شؤون الطلاب غير مسجلة في Firebase" }
+                ];
 
-                if (idLower === (config.usernameAttendance || 'attendance').toLowerCase()) {
-                    if (password === config.passAttendance) {
-                        showToast("مرحباً بك في شؤون الطلاب 👥", "✅");
-                        localStorage.setItem('adminPermission', 'attendance');
+                for (const r of roles) {
+                    if (!sameUser(r.user, r.userDef)) continue;
+                    if (!norm(r.pass)) { showToast(r.missing, "⚠️"); return; }
+                    if (norm(password) === norm(r.pass)) {
+                        showToast(r.ok, "✅");
+                        localStorage.setItem('adminPermission', r.perm);
                         setTimeout(() => { window.location.href = 'admin.html'; }, 800);
                     } else {
-                        showToast("كلمة مرور شؤون الطلاب غير صحيحة ❌", "⚠️");
+                        showToast(r.bad, "⚠️");
                     }
                     return;
                 }
@@ -885,6 +1060,7 @@
                 db.ref('users').once('value').then(snapshot => {
                     let foundUser = null;
                     let foundKey = null;
+                    let foundPwOk = false;
 
                     snapshot.forEach(childSnap => {
                         const u = childSnap.val();
@@ -895,13 +1071,18 @@
                             (u.subjectId && u.subjectId.toString().toLowerCase() === idLower) ||
                             (u.linkedStudentCode && u.linkedStudentCode.toString().toLowerCase() === idLower)
                         ) {
-                            foundUser = u;
-                            foundKey = childSnap.key;
+                            // لو أكتر من حساب بنفس الكود (طالب + ولي أمر مربوط بيه) نفضّل الحساب اللي الباسورد بتاعه مطابق
+                            const pwOk = String(u.password === undefined || u.password === null ? '' : u.password).trim() === password;
+                            if (!foundUser || (pwOk && !foundPwOk)) {
+                                foundUser = u;
+                                foundKey = childSnap.key;
+                                foundPwOk = pwOk;
+                            }
                         }
                     });
 
                     if (foundUser) {
-                        if (foundUser.password === password) {
+                        if (String(foundUser.password === undefined || foundUser.password === null ? '' : foundUser.password).trim() === password) {
                             currentUser = foundUser;
                             currentUserKey = foundKey;
                             localStorage.setItem('currentUserKey', foundKey);
@@ -937,12 +1118,17 @@
             const classRoom = role === 'student' ? document.getElementById('signUpClassRoom').value : '';
             const linkedStudentCode = role === 'parent' ? document.getElementById('signUpLinkedStudentCode').value.trim() : '';
 
-            db.ref('users').push({
-                role, fullName, nationalId, email, phone, password, grade, classRoom, linkedStudentCode,
-                attendanceStatus: 'منتظم', absenceCount: 0, attendanceNote: '---', absenceDatesLog: 'لا توجد تواريخ غياب مسجلة حتى الآن.'
-            }).then(() => {
-                showToast("تم إنشاء الحساب بنجاح! يمكنك تسجيل الدخول الآن 🎉", "✅");
-                openSignInPage();
+            db.ref('users').once('value').then(snap => {
+                const users = snap.val() || {};
+                const dup = Object.keys(users).some(k => users[k].role === role && nationalId && String(users[k].nationalId || '').trim() === nationalId);
+                if (dup) { showToast("هذا الرقم القومي مسجل بالفعل، سجّل الدخول أو استخدم «نسيت كلمة المرور»", "⚠️"); return; }
+                return db.ref('users').push({
+                    role, fullName, nationalId, email, phone, password, grade, classRoom, linkedStudentCode,
+                    attendanceStatus: 'منتظم', absenceCount: 0, attendanceNote: '---', absenceDatesLog: 'لا توجد تواريخ غياب مسجلة حتى الآن.'
+                }).then(() => {
+                    showToast("تم إنشاء الحساب بنجاح، يمكنك تسجيل الدخول الآن", "✅");
+                    openSignInPage();
+                });
             }).catch(err => {
                 showToast("حدث خطأ أثناء إنشاء الحساب", "❌");
             });
@@ -972,9 +1158,9 @@
                     tbody.innerHTML += `
                         <tr>
                             <td>${sub.name}</td>
-                            <td>${subData.termWork || 0}</td>
-                            <td>${subData.weekly || 0}</td>
-                            <td>${subData.exam || 0}</td>
+                            <td>${esc(subData.termWork || 0)}</td>
+                            <td>${esc(subData.weekly || 0)}</td>
+                            <td>${esc(subData.exam || 0)}</td>
                             <td><strong>${subTotal}</strong></td>
                         </tr>
                     `;
@@ -1081,6 +1267,93 @@
                 if(profileBtn) profileBtn.style.display = 'none';
             }
         }
+
+
+        const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+        function normKey(v) {
+            let s = (v === undefined || v === null) ? '' : String(v).trim();
+            s = s.replace(/[٠-٩]/g, d => String(AR_DIGITS.indexOf(d)));
+            return s.replace(/\s+/g, '').replace(/[.#$\/\[\]]/g, '_');
+        }
+        function normName(v) {
+            let s = (v === undefined || v === null) ? '' : String(v).trim().toLowerCase();
+            s = s.replace(/[أإآ]/g, 'ا').replace(/\s+/g, ' ');
+            return s.replace(/[.#$\/\[\]]/g, '_');
+        }
+        function rowToArray(v) {
+            if (!v) return [];
+            return Array.isArray(v) ? v : Object.keys(v).sort((a, b) => a - b).map(k => v[k]);
+        }
+
+        const TERM_LABELS = { term1: 'الترم الأول', term2: 'الترم الثاني' };
+        const termPublished = { term1: false, term2: false };
+
+        function initTermButtons() {
+            ['term1', 'term2'].forEach(t => {
+                db.ref('termResults/' + t + '/meta/published').on('value', snap => {
+                    termPublished[t] = snap.val() === true;
+                    const btn = document.getElementById('termBtn_' + t);
+                    if (btn) btn.classList.toggle('off', !termPublished[t]);
+                    if (!termPublished[t]) {
+                        const panel = document.getElementById('termResultPanel');
+                        if (panel && panel.dataset.term === t) panel.style.display = 'none';
+                    }
+                });
+            });
+        }
+
+        function openTermFromMenu(term) {
+            closeSidebar();
+            if (!currentUser) { showToast('يجب تسجيل الدخول أولاً 🔒', '⚠️'); openSignInPage(); return; }
+            if (!termPublished[term]) { showToast('نتيجة ' + TERM_LABELS[term] + ' لم تُنشر بعد', '⏳'); return; }
+            navigateToSection('gradesSection');
+            openTermResult(term);
+        }
+
+        function openTermResult(term) {
+            if (!currentUser) { showToast('يجب تسجيل الدخول أولاً 🔒', '⚠️'); openSignInPage(); return; }
+            if (!termPublished[term]) { showToast('نتيجة ' + TERM_LABELS[term] + ' لم تُنشر بعد', '⏳'); return; }
+
+            const isParent = currentUser.role === 'parent';
+            const idVal = isParent ? currentUser.linkedStudentCode : currentUser.nationalId;
+            const nameVal = isParent ? currentUser.linkedStudentCode : currentUser.fullName;
+            const base = 'termResults/' + term;
+
+            Promise.all([
+                db.ref(base + '/meta/headers').once('value'),
+                db.ref(base + '/rows/' + normKey(idVal)).once('value')
+            ]).then(([hSnap, rSnap]) => {
+                if (rSnap.val()) return [hSnap, rSnap];
+                return db.ref(base + '/byName/' + normName(nameVal)).once('value').then(n => [hSnap, n]);
+            }).then(([hSnap, rSnap]) => {
+                const headers = rowToArray(hSnap.val());
+                const values = rowToArray(rSnap.val());
+                const panel = document.getElementById('termResultPanel');
+                const body = document.getElementById('termResultBody');
+                panel.dataset.term = term;
+                document.getElementById('termResultTitle').textContent = '🏆 نتيجة ' + TERM_LABELS[term];
+                body.textContent = '';
+
+                if (!values.length) {
+                    const tr = document.createElement('tr'), td = document.createElement('td');
+                    td.style.textAlign = 'center';
+                    td.textContent = 'لا توجد نتيجة مسجلة لك في ' + TERM_LABELS[term] + '. تأكد من صحة رقمك القومي أو تواصل مع الإدارة.';
+                    tr.appendChild(td); body.appendChild(tr);
+                } else {
+                    headers.forEach((h, i) => {
+                        const tr = document.createElement('tr');
+                        const th = document.createElement('th'); th.textContent = h;
+                        const td = document.createElement('td'); td.style.fontWeight = '800'; td.textContent = (values[i] === undefined || values[i] === null) ? '' : values[i];
+                        tr.appendChild(th); tr.appendChild(td); body.appendChild(tr);
+                    });
+                }
+                panel.style.display = 'block';
+                ['term1', 'term2'].forEach(x => document.getElementById('termBtn_' + x).classList.toggle('term-active', x === term));
+                panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }).catch(err => showToast('تعذر تحميل النتيجة، حاول مرة أخرى. ' + err.message, '❌'));
+        }
+
+        initTermButtons();
 
         window.onload = function() {
             updateHeaderUI();
