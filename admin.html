@@ -7,6 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
     <style>
         :root {
@@ -203,25 +204,86 @@
         tr:nth-child(even) { background-color: #F8FAFC; }
 
         .custom-toast {
-            position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px);
-            background: #0F172A; color: white; padding: 16px 28px; border-radius: 50px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3); border: 2px solid var(--accent);
-            display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 14.5px;
-            z-index: 4000; opacity: 0; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: none;
+            --toast-color: #10B981;
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-120px);
+            background: #0F172A; color: #fff; padding: 13px 22px; border-radius: 16px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.35); border: 2px solid var(--toast-color);
+            display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 14px; line-height: 1.6;
+            width: max-content; max-width: min(92vw, 520px); text-align: right;
+            z-index: 4000; opacity: 0; transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: none;
         }
         .custom-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .custom-toast.error { --toast-color: #EF4444; }
+        .custom-toast.warn { --toast-color: #F59E0B; }
+        .custom-toast.info { --toast-color: #38BDF8; }
+        .custom-toast .toast-icon { font-size: 20px; flex-shrink: 0; }
+
+        .confirm-overlay { position: fixed; inset: 0; background: rgba(12, 74, 110, 0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 5000; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .confirm-overlay.show { display: flex; }
+        .confirm-box { background: #fff; border-radius: 22px; padding: 26px 24px 22px; width: 100%; max-width: 380px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.35); border-top: 5px solid #EF4444; animation: confirmPop .25s ease; }
+        @keyframes confirmPop { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .confirm-icon { font-size: 38px; margin-bottom: 8px; }
+        .confirm-text { font-size: 15.5px; font-weight: 800; color: #0F172A; line-height: 1.7; margin-bottom: 20px; }
+        .confirm-actions { display: flex; gap: 10px; }
+        .confirm-btn { flex: 1; padding: 11px 14px; border: none; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; transition: transform .2s; }
+        .confirm-btn:hover { transform: translateY(-2px); }
+        .confirm-btn.yes { background: #EF4444; color: #fff; }
+        .confirm-btn.no { background: #E2E8F0; color: #0F172A; }
 
         @media (max-width: 768px) {
             .logo-text { font-size: 13px; }
             .nav-container { padding: 10px; gap: 8px; }
         }
+        .term-status-row { display:flex; gap:12px; flex-wrap:wrap; margin: 14px 0 20px; }
+        .term-status-card { flex:1; min-width:220px; background:#F8FAFC; border:2px solid #CBD5E1; border-radius:16px; padding:14px 16px; }
+        .term-status-card.on { border-color:#10B981; background:#ECFDF5; }
+        .term-status-card h5 { font-size:15px; font-weight:900; color:var(--primary-dark); margin-bottom:6px; }
+        .term-status-card p { font-size:12.5px; color:var(--text-muted); font-weight:700; line-height:1.7; }
+        .term-preview { margin-top:14px; font-size:13px; font-weight:700; color:var(--text-dark); background:#F0F9FF; border:1px dashed var(--primary); border-radius:12px; padding:12px 14px; display:none; }
+
+        /* ===== مركز الشكاوى (الإدارة) ===== */
+        .tk-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+        .tk-filter { border: 2px solid #BAE6FD; background: #F0F9FF; color: var(--primary-dark); border-radius: 14px; padding: 9px 16px; font-size: 13.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all .2s ease; }
+        .tk-filter:hover { border-color: var(--accent); transform: translateY(-2px); }
+        .tk-filter.active { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3); }
+        .tk-filter b { background: rgba(255,255,255,.85); color: var(--primary-dark); border-radius: 20px; min-width: 24px; padding: 1px 8px; font-size: 12px; text-align: center; }
+        #adminTicketsList { display: flex; flex-direction: column; gap: 14px; }
+        .tk-card { background: #F8FAFC; border: 1px solid #E2E8F0; border-right: 6px solid #F59E0B; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; text-align: right; }
+        .tk-card.done { border-right-color: #10B981; }
+        .tk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+        .tk-who { font-size: 15px; font-weight: 900; color: var(--primary-dark); }
+        .tk-who small { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
+        .tk-status { font-size: 12px; font-weight: 800; padding: 3px 11px; border-radius: 20px; background: #FEF3C7; color: #B45309; white-space: nowrap; }
+        .tk-card.done .tk-status { background: #D1FAE5; color: #047857; }
+        .tk-subject { font-size: 13px; font-weight: 800; color: var(--accent-hover); }
+        .tk-bubble { max-width: 88%; padding: 10px 14px; font-size: 13.5px; line-height: 1.7; color: var(--text-dark); white-space: pre-wrap; word-break: break-word; }
+        .tk-bubble.me { align-self: flex-start; background: #E0F2FE; border-radius: 16px 16px 16px 4px; }
+        .tk-bubble.admin { align-self: flex-end; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 16px 16px 4px 16px; }
+        .tk-bubble.admin b { display: block; font-size: 12px; color: #047857; margin-bottom: 2px; }
+        .tk-reply-row { display: flex; gap: 10px; align-items: flex-end; }
+        .tk-reply-row textarea { flex: 1; min-height: 46px; resize: vertical; cursor: text; }
+        .tk-foot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted); font-weight: 700; }
+        .tk-empty { text-align: center; padding: 30px 12px; color: var(--text-muted); font-weight: 700; font-size: 14px; line-height: 1.9; }
+        .tk-empty .tk-empty-icon { font-size: 40px; display: block; margin-bottom: 6px; }
+        @media (max-width: 600px) { .tk-bubble { max-width: 94%; } .tk-reply-row { flex-direction: column; align-items: stretch; } }
     </style>
 </head>
 <body>
 
-    <div id="customToast" class="custom-toast">
-        <span id="toastIcon">✨</span>
+    <div id="customToast" class="custom-toast" role="status" aria-live="polite">
+        <span id="toastIcon" class="toast-icon">✨</span>
         <span id="toastMessage">تمت العملية بنجاح</span>
+    </div>
+
+    <div id="confirmOverlay" class="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirmText">
+        <div class="confirm-box">
+            <div class="confirm-icon">🗑️</div>
+            <p id="confirmText" class="confirm-text"></p>
+            <div class="confirm-actions">
+                <button type="button" id="confirmNoBtn" class="confirm-btn no">إلغاء</button>
+                <button type="button" id="confirmYesBtn" class="confirm-btn yes">تأكيد الحذف</button>
+            </div>
+        </div>
     </div>
 
     <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
@@ -247,6 +309,10 @@
             <div class="sidebar-item" id="menuControl" onclick="switchAdminSection('controlSection', this)">
                 <span class="sidebar-icon">🏆</span>
                 <span class="sidebar-label">كنترول المدرسة</span>
+            </div>
+            <div class="sidebar-item" id="menuTermUpload" onclick="switchAdminSection('termUploadSection', this)">
+                <span class="sidebar-icon">📥</span>
+                <span class="sidebar-label">رفع نتيجة الترم (شيت إكسل)</span>
             </div>
             <div class="sidebar-item" id="menuAttendance" onclick="switchAdminSection('attendanceSection', this)">
                 <span class="sidebar-icon">👥</span>
@@ -405,6 +471,33 @@
             </div>
         </div>
 
+        <div class="admin-section" id="termUploadSection">
+            <div class="card-title">📥 رفع نتيجة الترم من شيت إكسل</div>
+            <p style="font-size:13px; color:var(--text-muted); font-weight:700; line-height:1.8; margin-bottom:6px;">
+                ارفع ملف Excel (.xlsx) أو CSV. أول صف = أسماء الأعمدة. لازم يكون فيه عمود «الرقم القومي» أو «الكود» (أو يُستخدم أول عمود)،
+                ويُفضّل عمود «الاسم». اجعل عمود الرقم القومي من نوع <b>نص</b> في إكسل علشان ما يتحولش لرقم علمي.
+                الطالب بيشوف صفه هو بس، بكل الأعمدة اللي في الشيت.
+            </p>
+            <div class="term-status-row" id="termStatusRow"></div>
+            <div class="form-grid">
+                <div>
+                    <label style="font-size:12.5px; font-weight:700; display:block; margin-bottom:6px;">اختر الترم:</label>
+                    <select id="termUploadSelect" class="form-control">
+                        <option value="term1">الترم الأول</option>
+                        <option value="term2">الترم الثاني</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-size:12.5px; font-weight:700; display:block; margin-bottom:6px;">📁 ملف النتيجة:</label>
+                    <label for="termSheetFile" class="custom-file-upload"><span>اضغط لاختيار ملف Excel أو CSV</span></label>
+                    <input type="file" id="termSheetFile" accept=".xlsx,.xls,.csv" onchange="handleTermFile(this)">
+                    <span id="termFileNamePreview" class="file-name-preview">لم يتم اختيار ملف بعد</span>
+                </div>
+            </div>
+            <div id="termPreviewBox" class="term-preview"></div>
+            <button id="termPublishBtn" onclick="publishTermResults()" class="btn btn-success" style="width:100%; margin-top:15px;" disabled>رفع ونشر النتيجة للطلاب 🚀</button>
+        </div>
+
         <div class="admin-section" id="attendanceSection">
             <div class="card-title">👥 شؤون الطلاب - سجل وحساب عداد الغياب والأعذار الطبية وتواريخ الغياب</div>
             <div style="background: rgba(248, 250, 252, 0.9); padding: 20px; border-radius: 18px; border: 1px solid #CBD5E1;">
@@ -464,8 +557,13 @@
         </div>
 
         <div class="admin-section" id="ticketsSection">
-            <div class="card-title">📨 مركز الشكاوى والاستفسارات المقدمة من أولياء الأمور</div>
-            <div id="adminTicketsList">جاري تحميل الطلبات والشكاوى...</div>
+            <div class="card-title">📨 مركز الشكاوى والاستفسارات</div>
+            <div class="tk-filters" id="tkFilters">
+                <button type="button" class="tk-filter active" data-f="all" onclick="setTicketFilter('all')">الكل <b id="tkCntAll">0</b></button>
+                <button type="button" class="tk-filter" data-f="pending" onclick="setTicketFilter('pending')">⏳ قيد المراجعة <b id="tkCntPending">0</b></button>
+                <button type="button" class="tk-filter" data-f="done" onclick="setTicketFilter('done')">✅ تم الرد <b id="tkCntDone">0</b></button>
+            </div>
+            <div id="adminTicketsList"><p class="tk-empty">جاري تحميل الشكاوى...</p></div>
         </div>
 
         <div class="admin-section" id="passwordSection">
@@ -493,6 +591,16 @@
         const firebaseConfig = { databaseURL: "https://green-damietta-b0a29-default-rtdb.firebaseio.com" };
         if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
         const db = firebase.database();
+        function esc(v) {
+            return String(v === undefined || v === null ? '' : v)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function safeMediaUrl(u, kind) {
+            const s = String(u || '').trim();
+            if (kind === 'image') return /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(s) || /^https?:\/\//i.test(s) ? s : '';
+            return /^data:video\//i.test(s) || /^https?:\/\//i.test(s) ? s : '';
+        }
 
         let allStudentsCache = [];
         let currentSelectedStudentForGrades = null;
@@ -570,12 +678,41 @@
             ]
         };
 
-        function showToast(message, icon = "✨") {
+        let toastTimer = null;
+        function showToast(message, icon = "✅") {
             const toast = document.getElementById('customToast');
+            // الأيقونة تظهر مرة واحدة فقط: نشيل أي إيموجي مكرر من نص الرسالة
+            const clean = String(message).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').replace(/\s{2,}/g, ' ').trim();
+            const type = icon === '❌' ? 'error' : icon === '⚠️' ? 'warn' : (icon === '⏳' || icon === '⏸️') ? 'info' : 'success';
             document.getElementById('toastIcon').textContent = icon;
-            document.getElementById('toastMessage').textContent = message;
-            toast.classList.add('show');
-            setTimeout(() => { toast.classList.remove('show'); }, 3000);
+            document.getElementById('toastMessage').textContent = clean;
+            toast.classList.remove('success', 'error', 'warn', 'info');
+            toast.classList.add(type, 'show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { toast.classList.remove('show'); }, 3200);
+        }
+
+        function askConfirm(message, yesLabel = 'تأكيد الحذف') {
+            return new Promise(resolve => {
+                const overlay = document.getElementById('confirmOverlay');
+                const yes = document.getElementById('confirmYesBtn');
+                const no = document.getElementById('confirmNoBtn');
+                document.getElementById('confirmText').textContent = message;
+                yes.textContent = yesLabel;
+                const done = val => {
+                    overlay.classList.remove('show');
+                    yes.onclick = no.onclick = overlay.onclick = null;
+                    document.removeEventListener('keydown', onKey);
+                    resolve(val);
+                };
+                const onKey = e => { if (e.key === 'Escape') done(false); };
+                yes.onclick = () => done(true);
+                no.onclick = () => done(false);
+                overlay.onclick = e => { if (e.target === overlay) done(false); };
+                document.addEventListener('keydown', onKey);
+                overlay.classList.add('show');
+                no.focus();
+            });
         }
 
         function toggleSidebar() {
@@ -616,18 +753,19 @@
             else if(sectionId === 'passwordSection') loadSystemPasswords();
         }
 
+        // دالة توليد رقم الصف مع الحرف (مثل 3A, 3B .. أو 1A للمدرس والطالب)
         function getShortGradePrefix(gradeName) {
-            if (!gradeName) return "";
-            if (gradeName.includes("الأول الابتدائي")) return "1";
-            if (gradeName.includes("الثاني الابتدائي")) return "2";
-            if (gradeName.includes("الثالث الابتدائي")) return "3";
-            if (gradeName.includes("الرابع الابتدائي")) return "4";
-            if (gradeName.includes("الخامس الابتدائي")) return "5";
-            if (gradeName.includes("السادس الابتدائي")) return "6";
-            if (gradeName.includes("الأول الإعدادي")) return "1";
-            if (gradeName.includes("الثاني الإعدادي")) return "2";
-            if (gradeName.includes("الثالث الإعدادي")) return "3";
-            return "";
+            if (!gradeName) return "الفصل";
+            if (gradeName.includes("الأول الابتدائي")) return "1P";
+            if (gradeName.includes("الثاني الابتدائي")) return "2P";
+            if (gradeName.includes("الثالث الابتدائي")) return "3P";
+            if (gradeName.includes("الرابع الابتدائي")) return "4P";
+            if (gradeName.includes("الخامس الابتدائي")) return "5P";
+            if (gradeName.includes("السادس الابتدائي")) return "6P";
+            if (gradeName.includes("الصف الأول الإعدادي") || gradeName.includes("الأول الإعدادي")) return "1";
+            if (gradeName.includes("الصف الثاني الإعدادي") || gradeName.includes("الثاني الإعدادي")) return "2";
+            if (gradeName.includes("الصف الثالث الإعدادي") || gradeName.includes("الثالث الإعدادي")) return "3";
+            return "فصل";
         }
 
         function onAdminGradeChange() {
@@ -652,7 +790,9 @@
 
             sections.forEach(sec => {
                 const opt = document.createElement('option');
+                // القيمة تخزن متطابقة مع صفحة الطالب: "الصف الثالث الإعدادي - A"
                 opt.value = `${grade} - ${sec}`;
+                // التنسيق المعروض للمدرس بشكل مختصر ومرتب: 3A, 3B ...
                 opt.textContent = `${shortNum}${sec} (فصل ${sec})`;
                 classSelect.appendChild(opt);
             });
@@ -737,6 +877,7 @@
             const studentKey = currentSelectedStudentForGrades.key;
             const rows = document.querySelectorAll('#adminGradesEditTableBody tr');
             const gradesObj = {};
+            let invalid = false;
 
             rows.forEach(row => {
                 const termInput = row.querySelector('.grade-termwork');
@@ -747,12 +888,38 @@
                 const exam = Number(row.querySelector('.grade-exam').value) || 0;
 
                 gradesObj[subId] = { termWork, weekly, exam };
+                if (termWork < 0 || termWork > 30 || weekly < 0 || weekly > 20 || exam < 0 || exam > 50) invalid = true;
             });
+            if (invalid) {
+                showToast("درجة خارج الحدود: أعمال السنة 30 والتقييم 20 والامتحان 50 كحد أقصى", "⚠️");
+                return;
+            }
 
             db.ref('grades/' + studentKey).set(gradesObj).then(() => {
                 showToast("تم حفظ وتثبيت درجات الطالب بنجاح 🏆", "✅");
             }).catch(() => {
                 showToast("حدث خطأ أثناء حفظ الدرجات", "❌");
+            });
+        }
+
+        function compressImage(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = reject;
+                reader.onload = ev => {
+                    const img = new Image();
+                    img.onerror = reject;
+                    img.onload = () => {
+                        const scale = Math.min(1, 1000 / img.width);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
+                        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', 0.78));
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
             });
         }
 
@@ -765,6 +932,10 @@
 
             const imageFile = document.getElementById('newsImageFile').files[0];
             const videoFile = document.getElementById('newsVideoFile').files[0];
+            if (videoFile && videoFile.size > 5 * 1024 * 1024) {
+                showToast("حجم الفيديو أكبر من 5 ميجا، اختر فيديو أصغر أو اضغطه أولاً", "⚠️");
+                return;
+            }
 
             function saveToDb(imageUrl = '', videoUrl = '') {
                 db.ref('news').push({ title, badge, content, date, imageUrl, videoUrl }).then(() => {
@@ -777,7 +948,7 @@
                     document.getElementById('imageNamePreview').textContent = 'لم يتم اختيار ملف بعد';
                     document.getElementById('videoNamePreview').textContent = 'لم يتم اختيار فيديو بعد';
                     loadAdminNews();
-                });
+                }).catch(err => showToast("تعذر نشر الإعلان: " + err.message, "❌"));
             }
 
             if (imageFile || videoFile) {
@@ -788,13 +959,11 @@
                 let totalToProcess = (imageFile ? 1 : 0) + (videoFile ? 1 : 0);
 
                 if (imageFile) {
-                    const reader = new FileReader();
-                    reader.onload = function(e) {
-                        imgUrl = e.target.result;
+                    compressImage(imageFile).then(url => {
+                        imgUrl = url;
                         processed++;
                         if (processed === totalToProcess) saveToDb(imgUrl, vidUrl);
-                    };
-                    reader.readAsDataURL(imageFile);
+                    }).catch(() => showToast("تعذر قراءة الصورة، جرّب صورة أخرى", "❌"));
                 }
 
                 if (videoFile) {
@@ -819,14 +988,15 @@
                     return;
                 }
                 container.innerHTML = '';
-                snap.forEach(child => {
-                    const k = child.key;
-                    const n = child.val();
+                // الأحدث أولاً
+                const newsItems = [];
+                snap.forEach(child => { newsItems.push({ k: child.key, n: child.val() }); });
+                newsItems.reverse().forEach(({ k, n }) => {
                     container.innerHTML += `
                         <div style="background:#F8FAFC; padding:15px; border-radius:12px; border:1px solid #CBD5E1; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
                             <div>
-                                <h4 style="color:var(--primary-dark); font-weight:900;">${n.title}</h4>
-                                <p style="font-size:12.5px; color:var(--text-muted);">${n.date || ''}</p>
+                                <h4 style="color:var(--primary-dark); font-weight:900;">${esc(n.title)}</h4>
+                                <p style="font-size:12.5px; color:var(--text-muted);">${esc(n.date || '')}</p>
                             </div>
                             <button onclick="deleteNews('${k}')" class="btn btn-danger" style="padding:6px 12px; font-size:12px;">حذف 🗑️</button>
                         </div>
@@ -836,12 +1006,13 @@
         }
 
         function deleteNews(key) {
-            if (confirm("هل أنت متأكد من حذف هذا الخبر؟")) {
+            askConfirm("هل أنت متأكد من حذف هذا الخبر؟").then(ok => {
+                if (!ok) return;
                 db.ref('news/' + key).remove().then(() => {
-                    showToast("تم حذف الخبر بنجاح 🗑️", "✅");
+                    showToast("تم حذف الخبر بنجاح", "✅");
                     loadAdminNews();
                 });
-            }
+            });
         }
 
         function saveTeacherAccount(e) {
@@ -878,11 +1049,11 @@
                     const t = child.val();
                     tbody.innerHTML += `
                         <tr>
-                            <td>${t.fullName || ''}</td>
-                            <td>${t.subject || ''}</td>
-                            <td>${t.subjectId || ''}</td>
-                            <td>${t.grade || ''}</td>
-                            <td>${t.password || ''}</td>
+                            <td>${esc(t.fullName || '')}</td>
+                            <td>${esc(t.subject || '')}</td>
+                            <td>${esc(t.subjectId || '')}</td>
+                            <td>${esc(t.grade || '')}</td>
+                            <td>${esc(t.password || '')}</td>
                             <td><button onclick="deleteUser('${k}')" class="btn btn-danger" style="padding:4px 10px; font-size:11.5px;">حذف</button></td>
                         </tr>
                     `;
@@ -904,15 +1075,15 @@
                     if (u.role === 'teacher') return;
                     tbody.innerHTML += `
                         <tr>
-                            <td><strong>${u.fullName || ''}</strong></td>
+                            <td><strong>${esc(u.fullName || '')}</strong></td>
                             <td><span style="background:#E0F2FE; color:var(--primary-dark); padding:2px 8px; border-radius:6px; font-weight:700;">${u.role === 'parent' ? 'ولي أمر' : 'طالب'}</span></td>
-                            <td>${u.grade || '---'}</td>
-                            <td>${u.classRoom || '---'}</td>
-                            <td>${u.nationalId || u.linkedStudentCode || '---'}</td>
-                            <td>${u.phone || '---'}</td>
-                            <td>${u.password || ''}</td>
-                            <td><span style="color:var(--success); font-weight:800;">${u.attendanceStatus || 'منتظم'}</span></td>
-                            <td><strong>${u.absenceCount || 0} مرة</strong></td>
+                            <td>${esc(u.grade || '---')}</td>
+                            <td>${esc(u.classRoom || '---')}</td>
+                            <td>${esc(u.nationalId || u.linkedStudentCode || '---')}</td>
+                            <td>${esc(u.phone || '---')}</td>
+                            <td>${esc(u.password || '')}</td>
+                            <td><span style="color:var(--success); font-weight:800;">${esc(u.attendanceStatus || 'منتظم')}</span></td>
+                            <td><strong>${esc(u.absenceCount || 0)} مرة</strong></td>
                             <td><button onclick="deleteUser('${k}')" class="btn btn-danger" style="padding:4px 10px; font-size:11.5px;">حذف 🗑️</button></td>
                         </tr>
                     `;
@@ -921,14 +1092,15 @@
         }
 
         function deleteUser(key) {
-            if (confirm("هل أنت متأكد من حذف هذا الحساب نهائياً؟")) {
+            askConfirm("هل أنت متأكد من حذف هذا الحساب نهائياً؟").then(ok => {
+                if (!ok) return;
                 db.ref('users/' + key).remove().then(() => {
-                    showToast("تم الحذف بنجاح 🗑️", "✅");
+                    showToast("تم حذف الحساب بنجاح", "✅");
                     loadAdminUsers();
                     loadAdminTeachers();
                     fetchAllStudents();
                 });
-            }
+            });
         }
 
         function loadStudentsForControl() {
@@ -1012,47 +1184,99 @@
             });
         }
 
-        function loadAdminTickets() {
+        let adminTicketsCache = [];
+        let adminTicketFilter = 'all';
+        const ticketDrafts = {};
+        const TICKET_ICONS = {
+            'مشكلة في الدرجات والنتائج': '📊',
+            'مشكلة في الحضور والغياب': '📅',
+            'استفسار تقني أو الدخول للمنصة': '💻',
+            'شكوى عامة / أخرى': '📌'
+        };
+
+        function ticketIsReplied(t) {
+            const reply = t.reply || t.adminReply || '';
+            return /تم الرد/.test(t.status || '') || (reply && reply !== 'لم تقم الإدارة بالرد بعد');
+        }
+
+        function setTicketFilter(f) {
+            adminTicketFilter = f;
+            document.querySelectorAll('#tkFilters .tk-filter').forEach(b => b.classList.toggle('active', b.getAttribute('data-f') === f));
+            renderAdminTickets();
+        }
+
+        function renderAdminTickets() {
             const container = document.getElementById('adminTicketsList');
+            const all = adminTicketsCache;
+            const done = all.filter(x => ticketIsReplied(x.t)).length;
+            document.getElementById('tkCntAll').textContent = all.length;
+            document.getElementById('tkCntDone').textContent = done;
+            document.getElementById('tkCntPending').textContent = all.length - done;
+
+            const list = all.filter(x => adminTicketFilter === 'all' || (adminTicketFilter === 'done') === ticketIsReplied(x.t));
+            if (!list.length) {
+                container.innerHTML = '<div class="tk-empty"><span class="tk-empty-icon">📭</span>' + (all.length ? 'لا توجد شكاوى في هذا التصنيف.' : 'لا توجد شكاوى أو استفسارات حالياً.') + '</div>';
+                return;
+            }
+            container.innerHTML = list.map(({ k, t }) => {
+                const replied = ticketIsReplied(t);
+                const reply = t.reply || t.adminReply || '';
+                const draft = ticketDrafts[k] !== undefined ? ticketDrafts[k] : (replied ? reply : '');
+                const icon = TICKET_ICONS[t.subject] || '📌';
+                return `
+                <div class="tk-card ${replied ? 'done' : ''}">
+                    <div class="tk-head">
+                        <div class="tk-who">👤 ${esc(t.studentName || t.senderName || 'طالب')}<small>كود: ${esc(t.studentCode || t.nationalId || '---')}${t.grade ? ' — ' + esc(t.grade) : ''}</small></div>
+                        <span class="tk-status">${replied ? '✅ تم الرد' : '⏳ قيد المراجعة'}</span>
+                    </div>
+                    <div class="tk-subject">${icon} ${esc(t.subject || '---')}</div>
+                    <div class="tk-bubble me">${esc(t.message || '')}</div>
+                    ${replied ? `<div class="tk-bubble admin"><b>ردك الحالي</b>${esc(reply)}</div>` : ''}
+                    <div class="tk-reply-row">
+                        <textarea id="replyInput_${k}" class="form-control" rows="2" placeholder="اكتب رد الإدارة هنا..." oninput="ticketDrafts['${k}'] = this.value">${esc(draft)}</textarea>
+                        <button type="button" onclick="sendAdminReply('${k}')" class="btn btn-success" style="white-space: nowrap;">${replied ? 'تعديل الرد ✏️' : 'إرسال الرد 🚀'}</button>
+                    </div>
+                    <div class="tk-foot">
+                        <span>🕒 ${esc(t.date || '')}</span>
+                        <button type="button" onclick="deleteAdminTicket('${k}')" class="btn btn-danger" style="padding: 5px 12px; font-size: 12px;">حذف 🗑️</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function loadAdminTickets() {
             db.ref('tickets').once('value').then(snap => {
-                if (!snap.exists()) {
-                    container.innerHTML = '<p style="color:var(--text-muted);">لا توجد شكاوى أو استفسارات حالياً.</p>';
-                    return;
-                }
-                container.innerHTML = '';
-                snap.forEach(child => {
-                    const k = child.key;
-                    const t = child.val();
-                    container.innerHTML += `
-                        <div style="background:#F8FAFC; padding:18px; border-radius:14px; border:1px solid #CBD5E1; margin-bottom:15px;">
-                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                                <h4 style="color:var(--primary-dark); font-weight:900;">👤 ${t.studentName || t.senderName || 'طالب'} (كود: ${t.studentCode || t.nationalId || '---'})</h4>
-                                <span style="font-size:12px; font-weight:800; color:var(--success); background:#ECFDF5; padding:3px 10px; border-radius:20px;">${t.status || 'قيد المراجعة'}</span>
-                            </div>
-                            <p style="font-size:13px; font-weight:800; color:var(--accent); margin-bottom:4px;">📌 الموضوع: ${t.subject || ''}</p>
-                            <p style="font-size:13.5px; color:var(--text-dark); margin-bottom:10px;">💬 <strong>الرسالة:</strong> ${t.message || ''}</p>
-                            
-                            <div style="display:flex; gap:10px; margin-top:10px;">
-                                <input type="text" id="replyInput_${k}" class="form-control" placeholder="اكتب رد الإدارة هنا..." value="${t.reply !== 'لم تقم الإدارة بالرد بعد' ? t.reply : ''}">
-                                <button onclick="sendAdminReply('${k}')" class="btn btn-success" style="white-space:nowrap;">إرسال الرد 🚀</button>
-                            </div>
-                        </div>
-                    `;
-                });
-            });
+                adminTicketsCache = [];
+                snap.forEach(child => { adminTicketsCache.push({ k: child.key, t: child.val() }); });
+                adminTicketsCache.reverse(); // الأحدث أولاً
+                renderAdminTickets();
+            }).catch(err => showToast('تعذر تحميل الشكاوى: ' + err.message, '❌'));
         }
 
         function sendAdminReply(ticketKey) {
-            const replyText = document.getElementById('replyInput_' + ticketKey).value.trim();
+            const input = document.getElementById('replyInput_' + ticketKey);
+            const replyText = input.value.trim();
             if (!replyText) { showToast("يرجى كتابة نص الرد أولاً", "⚠️"); return; }
 
-            db.ref('tickets/' + ticketKey).update({
-                reply: replyText,
-                adminReply: replyText,
-                status: 'تم الرد ✅'
-            }).then(() => {
-                showToast("تم إرسال رد الإدارة بنجاح 🚀", "✅");
-                loadAdminTickets();
+            const patch = { reply: replyText, adminReply: replyText, status: 'تم الرد ✅' };
+            db.ref('tickets/' + ticketKey).update(patch).then(() => {
+                showToast("تم إرسال رد الإدارة بنجاح", "✅");
+                const item = adminTicketsCache.find(x => x.k === ticketKey);
+                if (item) Object.assign(item.t, patch);
+                delete ticketDrafts[ticketKey];
+                renderAdminTickets();
+            }).catch(err => showToast("تعذر إرسال الرد: " + err.message, "❌"));
+        }
+
+        function deleteAdminTicket(ticketKey) {
+            askConfirm("هل أنت متأكد من حذف هذه الشكوى نهائياً؟").then(ok => {
+                if (!ok) return;
+                db.ref('tickets/' + ticketKey).remove().then(() => {
+                    showToast("تم حذف الشكوى بنجاح", "✅");
+                    adminTicketsCache = adminTicketsCache.filter(x => x.k !== ticketKey);
+                    delete ticketDrafts[ticketKey];
+                    renderAdminTickets();
+                }).catch(err => showToast("تعذر حذف الشكوى: " + err.message, "❌"));
             });
         }
 
@@ -1077,7 +1301,7 @@
         }
 
         function fetchAllStudents() {
-            return db.ref('users').once('value').then(snap => {
+            db.ref('users').once('value').then(snap => {
                 allStudentsCache = [];
                 snap.forEach(child => {
                     const u = child.val();
@@ -1085,17 +1309,145 @@
                         allStudentsCache.push({ key: child.key, ...u });
                     }
                 });
-                loadStudentsForControl();
-                loadStudentsForAttendance();
             });
         }
 
+
+
+        const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+        function normKey(v) {
+            let s = (v === undefined || v === null) ? '' : String(v).trim();
+            s = s.replace(/[٠-٩]/g, d => String(AR_DIGITS.indexOf(d)));
+            return s.replace(/\s+/g, '').replace(/[.#$\/\[\]]/g, '_');
+        }
+        function normName(v) {
+            let s = (v === undefined || v === null) ? '' : String(v).trim().toLowerCase();
+            s = s.replace(/[أإآ]/g, 'ا').replace(/\s+/g, ' ');
+            return s.replace(/[.#$\/\[\]]/g, '_');
+        }
+
+        let termParsed = null;
+        const TERM_LABELS = { term1: 'الترم الأول', term2: 'الترم الثاني' };
+
+        function pickColumn(headers, patterns) {
+            for (const p of patterns) {
+                const idx = headers.findIndex(h => p.test(String(h)));
+                if (idx !== -1) return idx;
+            }
+            return -1;
+        }
+
+        function handleTermFile(input) {
+            const file = input.files && input.files[0];
+            const preview = document.getElementById('termFileNamePreview');
+            const box = document.getElementById('termPreviewBox');
+            const btn = document.getElementById('termPublishBtn');
+            termParsed = null; btn.disabled = true; box.style.display = 'none';
+            if (!file) { preview.textContent = 'لم يتم اختيار ملف بعد'; return; }
+            preview.textContent = '📁 ' + file.name;
+            if (typeof XLSX === 'undefined') { showToast('تعذر تحميل مكتبة قراءة الإكسل، تأكد من الاتصال بالإنترنت وأعد تحميل الصفحة', '❌'); return; }
+
+            file.arrayBuffer().then(buf => {
+                const wb = XLSX.read(buf, { type: 'array' });
+                const ws = wb.Sheets[wb.SheetNames[0]];
+                const matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
+                const rows = matrix.filter(r => r.some(c => String(c).trim() !== ''));
+                if (rows.length < 2) { showToast('الشيت فاضي أو فيه صف العناوين فقط', '⚠️'); return; }
+
+                const headers = rows[0].map((h, i) => String(h).trim() || ('عمود ' + (i + 1)));
+                let idCol = pickColumn(headers, [/الرقم\s*القومي/, /national/i, /كود/, /code/i, /\bid\b/i]);
+                const idGuessed = idCol === -1;
+                if (idCol === -1) idCol = 0;
+                const nameCol = pickColumn(headers, [/الاسم|اسم/, /name/i]);
+                const data = rows.slice(1).map(r => headers.map((_, i) => (r[i] === undefined || r[i] === null) ? '' : r[i]));
+
+                termParsed = { fileName: file.name, headers, idCol, nameCol, data };
+                const sample = data.slice(0, 3).map(r => esc(String(r[idCol]))).join(' ، ');
+                box.innerHTML = `عدد الصفوف: <b>${data.length}</b> — عمود التعريف: <b>${esc(headers[idCol])}</b>${idGuessed ? ' (أول عمود)' : ''}` +
+                    (nameCol !== -1 ? ` — عمود الاسم: <b>${esc(headers[nameCol])}</b>` : ' — لا يوجد عمود اسم') +
+                    `<br>الأعمدة: ${headers.map(esc).join(' | ')}<br>أمثلة على القيم في عمود التعريف: ${sample}`;
+                box.style.display = 'block';
+                btn.disabled = false;
+            }).catch(err => showToast('تعذر قراءة الملف: ' + err.message, '❌'));
+        }
+
+        function publishTermResults() {
+            if (!termParsed) { showToast('اختر ملف النتيجة أولاً', '⚠️'); return; }
+            const term = document.getElementById('termUploadSelect').value;
+            const { headers, idCol, nameCol, data, fileName } = termParsed;
+
+            const rows = {}, byName = {};
+            let skipped = 0, count = 0;
+            data.forEach(r => {
+                const key = normKey(r[idCol]);
+                if (!key) { skipped++; return; }
+                rows[key] = r;
+                count++;
+                if (nameCol !== -1) {
+                    const nk = normName(r[nameCol]);
+                    if (nk) byName[nk] = r;
+                }
+            });
+            if (count === 0) { showToast('لا يوجد أي صف يحتوي على رقم قومي أو كود صالح', '❌'); return; }
+
+            const payload = {
+                meta: { published: true, uploadedAt: Date.now(), fileName, count, headers, idCol, nameCol },
+                rows, byName
+            };
+            const btn = document.getElementById('termPublishBtn');
+            btn.disabled = true;
+            db.ref('termResults/' + term).set(payload).then(() => {
+                showToast(`تم نشر نتيجة ${TERM_LABELS[term]} (${count} طالب${skipped ? '، وتم تخطي ' + skipped + ' صف بدون كود' : ''})`, '🚀');
+                termParsed = null;
+                document.getElementById('termSheetFile').value = '';
+                document.getElementById('termFileNamePreview').textContent = 'لم يتم اختيار ملف بعد';
+                document.getElementById('termPreviewBox').style.display = 'none';
+            }).catch(err => {
+                btn.disabled = false;
+                showToast('حدث خطأ أثناء الرفع: ' + err.message, '❌');
+            });
+        }
+
+        function unpublishTerm(term) {
+            db.ref('termResults/' + term + '/meta/published').set(false).then(() => {
+                showToast(`تم إيقاف نتيجة ${TERM_LABELS[term]}، وسيظهر الزر معطلاً للطلاب`, '⏸️');
+            });
+        }
+        function republishTerm(term) {
+            db.ref('termResults/' + term + '/meta/published').set(true).then(() => {
+                showToast(`تم تفعيل نتيجة ${TERM_LABELS[term]} ✅`, '✅');
+            });
+        }
+
+        function loadTermStatus() {
+            const metas = { term1: null, term2: null };
+            const render = () => {
+                const row = document.getElementById('termStatusRow');
+                if (!row) return;
+                row.innerHTML = ['term1', 'term2'].map(t => {
+                    const m = metas[t];
+                    if (!m) return `<div class="term-status-card"><h5>${TERM_LABELS[t]}</h5><p>لم تُرفع نتيجة بعد — الزرار معطل عند الطلاب.</p></div>`;
+                    const when = m.uploadedAt ? new Date(m.uploadedAt).toLocaleString('ar-EG') : '';
+                    const btn = m.published
+                        ? `<button class="btn btn-danger" style="margin-top:8px; padding:6px 12px; font-size:12px;" onclick="unpublishTerm('${t}')">إيقاف النشر ⏸️</button>`
+                        : `<button class="btn btn-success" style="margin-top:8px; padding:6px 12px; font-size:12px;" onclick="republishTerm('${t}')">إعادة التفعيل ▶️</button>`;
+                    return `<div class="term-status-card ${m.published ? 'on' : ''}"><h5>${TERM_LABELS[t]} — ${m.published ? 'منشورة ✅' : 'متوقفة ⏸️'}</h5><p>الملف: ${esc(m.fileName || '')}<br>عدد الطلاب: ${esc(m.count || 0)}<br>آخر رفع: ${esc(when)}</p>${btn}</div>`;
+                }).join('');
+            };
+            ['term1', 'term2'].forEach(t => {
+                db.ref('termResults/' + t + '/meta').on('value', snap => { metas[t] = snap.val(); render(); });
+            });
+            render();
+        }
+
         window.onload = function() {
+            loadTermStatus();
+            fetchAllStudents();
             loadAdminNews();
 
             const permission = localStorage.getItem('adminPermission');
+            if (permission === 'teacher' || permission === 'attendance') { document.getElementById('menuTermUpload').style.display = 'none'; }
             if (permission === 'teacher') {
-                fetchAllStudents();
                 loggedInTeacher = JSON.parse(localStorage.getItem('teacherData') || 'null');
                 if (loggedInTeacher) {
                     document.getElementById('sidebarTitleText').textContent = `👨‍🏫 ${loggedInTeacher.fullName}`;
@@ -1104,6 +1456,7 @@
                     document.getElementById('adminGradeSelect').value = loggedInTeacher.grade || '';
                     onAdminGradeChange();
                     
+                    // إخفاء الأقسام غير المتاحة للمدرس
                     document.getElementById('menuNews').style.display = 'none';
                     document.getElementById('menuTeachersAdmin').style.display = 'none';
                     document.getElementById('menuControl').style.display = 'none';
@@ -1123,7 +1476,6 @@
                 document.getElementById('menuTickets').style.display = 'none';
                 document.getElementById('menuPassword').style.display = 'none';
                 switchAdminSection('controlSection', document.getElementById('menuControl'));
-                fetchAllStudents();
             } else if (permission === 'attendance') {
                 document.getElementById('menuNews').style.display = 'none';
                 document.getElementById('menuTeachersAdmin').style.display = 'none';
@@ -1133,9 +1485,6 @@
                 document.getElementById('menuTickets').style.display = 'none';
                 document.getElementById('menuPassword').style.display = 'none';
                 switchAdminSection('attendanceSection', document.getElementById('menuAttendance'));
-                fetchAllStudents();
-            } else {
-                fetchAllStudents();
             }
         };
     </script>
