@@ -145,6 +145,35 @@
             position: relative;
         }
 
+
+        /* ===== لوحة الطالب السريعة + شارات التنبيه ===== */
+        .dash-wrap { display: none; margin-bottom: 26px; }
+        .dash-hello { color: #FFFFFF; font-size: 18px; font-weight: 900; margin-bottom: 14px; text-align: center; }
+        .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+        .dash-card {
+            position: relative; background: rgba(255,255,255,0.92); backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.6); border-radius: 18px; padding: 18px 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.18); cursor: pointer; text-align: right;
+            transition: transform .25s ease, border-color .25s ease;
+        }
+        .dash-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+        .dash-ic { font-size: 26px; display: block; margin-bottom: 6px; }
+        .dash-lbl { font-size: 12.5px; font-weight: 700; color: var(--text-muted); }
+        .dash-val { font-size: 17px; font-weight: 900; color: var(--text-dark); margin-top: 2px; line-height: 1.4; overflow-wrap: anywhere; }
+        .dash-sub { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+        .dash-card.good .dash-val { color: #059669; }
+        .dash-card.warn .dash-val { color: #D97706; }
+        .dash-card.bad .dash-val { color: #DC2626; }
+        .nav-dot {
+            display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px;
+            border-radius: 999px; background: #EF4444; color: #fff; font-size: 12px; font-weight: 900; margin-right: auto;
+            animation: dotPulse 1.8s ease-in-out infinite;
+        }
+        .dash-card .nav-dot { position: absolute; top: 12px; left: 12px; margin: 0; }
+        @keyframes dotPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,.55); } 50% { box-shadow: 0 0 0 7px rgba(239,68,68,0); } }
+        .new-tag { display: inline-block; background: #EF4444; color: #fff; font-size: 11px; font-weight: 900; padding: 2px 9px; border-radius: 999px; margin-right: 8px; vertical-align: middle; }
+        @media (max-width: 480px) { .dash-grid { grid-template-columns: 1fr 1fr; gap: 10px; } .dash-card { padding: 14px 12px; } .dash-val { font-size: 15px; } }
+
         .news-card { display: block; }
 
         .news-card:hover, .view-section:hover {
@@ -309,11 +338,11 @@
             </div>
             <div class="sidebar-item off" id="termBtn_term1" onclick="openTermFromMenu('term1')">
                 <span class="sidebar-icon">🏆</span>
-                <span class="sidebar-label">نتيجة الترم الأول</span>
+                <span class="sidebar-label">نتيجة الترم الأول</span><span class="nav-dot" id="navDot_term1" style="display:none;">جديد</span>
             </div>
             <div class="sidebar-item off" id="termBtn_term2" onclick="openTermFromMenu('term2')">
                 <span class="sidebar-icon">🏆</span>
-                <span class="sidebar-label">نتيجة الترم الثاني</span>
+                <span class="sidebar-label">نتيجة الترم الثاني</span><span class="nav-dot" id="navDot_term2" style="display:none;">جديد</span>
             </div>
             <div class="sidebar-item" onclick="closeSidebar(); checkAuthAndNavigate('attendanceSection');">
                 <span class="sidebar-icon">📅</span>
@@ -321,7 +350,7 @@
             </div>
             <div class="sidebar-item" onclick="closeSidebar(); navigateToSection('ticketsSection');">
                 <span class="sidebar-icon">📨</span>
-                <span class="sidebar-label">مركز الشكاوى والاستفسارات</span>
+                <span class="sidebar-label">مركز الشكاوى والاستفسارات</span><span class="nav-dot" id="navDotTk" style="display:none;"></span>
             </div>
 
             <div class="sidebar-item" onclick="window.open('https://ellibrary.moe.gov.eg', '_blank')">
@@ -363,6 +392,23 @@
     <main class="main-wrapper">
         
         <div id="newsHomeContainer" style="display: block;">
+                        <div class="dash-wrap" id="dashWrap">
+                <div class="dash-hello" id="dashHello"></div>
+                <div class="dash-grid">
+                    <div class="dash-card" id="dashAtt" onclick="checkAuthAndNavigate('attendanceSection')">
+                        <span class="dash-ic">📅</span><div class="dash-lbl">الحضور والغياب</div><div class="dash-val" id="dashAttVal">...</div><div class="dash-sub" id="dashAttSub"></div>
+                    </div>
+                    <div class="dash-card" id="dashTerm" onclick="dashOpenTerm()">
+                        <span class="dash-ic">🏆</span><div class="dash-lbl">نتيجة الترم</div><div class="dash-val" id="dashTermVal">...</div><div class="dash-sub" id="dashTermSub"></div>
+                    </div>
+                    <div class="dash-card" id="dashTk" onclick="navigateToSection('ticketsSection')">
+                        <span class="dash-ic">📨</span><div class="dash-lbl">الشكاوى</div><div class="dash-val" id="dashTkVal">...</div><div class="dash-sub" id="dashTkSub"></div>
+                    </div>
+                    <div class="dash-card" id="dashNews" onclick="document.getElementById('newsFeedList').scrollIntoView({behavior:'smooth'})">
+                        <span class="dash-ic">📢</span><div class="dash-lbl">آخر خبر</div><div class="dash-val" id="dashNewsVal">...</div><div class="dash-sub" id="dashNewsSub"></div>
+                    </div>
+                </div>
+            </div>
             <div class="news-header-title">📢 أحدث التنبيهات والإعلانات التعليمية</div>
             <div class="news-feed" id="newsFeedList">
                 <p style="color: #FFFFFF; text-align: center; padding: 30px;">جاري تحميل الأخبار والتحديثات...</p>
@@ -435,7 +481,7 @@
                 <div class="form-grid">
                     <div class="form-group"><label>الاسم الرباعي</label><input type="text" id="profileFullName" class="form-control" required></div>
                     <div class="form-group"><label>الكود / الرقم القومي</label><input type="text" id="profileNationalId" class="form-control" required></div>
-                    <div class="form-group"><label>البريد الإلكتروني (Email)</label><input type="email" id="profileEmail" class="form-control" placeholder="example@mail.com" required></div>
+                    <div class="form-group"><label>البريد الإلكتروني (Email)</label><input type="email" id="profileEmail" class="form-control" placeholder="example@mail.com (اختياري)"></div>
                     <div class="form-group"><label>رقم المحمول</label><input type="tel" id="profilePhone" class="form-control" required></div>
                     <div class="form-group" style="grid-column: span 2;"><label>كلمة المرور الجديدة</label><input type="text" id="profilePassword" class="form-control" required></div>
                 </div>
@@ -573,7 +619,7 @@
                 <div class="form-grid">
                     <div class="form-group" id="groupName"><label>الاسم الرباعي</label><input type="text" id="signUpName" class="form-control" required></div>
                     <div class="form-group" id="groupNationalId"><label>الرقم القومي / الكود</label><input type="text" id="signUpNationalId" class="form-control" required></div>
-                    <div class="form-group"><label>البريد الإلكتروني (Email)</label><input type="email" id="signUpEmail" class="form-control" placeholder="example@mail.com" required></div>
+                    <div class="form-group"><label>البريد الإلكتروني (Email)</label><input type="email" id="signUpEmail" class="form-control" placeholder="example@mail.com (اختياري)"></div>
                     
                     <div class="form-group" id="groupGrade"><label>الصف الدراسي</label>
                         <select id="signUpGrade" class="form-control" onchange="updateClassRoomsList()">
@@ -618,6 +664,23 @@
             const s = String(u || '').trim();
             if (kind === 'image') return /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(s) || /^https?:\/\//i.test(s) ? s : '';
             return /^data:video\//i.test(s) || /^https?:\/\//i.test(s) ? s : '';
+        }
+
+
+        // ===== التحقق من البيانات المكتوبة (الطول والشكل) =====
+        const DIG = '[0-9\u0660-\u0669]';
+        const VAL = {
+            len: (v, min, max, label) => (v.length < min ? label + ' قصير جداً (الحد الأدنى ' + min + ' حروف)' : v.length > max ? label + ' طويل جداً (الحد الأقصى ' + max + ' حرف)' : ''),
+            nid: (v, label) => new RegExp('^' + DIG + '{14}$').test(v) ? '' : label + ' لازم يكون 14 رقم',
+            phone: (v) => new RegExp('^\\+?' + DIG + '{10,15}$').test(v) ? '' : 'رقم التليفون لازم يكون من 10 لـ 15 رقم',
+            email: (v) => (!v || (v.length <= 100 && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(v))) ? '' : 'شكل الإيميل غير صحيح',
+            pass: (v, label) => (v.length < 6 ? (label || 'كلمة المرور') + ' لازم تكون 6 حروف على الأقل' : v.length > 50 ? (label || 'كلمة المرور') + ' طويلة جداً (الحد الأقصى 50)' : '')
+        };
+        // بتاخد قائمة أخطاء (نص فاضي = سليم) وتعرض أول خطأ. ترجّع true لو كله تمام
+        function validateAll(list) {
+            const bad = list.find(x => x);
+            if (bad) { showToast(bad, '⚠️'); return false; }
+            return true;
         }
 
         // ===== إدارة الجلسات وتأخير محاولات الدخول (طبقة ردع من جهة المتصفح) =====
@@ -775,6 +838,21 @@
             document.getElementById('sidebarOverlay').classList.remove('active');
         }
 
+        // رقم السنة الدراسية (1..6) من اسم الصف، ويتغير حسب السنة: 1A, 2A, 3B ...
+        function gradeNumber(g) {
+            g = String(g || '');
+            const map = [['الأول',1],['الاول',1],['الثاني',2],['الثالث',3],['الرابع',4],['الخامس',5],['السادس',6]];
+            for (const [w,n] of map) if (g.indexOf(w) > -1) return n;
+            return '';
+        }
+        // تحويل القيمة المخزنة "الصف الأول الابتدائي - A" لشكل مختصر "1A" (للعرض فقط، التخزين زي ما هو)
+        function shortClass(cr) {
+            const m = String(cr || '').match(/^(.*?)\s*-\s*([A-Za-z])$/);
+            if (!m) return cr || '';
+            const n = gradeNumber(m[1]);
+            return n ? n + m[2].toUpperCase() : cr;
+        }
+
         function updateClassRoomsList() {
             const grade = document.getElementById('signUpGrade').value;
             const classSelect = document.getElementById('signUpClassRoom');
@@ -785,7 +863,7 @@
             sections.forEach(sec => {
                 const opt = document.createElement('option');
                 opt.value = `${grade} - ${sec}`;
-                opt.textContent = `${grade} (فصل ${sec})`;
+                opt.textContent = `${gradeNumber(grade)}${sec}`;
                 classSelect.appendChild(opt);
             });
         }
@@ -817,7 +895,10 @@
                 feed.innerHTML = '';
                 // الأحدث أولاً
                 const newsItems = [];
-                snap.forEach(child => { newsItems.push(child.val()); });
+                snap.forEach(child => { newsItems.push(Object.assign({ __k: child.key }, child.val())); });
+                const lastSeenNews = lsGet('lastNewsSeen');
+                const newestKey = newsItems.length ? newsItems[newsItems.length - 1].__k : '';
+                window.__newestNewsKey = newestKey; if (!lastSeenNews && newestKey) lsSet('lastNewsSeen', newestKey);
                 newsItems.reverse().forEach(n => {
                     let mediaHtml = '';
                     const imgSrc = safeMediaUrl(n.imageUrl, 'image');
@@ -834,7 +915,7 @@
                     }
                     feed.innerHTML += `
                         <div class="news-card">
-                            <h3 style="color: var(--primary-dark); font-weight: 900; margin-bottom: 8px;">${esc(n.title || 'إعلان هام')}</h3>
+                            <h3 style="color: var(--primary-dark); font-weight: 900; margin-bottom: 8px;">${esc(n.title || 'إعلان هام')}${(lastSeenNews && n.__k > lastSeenNews) ? '<span class="new-tag">جديد</span>' : ''}</h3>
                             <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 10px;">🕒 ${esc(n.date || '')}</p>
                             <p style="color: var(--text-dark); font-size: 14.5px; line-height: 1.6; white-space: pre-wrap; margin-bottom: 10px;">${esc(n.content || '')}</p>
                             ${mediaHtml}
@@ -933,6 +1014,9 @@
                 });
                 mine.reverse();
                 countEl.textContent = mine.length;
+                const seenR = seenGet('seenReplies');
+                const nowSeen = Array.from(new Set(seenR.concat(mine.filter(m => /تم الرد/.test(String(m.t.status || ''))).map(m => m.k))));
+                if (nowSeen.length !== seenR.length) { seenSet('seenReplies', nowSeen); refreshNotifications(); }
                 if (!mine.length) {
                     container.innerHTML = '<div class="tk-empty"><span class="tk-empty-icon">📭</span>لا توجد شكاوى مسجلة باسمك حتى الآن.</div>';
                     return;
@@ -957,10 +1041,86 @@
             });
         }
 
+
+        // ===== لوحة الطالب السريعة + التنبيهات =====
+        function seenGet(name) { try { return JSON.parse(lsGet(name + '_' + (currentUserKey || 'guest')) || '[]'); } catch (e) { return []; } }
+        function seenSet(name, arr) { lsSet(name + '_' + (currentUserKey || 'guest'), JSON.stringify(arr)); }
+
+        function repliedTickets(snap) {
+            const out = [];
+            snap.forEach(child => {
+                const t = child.val();
+                if (ticketBelongsToMe(t) && /تم الرد/.test(String(t.status || ''))) out.push(child.key);
+            });
+            return out;
+        }
+
+        function refreshNotifications() {
+            if (!currentUser) { setDot('navDotTk', 0); ['term1','term2'].forEach(t => setDot('navDot_' + t, 0)); return Promise.resolve(); }
+            ['term1','term2'].forEach(t => setDot('navDot_' + t, (termPublished[t] && !seenGet('seenTerms').includes(t)) ? 'جديد' : 0));
+            return db.ref('tickets').once('value').then(snap => {
+                const replied = repliedTickets(snap);
+                const seen = seenGet('seenReplies');
+                const unseen = replied.filter(k => !seen.includes(k));
+                setDot('navDotTk', unseen.length);
+                return { total: 0, replied: replied.length, unseen: unseen.length, all: snap };
+            });
+        }
+        function setDot(id, v) {
+            const el = document.getElementById(id); if (!el) return;
+            el.style.display = v ? 'inline-flex' : 'none'; if (v) el.textContent = v;
+        }
+
+        function dashOpenTerm() {
+            const t = termPublished.term2 ? 'term2' : (termPublished.term1 ? 'term1' : null);
+            if (!t) { showToast('لسه مفيش نتيجة ترم منشورة ⏳', '⏳'); return; }
+            openTermFromMenu(t);
+        }
+
+        function refreshDashboard() {
+            const wrap = document.getElementById('dashWrap');
+            if (!wrap) return;
+            if (!currentUser || currentUser.role === 'teacher') { wrap.style.display = 'none'; return; }
+            wrap.style.display = 'block';
+            const first = String(currentUser.fullName || '').split(' ')[0];
+            document.getElementById('dashHello').textContent = 'أهلاً ' + first + ' 👋';
+            const set = (id, cls, v, s) => {
+                const c = document.getElementById(id), p = id;
+                c.classList.remove('good', 'warn', 'bad'); if (cls) c.classList.add(cls);
+                document.getElementById(id + 'Val').textContent = v; document.getElementById(id + 'Sub').textContent = s || '';
+            };
+            // حضور
+            const absent = Number(currentUser.absenceCount) || 0;
+            set('dashAtt', absent === 0 ? 'good' : (absent < 5 ? 'warn' : 'bad'), currentUser.attendanceStatus || 'منتظم', 'أيام الغياب: ' + absent);
+            // نتيجة الترم
+            const pub = ['term1', 'term2'].filter(t => termPublished[t]);
+            if (pub.length) { const t = pub[pub.length - 1]; set('dashTerm', 'good', 'نزلت ✅', TERM_LABELS[t]); }
+            else set('dashTerm', '', 'لم تُنشر بعد', 'هتتنبه أول ما تنزل');
+            // شكاوى
+            set('dashTk', '', '...', '');
+            refreshNotifications().then(r => {
+                if (!r) return;
+                let n = 0; r.all.forEach(c => { if (ticketBelongsToMe(c.val())) n++; });
+                const dash = document.getElementById('dashTk');
+                const old = dash.querySelector('.nav-dot'); if (old) old.remove();
+                if (r.unseen) { set('dashTk', 'good', r.unseen + ' رد جديد 🔔', 'من الإدارة على شكواك'); const d = document.createElement('span'); d.className = 'nav-dot'; d.textContent = r.unseen; dash.appendChild(d); }
+                else set('dashTk', '', n ? n + ' شكوى' : 'لا يوجد', n ? 'لا ردود جديدة' : 'قدّم شكوى من هنا');
+            });
+            // آخر خبر
+            db.ref('news').once('value').then(snap => {
+                let last = null; snap.forEach(c => { last = c.val(); });
+                set('dashNews', '', last ? (last.title || 'إعلان') : 'لا يوجد', last ? (last.date || '') : '');
+            });
+        }
+
+        // نحفظ آخر خبر اتشاف عند مغادرة الصفحة، فيظهر وسم «جديد» طول الزيارة الحالية
+        window.addEventListener('pagehide', () => { if (window.__newestNewsKey) lsSet('lastNewsSeen', window.__newestNewsKey); });
+
         function showHomePage() {
             document.querySelectorAll('.view-section, .auth-page-view').forEach(el => el.style.display = 'none');
             document.getElementById('newsHomeContainer').style.display = 'block';
             loadNewsFeed();
+            refreshDashboard();
         }
 
         function openSignInPage() {
@@ -1024,6 +1184,11 @@
             if (!subject) { showToast("اختر نوع الشكوى أولاً", "⚠️"); return; }
             const message = document.getElementById('ticketMessageInput').value.trim();
             const date = new Date().toLocaleDateString('ar-EG');
+            if (!validateAll([
+                VAL.len(studentName, 3, 80, 'الاسم'),
+                VAL.len(studentCode, 3, 20, 'كود الطالب'),
+                VAL.len(message, 5, 1500, 'نص الشكوى')
+            ])) return;
 
             db.ref('tickets').push({
                 studentName: studentName,
@@ -1155,6 +1320,14 @@
             const grade = role === 'student' ? document.getElementById('signUpGrade').value : '';
             const classRoom = role === 'student' ? document.getElementById('signUpClassRoom').value : '';
             const linkedStudentCode = role === 'parent' ? document.getElementById('signUpLinkedStudentCode').value.trim() : '';
+            if (!validateAll([
+                VAL.len(fullName, 3, 80, 'الاسم'),
+                VAL.nid(nationalId, 'الرقم القومي'),
+                role === 'parent' ? VAL.nid(linkedStudentCode, 'رقم الطالب المرتبط') : '',
+                VAL.phone(phone),
+                VAL.email(email),
+                VAL.pass(password)
+            ])) return;
 
             db.ref('users').once('value').then(snap => {
                 const users = snap.val() || {};
@@ -1235,6 +1408,13 @@
             const email = document.getElementById('profileEmail').value.trim();
             const phone = document.getElementById('profilePhone').value.trim();
             const password = document.getElementById('profilePassword').value.trim();
+            if (!validateAll([
+                VAL.len(fullName, 3, 80, 'الاسم'),
+                VAL.len(nationalId, 3, 20, 'الرقم القومي'),
+                VAL.phone(phone),
+                VAL.email(email),
+                (currentUser && password === String(currentUser.password || '').trim()) ? '' : VAL.pass(password)
+            ])) return;
 
             db.ref('users/' + currentUserKey).update({
                 fullName, nationalId, email, phone, password
@@ -1251,6 +1431,7 @@
             const identifier = document.getElementById('resetIdentifierInput').value.trim();
             const phone = document.getElementById('resetPhoneInput').value.trim();
             const newPassword = document.getElementById('newPasswordInput').value.trim();
+            if (!validateAll([VAL.pass(newPassword, 'كلمة المرور الجديدة')])) return;
 
             db.ref('users').once('value').then(snapshot => {
                 let targetKey = null;
@@ -1296,6 +1477,7 @@
                         if(authActions) authActions.style.display = 'none';
                         if(userActions) userActions.style.display = 'flex';
                         if(profileBtn) profileBtn.style.display = 'flex';
+                        if (document.getElementById('newsHomeContainer').style.display !== 'none') refreshDashboard();
                     } else {
                         logoutUser();
                     }
@@ -1304,6 +1486,7 @@
                 if(authActions) authActions.style.display = 'flex';
                 if(userActions) userActions.style.display = 'none';
                 if(profileBtn) profileBtn.style.display = 'none';
+                refreshDashboard();
             }
         }
 
@@ -1333,6 +1516,7 @@
                     termPublished[t] = snap.val() === true;
                     const btn = document.getElementById('termBtn_' + t);
                     if (btn) btn.classList.toggle('off', !termPublished[t]);
+                    if (currentUser) { setDot('navDot_' + t, (termPublished[t] && !seenGet('seenTerms').includes(t)) ? 'جديد' : 0); if (document.getElementById('newsHomeContainer').style.display !== 'none') refreshDashboard(); }
                     if (!termPublished[t]) {
                         const panel = document.getElementById('termResultPanel');
                         if (panel && panel.dataset.term === t) panel.style.display = 'none';
@@ -1353,6 +1537,7 @@
             if (!currentUser) { showToast('يجب تسجيل الدخول أولاً 🔒', '⚠️'); openSignInPage(); return; }
             if (!termPublished[term]) { showToast('نتيجة ' + TERM_LABELS[term] + ' لم تُنشر بعد', '⏳'); return; }
 
+            const seenT = seenGet('seenTerms'); if (!seenT.includes(term)) { seenT.push(term); seenSet('seenTerms', seenT); setDot('navDot_' + term, 0); }
             const isParent = currentUser.role === 'parent';
             const idVal = isParent ? currentUser.linkedStudentCode : currentUser.nationalId;
             const nameVal = isParent ? currentUser.linkedStudentCode : currentUser.fullName;
