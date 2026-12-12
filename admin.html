@@ -180,6 +180,22 @@
             transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .admin-section.active { display: block; }
+
+        /* ===== إحصائيات + أدوات الجداول ===== */
+
+        .audit-row-time { white-space: nowrap; direction: ltr; text-align: right; font-size: 12.5px; color: #475569; }
+        .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 22px; }
+        .stat-card { background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 16px; padding: 14px 16px; }
+        .stat-card .s-ic { font-size: 22px; }
+        .stat-card .s-num { font-size: 26px; font-weight: 900; color: var(--primary-dark); line-height: 1.2; }
+        .stat-card .s-lbl { font-size: 12.5px; font-weight: 700; color: #64748B; }
+        .stat-card.alert { background: #FEF2F2; border-color: #FECACA; } .stat-card.alert .s-num { color: #DC2626; }
+        .tbl-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+        .tbl-tools .form-control { flex: 1 1 200px; min-width: 0; }
+        .tbl-tools select.form-control { flex: 0 1 190px; }
+        .tbl-count { font-size: 13px; font-weight: 800; color: var(--primary-dark); white-space: nowrap; }
+        .btn-xl { background: #059669; color: #fff; padding: 9px 16px; border: none; border-radius: 10px; font-weight: 800; font-size: 13px; cursor: pointer; }
+        .btn-xl:hover { background: #047857; }
         .card-title { font-size: 18px; font-weight: 900; color: var(--primary-dark); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
 
         .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 16px; }
@@ -286,6 +302,13 @@
         .tk-empty .tk-empty-icon { font-size: 40px; display: block; margin-bottom: 6px; }
         @media (max-width: 600px) { .tk-bubble { max-width: 94%; } .tk-reply-row { flex-direction: column; align-items: stretch; } }
     </style>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#0284C7">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="بوابة التعلم">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="icon" type="image/png" href="icon-192.png">
 </head>
 <body>
 
@@ -349,6 +372,10 @@
                 <span class="sidebar-icon">🌐</span>
                 <span class="sidebar-label">موقع وزارة التربية والتعليم</span>
             </div>
+            <div class="sidebar-item" id="menuAudit" onclick="switchAdminSection('auditSection', this)">
+                <span class="sidebar-icon">🧾</span>
+                <span class="sidebar-label">سجل العمليات</span>
+            </div>
             <div class="sidebar-item" id="menuPassword" onclick="switchAdminSection('passwordSection', this)">
                 <span class="sidebar-icon">🔑</span>
                 <span class="sidebar-label">إعداد وتغيير كلمات المرور للأقسام</span>
@@ -361,7 +388,7 @@
             <button class="btn-sidebar-toggle" onclick="toggleSidebar()">☰ أقسام الإدارة</button>
             <div class="logo-area" onclick="window.location.href='index.html'">
                 <div class="logo-box">
-                    <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=150&auto=format&fit=crop&q=80" alt="شعار بوابة التعلم الذكي">
+                    <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=150&auto=format&fit=crop&q=80" onerror="this.onerror=null;this.src='icon-192.png'" alt="شعار بوابة التعلم الذكي">
                 </div>
                 <span class="logo-text" id="headerMainTitle">بوابة التعلم الذكي - الإدارة</span>
             </div>
@@ -372,6 +399,13 @@
     <main class="main-wrapper">
 
         <div class="admin-section active" id="newsSection">
+            <div class="stat-grid" id="statStrip">
+                <div class="stat-card"><div class="s-ic">🎓</div><div class="s-num" id="stStudents">-</div><div class="s-lbl">طلاب مسجلين</div></div>
+                <div class="stat-card"><div class="s-ic">👪</div><div class="s-num" id="stParents">-</div><div class="s-lbl">أولياء أمور</div></div>
+                <div class="stat-card"><div class="s-ic">👨‍🏫</div><div class="s-num" id="stTeachers">-</div><div class="s-lbl">مدرسين</div></div>
+                <div class="stat-card" id="stTkCard"><div class="s-ic">📨</div><div class="s-num" id="stTickets">-</div><div class="s-lbl">شكاوى قيد المراجعة</div></div>
+                <div class="stat-card" id="stAbsCard"><div class="s-ic">📅</div><div class="s-num" id="stAbsent">-</div><div class="s-lbl">طلاب غيابهم 5 أو أكتر</div></div>
+            </div>
             <div class="card-title">📢 نشر إعلان أو خبر جديد للمدرسة</div>
             <form onsubmit="postNews(event)">
                 <div class="form-grid">
@@ -414,6 +448,7 @@
                 <button type="submit" class="btn btn-primary" style="width: 100%;">إضافة المدرس وصلاحياته 💾</button>
             </form>
             <h4 style="margin-top: 25px; font-size: 15px; font-weight: 800; color: var(--primary-dark);">المدرسون المسجلون بالسيستم:</h4>
+            <div class="tbl-tools"><input type="search" id="teacherSearch" class="form-control" placeholder="🔍 ابحث باسم المدرس أو المادة" oninput="filterTeachersTable()"></div>
             <div style="overflow-x: auto;">
                 <table>
                     <thead>
@@ -519,6 +554,7 @@
 
         <div class="admin-section" id="attendanceSection">
             <div class="card-title">👥 شؤون الطلاب - سجل وحساب عداد الغياب والأعذار الطبية وتواريخ الغياب</div>
+            <div class="tbl-tools"><button type="button" class="btn-xl" onclick="exportAttendanceXlsx()">⬇️ تصدير سجل الحضور لكل الطلاب (إكسل)</button></div>
             <div style="background: rgba(248, 250, 252, 0.9); padding: 20px; border-radius: 18px; border: 1px solid #CBD5E1;">
                 <div class="form-grid" style="grid-template-columns: 1fr 1fr; gap: 15px; align-items: center;">
                     <div>
@@ -562,6 +598,17 @@
 
         <div class="admin-section" id="usersSection">
             <div class="card-title">📁 سجل الحسابات والطلاب المسجلين بالبوابة</div>
+            <div class="tbl-tools">
+                <input type="search" id="userSearch" class="form-control" placeholder="🔍 ابحث بالاسم أو الرقم القومي أو التليفون أو الفصل" oninput="renderUsersTable()">
+                <select id="userRoleFilter" class="form-control" onchange="renderUsersTable()"><option value="">كل الأنواع</option><option value="student">طلاب</option><option value="parent">أولياء أمور</option></select>
+                <select id="userGradeFilter" class="form-control" onchange="renderUsersTable()"><option value="">كل الصفوف</option></select>
+                <span class="tbl-count" id="userCount"></span>
+            </div>
+            <div class="tbl-tools">
+                <button type="button" class="btn-xl" onclick="exportAccountsXlsx()">⬇️ تصدير الحسابات (إكسل)</button>
+                <button type="button" class="btn-xl" onclick="exportAttendanceXlsx()">⬇️ تصدير الحضور</button>
+                <button type="button" class="btn-xl" onclick="exportGradesXlsx()">⬇️ تصدير الدرجات</button>
+            </div>
             <div style="overflow-x: auto;">
                 <table>
                     <thead>
@@ -583,6 +630,21 @@
                 <button type="button" class="tk-filter" data-f="done" onclick="setTicketFilter('done')">✅ تم الرد <b id="tkCntDone">0</b></button>
             </div>
             <div id="adminTicketsList"><p class="tk-empty">جاري تحميل الشكاوى...</p></div>
+        </div>
+
+        <div class="admin-section" id="auditSection">
+            <div class="card-title">🧾 سجل العمليات (مين عمل إيه ومتى)</div>
+            <div class="tbl-tools">
+                <input type="search" id="auditSearch" class="form-control" placeholder="🔍 ابحث في السجل (عملية، اسم، دور)" oninput="renderAuditLog()">
+                <span class="tbl-count" id="auditCount"></span>
+            </div>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead><tr><th>الوقت</th><th>الدور</th><th>العملية</th><th>التفاصيل</th></tr></thead>
+                    <tbody id="auditTableBody"><tr><td colspan="4" style="text-align:center;">جاري التحميل...</td></tr></tbody>
+                </table>
+            </div>
+            <p style="font-size:12px; color:#64748B; margin-top:10px;">يعرض آخر 200 عملية. السجل بيتكتب من المتصفح، فهو مفيد للمتابعة لكن مش دليل قاطع قدام جهة خارجية.</p>
         </div>
 
         <div class="admin-section" id="passwordSection">
@@ -770,6 +832,22 @@
             else if(sectionId === 'controlSection') loadStudentsForControl();
             else if(sectionId === 'attendanceSection') loadStudentsForAttendance();
             else if(sectionId === 'passwordSection') loadSystemPasswords();
+            else if(sectionId === 'auditSection') loadAuditLog();
+        }
+
+        // رقم السنة الدراسية (1..6) من اسم الصف، ويتغير حسب السنة: 1A, 2A, 3B ...
+        function gradeNumber(g) {
+            g = String(g || '');
+            const map = [['الأول',1],['الاول',1],['الثاني',2],['الثالث',3],['الرابع',4],['الخامس',5],['السادس',6]];
+            for (const [w,n] of map) if (g.indexOf(w) > -1) return n;
+            return '';
+        }
+        // تحويل القيمة المخزنة "الصف الأول الابتدائي - A" لشكل مختصر "1A" (للعرض فقط، التخزين زي ما هو)
+        function shortClass(cr) {
+            const m = String(cr || '').match(/^(.*?)\s*-\s*([A-Za-z])$/);
+            if (!m) return cr || '';
+            const n = gradeNumber(m[1]);
+            return n ? n + m[2].toUpperCase() : cr;
         }
 
         // دالة توليد رقم الصف مع الحرف (مثل 3A, 3B .. أو 1A للمدرس والطالب)
@@ -812,7 +890,7 @@
                 // القيمة تخزن متطابقة مع صفحة الطالب: "الصف الثالث الإعدادي - A"
                 opt.value = `${grade} - ${sec}`;
                 // التنسيق المعروض للمدرس بشكل مختصر ومرتب: 3A, 3B ...
-                opt.textContent = `${shortNum}${sec} (فصل ${sec})`;
+                opt.textContent = `${gradeNumber(grade)}${sec}`;
                 classSelect.appendChild(opt);
             });
         }
@@ -861,7 +939,7 @@
             if (!currentSelectedStudentForGrades) return;
 
             document.getElementById('editingStudentNameTitle').textContent = `رصد الدرجات للطالب: ${currentSelectedStudentForGrades.fullName}`;
-            document.getElementById('editingStudentGradeBadge').textContent = `الصف الدراسي: ${currentSelectedStudentForGrades.grade} | الفصل: ${currentSelectedStudentForGrades.classRoom}`;
+            document.getElementById('editingStudentGradeBadge').textContent = `الصف الدراسي: ${currentSelectedStudentForGrades.grade} | الفصل: ${shortClass(currentSelectedStudentForGrades.classRoom)}}`;
 
             const gradeName = currentSelectedStudentForGrades.grade;
             const subjects = curriculumByGrade[gradeName] || [];
@@ -915,6 +993,7 @@
             }
 
             db.ref('grades/' + studentKey).set(gradesObj).then(() => {
+                auditLog("حفظ درجات طالب", (currentSelectedStudentForGrades && currentSelectedStudentForGrades.fullName) || studentKey);
                 showToast("تم حفظ وتثبيت درجات الطالب بنجاح 🏆", "✅");
             }).catch(() => {
                 showToast("حدث خطأ أثناء حفظ الدرجات", "❌");
@@ -942,12 +1021,24 @@
             });
         }
 
+        // ===== التحقق من البيانات المكتوبة =====
+        const VAL = {
+            len: (v, min, max, label) => (v.length < min ? label + ' قصير جداً (الحد الأدنى ' + min + ')' : v.length > max ? label + ' طويل جداً (الحد الأقصى ' + max + ' حرف)' : ''),
+            pass: (v, label) => (v.length < 6 ? (label || 'كلمة المرور') + ' لازم تكون 6 حروف على الأقل' : v.length > 50 ? (label || 'كلمة المرور') + ' طويلة جداً (الحد الأقصى 50)' : '')
+        };
+        function validateAll(list) {
+            const bad = list.find(x => x);
+            if (bad) { showToast(bad, '⚠️'); return false; }
+            return true;
+        }
+
         function postNews(e) {
             e.preventDefault();
             const title = document.getElementById('newsTitle').value.trim();
             const badge = document.getElementById('newsBadge').value.trim();
             const content = document.getElementById('newsContent').value.trim();
             const date = new Date().toLocaleDateString('ar-EG');
+            if (!validateAll([VAL.len(title, 3, 120, 'عنوان الخبر'), VAL.len(badge, 0, 30, 'الشارة'), VAL.len(content, 3, 3000, 'نص الخبر')])) return;
 
             const imageFile = document.getElementById('newsImageFile').files[0];
             const videoFile = document.getElementById('newsVideoFile').files[0];
@@ -958,6 +1049,7 @@
 
             function saveToDb(imageUrl = '', videoUrl = '') {
                 db.ref('news').push({ title, badge, content, date, imageUrl, videoUrl }).then(() => {
+                    auditLog("نشر خبر", title);
                     showToast("تم نشر الإعلان بنجاح للجميع 🚀", "✅");
                     document.getElementById('newsTitle').value = '';
                     document.getElementById('newsBadge').value = '';
@@ -1028,6 +1120,7 @@
             askConfirm("هل أنت متأكد من حذف هذا الخبر؟").then(ok => {
                 if (!ok) return;
                 db.ref('news/' + key).remove().then(() => {
+                    auditLog("حذف خبر", key);
                     showToast("تم حذف الخبر بنجاح", "✅");
                     loadAdminNews();
                 });
@@ -1041,10 +1134,12 @@
             const subjectId = document.getElementById('teacherSubjectId').value.trim();
             const classes = document.getElementById('teacherClasses').value.trim();
             const password = document.getElementById('teacherPassword').value.trim();
+            if (!validateAll([VAL.len(fullName, 3, 80, 'اسم المدرس'), VAL.len(subject, 2, 60, 'المادة'), VAL.len(subjectId, 3, 20, 'كود المدرس'), VAL.len(classes, 0, 200, 'الفصول'), VAL.pass(password)])) return;
 
             db.ref('users').push({
                 role: 'teacher', fullName, subject, subjectId, grade: classes, classRoom: classes, password, phone: '---', nationalId: subjectId
             }).then(() => {
+                auditLog("إضافة مدرس", fullName + " - " + subject);
                 showToast("تم إضافة حساب المدرس بنجاح 👨‍🏫", "✅");
                 document.getElementById('teacherName').value = '';
                 document.getElementById('teacherSubject').value = '';
@@ -1080,44 +1175,206 @@
             });
         }
 
+        let adminUsersCache = [];
         function loadAdminUsers() {
             const tbody = document.getElementById('adminUsersTableBody');
             db.ref('users').once('value').then(snap => {
-                if (!snap.exists()) {
-                    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;">لا توجد حسابات مسجلة.</td></tr>';
-                    return;
-                }
-                tbody.innerHTML = '';
+                adminUsersCache = [];
                 snap.forEach(child => {
-                    const k = child.key;
                     const u = child.val();
                     if (u.role === 'teacher') return;
-                    tbody.innerHTML += `
+                    adminUsersCache.push({ k: child.key, u });
+                });
+                // تعبئة فلتر الصفوف مرة واحدة
+                const gsel = document.getElementById('userGradeFilter');
+                if (gsel && gsel.options.length <= 1) {
+                    Object.keys(curriculumByGrade).forEach(g => { const o = document.createElement('option'); o.value = g; o.textContent = g; gsel.appendChild(o); });
+                }
+                renderUsersTable();
+            });
+        }
+
+        function filteredUsers() {
+            const q = String(document.getElementById('userSearch').value || '').trim().toLowerCase();
+            const role = document.getElementById('userRoleFilter').value;
+            const grade = document.getElementById('userGradeFilter').value;
+            return adminUsersCache.filter(({ u }) => {
+                if (role && u.role !== role) return false;
+                if (grade && u.grade !== grade) return false;
+                if (!q) return true;
+                const hay = [u.fullName, u.nationalId, u.linkedStudentCode, u.phone, u.classRoom, shortClass(u.classRoom)].join(' ').toLowerCase();
+                return hay.indexOf(q) > -1;
+            });
+        }
+
+        function renderUsersTable() {
+            const tbody = document.getElementById('adminUsersTableBody');
+            const list = filteredUsers();
+            document.getElementById('userCount').textContent = list.length + ' من ' + adminUsersCache.length;
+            if (!adminUsersCache.length) { tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;">لا توجد حسابات مسجلة.</td></tr>'; return; }
+            if (!list.length) { tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;">لا توجد نتائج مطابقة للبحث.</td></tr>'; return; }
+            tbody.innerHTML = list.map(({ k, u }) => `
                         <tr>
                             <td><strong>${esc(u.fullName || '')}</strong></td>
                             <td><span style="background:#E0F2FE; color:var(--primary-dark); padding:2px 8px; border-radius:6px; font-weight:700;">${u.role === 'parent' ? 'ولي أمر' : 'طالب'}</span></td>
                             <td>${esc(u.grade || '---')}</td>
-                            <td>${esc(u.classRoom || '---')}</td>
+                            <td>${esc(shortClass(u.classRoom) || '---')}</td>
                             <td>${esc(u.nationalId || u.linkedStudentCode || '---')}</td>
                             <td>${esc(u.phone || '---')}</td>
                             <td>${esc(u.password || '')}</td>
                             <td><span style="color:var(--success); font-weight:800;">${esc(u.attendanceStatus || 'منتظم')}</span></td>
                             <td><strong>${esc(u.absenceCount || 0)} مرة</strong></td>
-                            <td><button onclick="deleteUser('${k}')" class="btn btn-danger" style="padding:4px 10px; font-size:11.5px;">حذف 🗑️</button></td>
-                        </tr>
-                    `;
+                            <td><button onclick="deleteUser('${esc(k)}')" class="btn btn-danger" style="padding:4px 10px; font-size:11.5px;">حذف 🗑️</button></td>
+                        </tr>`).join('');
+        }
+
+        function filterTeachersTable() {
+            const q = String(document.getElementById('teacherSearch').value || '').trim().toLowerCase();
+            document.querySelectorAll('#adminTeachersTableBody tr').forEach(tr => {
+                tr.style.display = (!q || tr.textContent.toLowerCase().indexOf(q) > -1) ? '' : 'none';
+            });
+        }
+
+        // ===== تصدير إكسل =====
+        function xlCell(v) {
+            if (v === undefined || v === null) return '';
+            if (typeof v === 'number') return v;
+            const s = String(v);
+            return /^[=+\-@\t\r]/.test(s) ? "'" + s : s;   // منع حقن المعادلات في الإكسل
+        }
+        function exportSheets(sheets, fileName) {
+            if (typeof XLSX === 'undefined' || !XLSX.utils) { showToast('مكتبة الإكسل لم تُحمّل، تأكد من الاتصال بالإنترنت', '⚠️'); return false; }
+            const wb = XLSX.utils.book_new();
+            sheets.forEach(sh => {
+                const ws = XLSX.utils.aoa_to_sheet(sh.rows.map(r => r.map(xlCell)));
+                ws['!cols'] = sh.rows[0].map(() => ({ wch: 20 }));
+                XLSX.utils.book_append_sheet(wb, ws, String(sh.name).replace(/[\\\/?*\[\]:]/g, ' ').slice(0, 31) || 'Sheet');
+            });
+            wb.Workbook = { Views: [{ RTL: true }] };
+            XLSX.writeFile(wb, fileName + '.xlsx');
+            showToast('تم تجهيز ملف الإكسل ✅', '✅');
+            return true;
+        }
+        function adminCan(list) { return list.indexOf(localStorage.getItem('adminPermission')) > -1; }
+
+        function exportAccountsXlsx() {
+            if (!adminCan(['admin'])) { showToast('التصدير متاح للإدارة فقط', '⚠️'); return; }
+            const list = filteredUsers();
+            if (!list.length) { showToast('مفيش بيانات للتصدير', '⚠️'); return; }
+            // بدون كلمات المرور عمداً
+            const rows = [['الاسم', 'نوع الحساب', 'الصف', 'الفصل', 'الرقم القومي / كود الطالب', 'التليفون', 'الإيميل']];
+            list.forEach(({ u }) => rows.push([u.fullName, u.role === 'parent' ? 'ولي أمر' : 'طالب', u.grade, shortClass(u.classRoom), u.nationalId || u.linkedStudentCode, u.phone, u.email]));
+            exportSheets([{ name: 'الحسابات', rows }], 'الحسابات');
+        }
+
+        function exportAttendanceXlsx() {
+            if (!adminCan(['admin', 'attendance'])) { showToast('التصدير متاح للإدارة وشؤون الطلاب فقط', '⚠️'); return; }
+            db.ref('users').once('value').then(snap => {
+                const rows = [['الاسم', 'الصف', 'الفصل', 'الحالة', 'عدد مرات الغياب', 'ملاحظة', 'تواريخ الغياب']];
+                snap.forEach(c => {
+                    const u = c.val(); if (u.role !== 'student') return;
+                    rows.push([u.fullName, u.grade, shortClass(u.classRoom), u.attendanceStatus || 'منتظم', Number(u.absenceCount) || 0, u.attendanceNote, u.absenceDatesLog]);
                 });
+                if (rows.length === 1) { showToast('مفيش طلاب للتصدير', '⚠️'); return; }
+                exportSheets([{ name: 'الحضور', rows }], 'سجل الحضور');
+            });
+        }
+
+        function exportGradesXlsx() {
+            if (!adminCan(['admin'])) { showToast('التصدير متاح للإدارة فقط', '⚠️'); return; }
+            Promise.all([db.ref('users').once('value'), db.ref('grades').once('value')]).then(([uSnap, gSnap]) => {
+                const grades = gSnap.val() || {};
+                const byGrade = {};
+                uSnap.forEach(c => { const u = c.val(); if (u.role === 'student' && u.grade) (byGrade[u.grade] = byGrade[u.grade] || []).push({ k: c.key, u }); });
+                const sheets = [];
+                Object.keys(byGrade).forEach(g => {
+                    const subjects = curriculumByGrade[g] || [];
+                    if (!subjects.length) return;
+                    const head = ['الاسم', 'الفصل'];
+                    subjects.forEach(s => head.push(s.name + ' (أعمال /30)', s.name + ' (تقييم /20)', s.name + ' (امتحان /50)', s.name + ' (المجموع)'));
+                    head.push('الإجمالي');
+                    const rows = [head];
+                    byGrade[g].forEach(({ k, u }) => {
+                        const r = [u.fullName, shortClass(u.classRoom)]; let total = 0;
+                        subjects.forEach(s => {
+                            const d = (grades[k] || {})[s.id] || {};
+                            const t = Number(d.termWork) || 0, w = Number(d.weekly) || 0, e = Number(d.exam) || 0;
+                            r.push(t, w, e, t + w + e); total += t + w + e;
+                        });
+                        r.push(total); rows.push(r);
+                    });
+                    sheets.push({ name: g, rows });
+                });
+                if (!sheets.length) { showToast('مفيش درجات للتصدير', '⚠️'); return; }
+                exportSheets(sheets, 'الدرجات');
+            });
+        }
+
+
+        // ===== سجل العمليات =====
+        const ROLE_AR = { admin: 'الإدارة', control: 'الكنترول', attendance: 'شؤون الطلاب', teacher: 'مدرس' };
+        function auditLog(action, target) {
+            try {
+                const perm = localStorage.getItem('adminPermission') || '';
+                let who = ROLE_AR[perm] || perm;
+                if (perm === 'teacher' && loggedInTeacher && loggedInTeacher.fullName) who += ' - ' + loggedInTeacher.fullName;
+                db.ref('auditLog').push({
+                    at: Date.now(),
+                    role: String(who).slice(0, 80),
+                    action: String(action).slice(0, 80),
+                    target: String(target === undefined ? '' : target).slice(0, 200)
+                });
+            } catch (e) { /* السجل لا يعطّل العملية الأصلية */ }
+        }
+        let auditCache = [];
+        function loadAuditLog() {
+            db.ref('auditLog').once('value').then(snap => {
+                auditCache = [];
+                snap.forEach(c => { auditCache.push(c.val()); });
+                auditCache.sort((x, y) => (y.at || 0) - (x.at || 0));
+                auditCache = auditCache.slice(0, 200);
+                renderAuditLog();
+            });
+        }
+        function renderAuditLog() {
+            const q = String(document.getElementById('auditSearch').value || '').trim().toLowerCase();
+            const list = auditCache.filter(r => !q || [r.role, r.action, r.target].join(' ').toLowerCase().indexOf(q) > -1);
+            document.getElementById('auditCount').textContent = list.length + ' عملية';
+            const tb = document.getElementById('auditTableBody');
+            if (!list.length) { tb.innerHTML = '<tr><td colspan="4" style="text-align:center;">لا توجد عمليات مسجلة.</td></tr>'; return; }
+            tb.innerHTML = list.map(r => `<tr>
+                <td class="audit-row-time">${esc(new Date(r.at || 0).toLocaleString('ar-EG'))}</td>
+                <td>${esc(r.role || '')}</td><td><strong>${esc(r.action || '')}</strong></td><td>${esc(r.target || '')}</td></tr>`).join('');
+        }
+
+        // ===== إحصائيات اللوحة =====
+        function loadAdminStats() {
+            if (!adminCan(['admin'])) { const s = document.getElementById('statStrip'); if (s) s.style.display = 'none'; return; }
+            Promise.all([db.ref('users').once('value'), db.ref('tickets').once('value')]).then(([uSnap, tSnap]) => {
+                let st = 0, pa = 0, te = 0, ab = 0, tk = 0;
+                uSnap.forEach(c => { const u = c.val();
+                    if (u.role === 'student') { st++; if ((Number(u.absenceCount) || 0) >= 5) ab++; }
+                    else if (u.role === 'parent') pa++; else if (u.role === 'teacher') te++; });
+                tSnap.forEach(c => { const t = c.val(); if (!/تم الرد/.test(String(t.status || ''))) tk++; });
+                const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+                set('stStudents', st); set('stParents', pa); set('stTeachers', te); set('stTickets', tk); set('stAbsent', ab);
+                document.getElementById('stTkCard').classList.toggle('alert', tk > 0);
+                document.getElementById('stAbsCard').classList.toggle('alert', ab > 0);
             });
         }
 
         function deleteUser(key) {
             askConfirm("هل أنت متأكد من حذف هذا الحساب نهائياً؟").then(ok => {
                 if (!ok) return;
+                const _du = (adminUsersCache.find(x => x.k === key) || {}).u || (allStudentsCache.find(x => x.key === key)) || {};
+                const deletedLabel = (_du.fullName || key) + (_du.role ? ' (' + _du.role + ')' : '');
                 db.ref('users/' + key).remove().then(() => {
+                    auditLog("حذف حساب", deletedLabel);
                     showToast("تم حذف الحساب بنجاح", "✅");
                     loadAdminUsers();
                     loadAdminTeachers();
                     fetchAllStudents();
+                    loadAdminStats();
                 });
             });
         }
@@ -1128,7 +1385,7 @@
             allStudentsCache.forEach(s => {
                 const opt = document.createElement('option');
                 opt.value = s.key;
-                opt.textContent = `${s.fullName} (${s.grade} - ${s.classRoom || ''})`;
+                opt.textContent = `${s.fullName} (${s.grade} - ${shortClass(s.classRoom)})`;
                 select.appendChild(opt);
             });
         }
@@ -1157,6 +1414,7 @@
             const term2 = Number(document.getElementById('term2Grade').value) || 0;
 
             db.ref('controlResults/' + key).set({ term1, term2 }).then(() => {
+                auditLog("حفظ نتائج الكنترول", key);
                 showToast("تم حفظ نتائج الكنترول بنجاح 🏆", "✅");
             });
         }
@@ -1167,7 +1425,7 @@
             allStudentsCache.forEach(s => {
                 const opt = document.createElement('option');
                 opt.value = s.key;
-                opt.textContent = `${s.fullName} (${s.grade} - ${s.classRoom || ''})`;
+                opt.textContent = `${s.fullName} (${s.grade} - ${shortClass(s.classRoom)})`;
                 select.appendChild(opt);
             });
         }
@@ -1194,10 +1452,13 @@
             const absenceCount = Number(document.getElementById('absenceCountInput').value) || 0;
             const attendanceNote = document.getElementById('attendanceNoteInput').value.trim();
             const absenceDatesLog = document.getElementById('absenceDatesLogInput').value.trim();
+            if (!Number.isInteger(absenceCount) || absenceCount < 0 || absenceCount > 365) { showToast("عدد أيام الغياب لازم يكون رقم صحيح من 0 لـ 365", "⚠️"); return; }
+            if (!validateAll([VAL.len(attendanceNote, 0, 200, 'الملاحظة'), VAL.len(absenceDatesLog, 0, 1500, 'سجل التواريخ')])) return;
 
             db.ref('users/' + key).update({
                 attendanceStatus, absenceCount, attendanceNote, absenceDatesLog
             }).then(() => {
+                auditLog("تحديث حضور وغياب", key + " | غياب: " + absenceCount);
                 showToast("تم تحديث سجل الحضور وشؤون الطلاب بنجاح 👥", "✅");
                 fetchAllStudents();
             });
@@ -1276,9 +1537,11 @@
             const input = document.getElementById('replyInput_' + ticketKey);
             const replyText = input.value.trim();
             if (!replyText) { showToast("يرجى كتابة نص الرد أولاً", "⚠️"); return; }
+            if (!validateAll([VAL.len(replyText, 1, 1500, 'نص الرد')])) return;
 
             const patch = { reply: replyText, adminReply: replyText, status: 'تم الرد ✅' };
             db.ref('tickets/' + ticketKey).update(patch).then(() => {
+                auditLog("رد على شكوى", ticketKey);
                 showToast("تم إرسال رد الإدارة بنجاح", "✅");
                 const item = adminTicketsCache.find(x => x.k === ticketKey);
                 if (item) Object.assign(item.t, patch);
@@ -1291,6 +1554,7 @@
             askConfirm("هل أنت متأكد من حذف هذه الشكوى نهائياً؟").then(ok => {
                 if (!ok) return;
                 db.ref('tickets/' + ticketKey).remove().then(() => {
+                    auditLog("حذف شكوى", ticketKey);
                     showToast("تم حذف الشكوى بنجاح", "✅");
                     adminTicketsCache = adminTicketsCache.filter(x => x.k !== ticketKey);
                     delete ticketDrafts[ticketKey];
@@ -1313,8 +1577,10 @@
             const pass = document.getElementById('passAdmin').value.trim();
             const passControl = document.getElementById('passControl').value.trim();
             const passAttendance = document.getElementById('passAttendance').value.trim();
+            if (!validateAll([VAL.pass(pass, 'كلمة مرور الإدارة'), VAL.pass(passControl, 'كلمة مرور الكنترول'), VAL.pass(passAttendance, 'كلمة مرور شؤون الطلاب')])) return;
 
             db.ref('adminConfig').update({ pass, passControl, passAttendance }).then(() => {
+                auditLog("تغيير كلمات مرور الأقسام", "بدون عرض القيم");
                 showToast("تم تحديث كلمات المرور بنجاح 🔑", "✅");
             });
         }
@@ -1416,6 +1682,7 @@
             const btn = document.getElementById('termPublishBtn');
             btn.disabled = true;
             db.ref('termResults/' + term).set(payload).then(() => {
+                auditLog("نشر نتيجة ترم", TERM_LABELS[term] + " - " + count + " طالب");
                 showToast(`تم نشر نتيجة ${TERM_LABELS[term]} (${count} طالب${skipped ? '، وتم تخطي ' + skipped + ' صف بدون كود' : ''})`, '🚀');
                 termParsed = null;
                 document.getElementById('termSheetFile').value = '';
@@ -1429,11 +1696,13 @@
 
         function unpublishTerm(term) {
             db.ref('termResults/' + term + '/meta/published').set(false).then(() => {
+                auditLog("إيقاف نتيجة ترم", TERM_LABELS[term]);
                 showToast(`تم إيقاف نتيجة ${TERM_LABELS[term]}، وسيظهر الزر معطلاً للطلاب`, '⏸️');
             });
         }
         function republishTerm(term) {
             db.ref('termResults/' + term + '/meta/published').set(true).then(() => {
+                auditLog("تفعيل نتيجة ترم", TERM_LABELS[term]);
                 showToast(`تم تفعيل نتيجة ${TERM_LABELS[term]} ✅`, '✅');
             });
         }
@@ -1460,11 +1729,13 @@
         }
 
         window.onload = function() {
+            loadAdminStats();
             loadTermStatus();
             fetchAllStudents();
             loadAdminNews();
 
             const permission = localStorage.getItem('adminPermission');
+            if (permission !== 'admin') { const ma = document.getElementById('menuAudit'); if (ma) ma.style.display = 'none'; }
             if (permission === 'teacher' || permission === 'attendance') { document.getElementById('menuTermUpload').style.display = 'none'; }
             if (permission === 'teacher') {
                 loggedInTeacher = JSON.parse(localStorage.getItem('teacherData') || 'null');
@@ -1506,6 +1777,11 @@
                 switchAdminSection('attendanceSection', document.getElementById('menuAttendance'));
             }
         };
+    </script>
+<script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    }
     </script>
 </body>
 </html>
