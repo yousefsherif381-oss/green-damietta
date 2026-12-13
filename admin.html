@@ -58,6 +58,7 @@
         }
 
         body.sidebar-open { overflow: hidden; }
+        html, body { max-width: 100%; overflow-x: hidden; }
 
         @keyframes oceanWaves {
             0% { background-position: 0% 50%; }
@@ -84,6 +85,7 @@
             transition: right 0.35s cubic-bezier(0.16, 1, 0.3, 1);
             overflow-y: auto;
         }
+        .sliding-sidebar:not(.active) { visibility: hidden; transition: right 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.35s; }
         .sliding-sidebar.active { right: 0; }
 
         .sidebar-header {
@@ -184,6 +186,34 @@
         /* ===== إحصائيات + أدوات الجداول ===== */
 
         .audit-row-time { white-space: nowrap; direction: ltr; text-align: right; font-size: 12.5px; color: #475569; }
+
+        /* ===== شاشة كلمات مرور الأقسام ===== */
+        .pw-intro { display: flex; gap: 12px; align-items: flex-start; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 14px; padding: 12px 16px; margin-bottom: 20px; font-size: 13px; font-weight: 700; color: #92400E; line-height: 1.8; }
+        .pw-intro .pi-ic { font-size: 20px; }
+        .pw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-bottom: 20px; }
+        .pw-card { position: relative; background: #fff; border: 1px solid #E2E8F0; border-radius: 18px; padding: 20px 18px 18px; box-shadow: 0 6px 18px rgba(15,23,42,0.07); overflow: hidden; transition: transform .25s ease, box-shadow .25s ease; }
+        .pw-card:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(2,132,199,0.18); }
+        .pw-card::before { content: ''; position: absolute; top: 0; right: 0; left: 0; height: 5px; background: var(--pw-c); }
+        .pw-card.c-admin { --pw-c: linear-gradient(90deg,#0284C7,#0369A1); --pw-soft: #E0F2FE; }
+        .pw-card.c-control { --pw-c: linear-gradient(90deg,#F59E0B,#D97706); --pw-soft: #FEF3C7; }
+        .pw-card.c-att { --pw-c: linear-gradient(90deg,#10B981,#059669); --pw-soft: #D1FAE5; }
+        .pw-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+        .pw-ic { width: 46px; height: 46px; border-radius: 14px; background: var(--pw-soft); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+        .pw-title { font-size: 15.5px; font-weight: 900; color: var(--text-dark); }
+        .pw-user { font-size: 12px; font-weight: 700; color: #64748B; margin-top: 2px; }
+        .pw-user b { direction: ltr; unicode-bidi: embed; background: #F1F5F9; padding: 1px 8px; border-radius: 6px; color: var(--primary-dark); }
+        .pw-field { position: relative; }
+        .pw-field .form-control { padding-left: 46px; font-weight: 800; letter-spacing: 1px; direction: ltr; text-align: right; }
+        .pw-eye { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); border: none; background: transparent; font-size: 18px; cursor: pointer; padding: 6px 8px; border-radius: 8px; }
+        .pw-eye:hover { background: #F1F5F9; }
+        .pw-meter { height: 6px; background: #E2E8F0; border-radius: 999px; margin-top: 10px; overflow: hidden; }
+        .pw-meter i { display: block; height: 100%; width: 0; border-radius: 999px; transition: width .3s ease, background .3s ease; }
+        .pw-strength { font-size: 12px; font-weight: 800; margin-top: 5px; min-height: 18px; }
+        .pw-tools { display: flex; gap: 8px; margin-top: 10px; }
+        .pw-tool { flex: 1; border: 1px solid #CBD5E1; background: #F8FAFC; color: #334155; font-weight: 800; font-size: 12.5px; padding: 8px 6px; border-radius: 10px; cursor: pointer; transition: all .2s ease; }
+        .pw-tool:hover { background: var(--pw-soft); border-color: transparent; }
+        .pw-save { width: 100%; padding: 14px; font-size: 15px; font-weight: 900; border: none; border-radius: 14px; cursor: pointer; color: #fff; background: linear-gradient(135deg,#10B981,#059669); box-shadow: 0 8px 20px rgba(16,185,129,0.35); transition: transform .2s ease; }
+        .pw-save:hover { transform: translateY(-2px); }
         .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 22px; }
         .stat-card { background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 16px; padding: 14px 16px; }
         .stat-card .s-ic { font-size: 22px; }
@@ -432,6 +462,7 @@
                 <button type="submit" class="btn btn-primary" style="width: 100%;">نشر الإعلان للجميع 🚀</button>
             </form>
             <h4 style="margin-top: 25px; font-size: 15px; font-weight: 800; color: var(--primary-dark);">الإعلانات المنشورة حالياً:</h4>
+            <div class="tbl-tools" id="newsMigrateBox" style="margin-top:10px;"><button type="button" class="btn-xl" style="background:#7C3AED;" onclick="migrateNewsMedia()">🔒 قفل صور وفيديوهات الأخبار القديمة (للمسجّلين فقط)</button></div>
             <div id="adminNewsList" style="margin-top: 12px;">جاري تحميل الأخبار...</div>
         </div>
 
@@ -649,20 +680,59 @@
 
         <div class="admin-section" id="passwordSection">
             <div class="card-title">🔑 إعداد وتغيير كلمات المرور للأقسام</div>
-            <form onsubmit="saveSystemPasswords(event)" style="max-width: 500px;">
-                <div style="margin-bottom: 15px;">
-                    <label style="font-weight:700; font-size:13px; display:block; margin-bottom:6px;">كلمة مرور لوحة الإدارة العامة:</label>
-                    <input type="text" id="passAdmin" class="form-control" placeholder="باسورد الإدارة" required>
+            <div class="pw-intro"><span class="pi-ic">💡</span><div>كل قسم له كلمة مرور خاصة بيدخل بيها من صفحة تسجيل الدخول. اختار كلمة قوية (10 حروف فأكتر بحروف وأرقام)، ومتشاركهاش غير مع المسؤول عن القسم. الكلمات مخفية افتراضياً، اضغط 👁️ لإظهارها.</div></div>
+            <form onsubmit="saveSystemPasswords(event)">
+                <div class="pw-grid">
+                <div class="pw-card c-admin">
+                    <div class="pw-head">
+                        <div class="pw-ic">🛡️</div>
+                        <div><div class="pw-title">الإدارة العامة</div><div class="pw-user">اسم المستخدم: <b id="userAdminLbl">admin</b></div></div>
+                    </div>
+                    <div class="pw-field">
+                        <input type="password" id="passAdmin" class="form-control" placeholder="كلمة المرور" autocomplete="new-password" required oninput="pwStrength('passAdmin')">
+                        <button type="button" class="pw-eye" onclick="pwToggle('passAdmin', this)" title="إظهار / إخفاء" aria-label="إظهار أو إخفاء كلمة المرور">👁️</button>
+                    </div>
+                    <div class="pw-meter"><i id="passAdminBar"></i></div>
+                    <div class="pw-strength" id="passAdminTxt"></div>
+                    <div class="pw-tools">
+                        <button type="button" class="pw-tool" onclick="pwGenerate('passAdmin')">🎲 توليد</button>
+                        <button type="button" class="pw-tool" onclick="pwCopy('passAdmin')">📋 نسخ</button>
+                    </div>
                 </div>
-                <div style="margin-bottom: 15px;">
-                    <label style="font-weight:700; font-size:13px; display:block; margin-bottom:6px;">كلمة مرور كنترول المدرسة:</label>
-                    <input type="text" id="passControl" class="form-control" placeholder="باسورد الكنترول" required>
+                <div class="pw-card c-control">
+                    <div class="pw-head">
+                        <div class="pw-ic">🏆</div>
+                        <div><div class="pw-title">كنترول المدرسة</div><div class="pw-user">اسم المستخدم: <b id="userControlLbl">control</b></div></div>
+                    </div>
+                    <div class="pw-field">
+                        <input type="password" id="passControl" class="form-control" placeholder="كلمة المرور" autocomplete="new-password" required oninput="pwStrength('passControl')">
+                        <button type="button" class="pw-eye" onclick="pwToggle('passControl', this)" title="إظهار / إخفاء" aria-label="إظهار أو إخفاء كلمة المرور">👁️</button>
+                    </div>
+                    <div class="pw-meter"><i id="passControlBar"></i></div>
+                    <div class="pw-strength" id="passControlTxt"></div>
+                    <div class="pw-tools">
+                        <button type="button" class="pw-tool" onclick="pwGenerate('passControl')">🎲 توليد</button>
+                        <button type="button" class="pw-tool" onclick="pwCopy('passControl')">📋 نسخ</button>
+                    </div>
                 </div>
-                <div style="margin-bottom: 15px;">
-                    <label style="font-weight:700; font-size:13px; display:block; margin-bottom:6px;">كلمة مرور قسم شؤون الطلاب:</label>
-                    <input type="text" id="passAttendance" class="form-control" placeholder="باسورد شؤون الطلاب" required>
+                <div class="pw-card c-att">
+                    <div class="pw-head">
+                        <div class="pw-ic">👥</div>
+                        <div><div class="pw-title">شؤون الطلاب</div><div class="pw-user">اسم المستخدم: <b id="userAttLbl">attendance</b></div></div>
+                    </div>
+                    <div class="pw-field">
+                        <input type="password" id="passAttendance" class="form-control" placeholder="كلمة المرور" autocomplete="new-password" required oninput="pwStrength('passAttendance')">
+                        <button type="button" class="pw-eye" onclick="pwToggle('passAttendance', this)" title="إظهار / إخفاء" aria-label="إظهار أو إخفاء كلمة المرور">👁️</button>
+                    </div>
+                    <div class="pw-meter"><i id="passAttendanceBar"></i></div>
+                    <div class="pw-strength" id="passAttendanceTxt"></div>
+                    <div class="pw-tools">
+                        <button type="button" class="pw-tool" onclick="pwGenerate('passAttendance')">🎲 توليد</button>
+                        <button type="button" class="pw-tool" onclick="pwCopy('passAttendance')">📋 نسخ</button>
+                    </div>
                 </div>
-                <button type="submit" class="btn btn-success" style="width: 100%;">تحديث وحفظ كلمات المرور في الداتابيز 💾</button>
+                </div>
+                <button type="submit" class="pw-save">💾 حفظ كلمات المرور الجديدة</button>
             </form>
         </div>
 
@@ -1048,7 +1118,10 @@
             }
 
             function saveToDb(imageUrl = '', videoUrl = '') {
-                db.ref('news').push({ title, badge, content, date, imageUrl, videoUrl }).then(() => {
+                // النص في news (يتحمّل للكل)، والصور/الفيديو في newsMedia (تتحمّل للمسجّلين فقط)
+                const newRef = db.ref('news').push();
+                const media = (imageUrl || videoUrl) ? db.ref('newsMedia/' + newRef.key).set({ imageUrl, videoUrl }) : Promise.resolve();
+                media.then(() => newRef.set({ title, badge, content, date, hasImage: !!imageUrl, hasVideo: !!videoUrl })).then(() => {
                     auditLog("نشر خبر", title);
                     showToast("تم نشر الإعلان بنجاح للجميع 🚀", "✅");
                     document.getElementById('newsTitle').value = '';
@@ -1116,10 +1189,29 @@
             });
         }
 
+
+        // نقل صور/فيديوهات الأخبار القديمة من news إلى newsMedia (مرة واحدة، آمن لو اتكرر)
+        function migrateNewsMedia() {
+            if (!adminCan(['admin'])) { showToast('متاح للإدارة فقط', '⚠️'); return; }
+            db.ref('news').once('value').then(snap => {
+                const jobs = []; let n = 0;
+                snap.forEach(c => {
+                    const v = c.val();
+                    if (v && (v.imageUrl || v.videoUrl)) {
+                        n++;
+                        jobs.push(db.ref('newsMedia/' + c.key).set({ imageUrl: v.imageUrl || '', videoUrl: v.videoUrl || '' })
+                            .then(() => db.ref('news/' + c.key).update({ hasImage: !!v.imageUrl, hasVideo: !!v.videoUrl, imageUrl: null, videoUrl: null })));
+                    }
+                });
+                if (!n) { showToast('مفيش أخبار قديمة محتاجة نقل', 'ℹ️'); return; }
+                return Promise.all(jobs).then(() => { auditLog('نقل وسائط الأخبار القديمة', n + ' خبر'); showToast('تم قفل وسائط ' + n + ' خبر ✅', '✅'); loadAdminNews(); });
+            }).catch(err => showToast('تعذر النقل: ' + err.message, '❌'));
+        }
+
         function deleteNews(key) {
             askConfirm("هل أنت متأكد من حذف هذا الخبر؟").then(ok => {
                 if (!ok) return;
-                db.ref('news/' + key).remove().then(() => {
+                Promise.all([db.ref('news/' + key).remove(), db.ref('newsMedia/' + key).remove()]).then(() => {
                     auditLog("حذف خبر", key);
                     showToast("تم حذف الخبر بنجاح", "✅");
                     loadAdminNews();
@@ -1563,12 +1655,55 @@
             });
         }
 
+
+        // ===== أدوات شاشة كلمات المرور =====
+        function pwToggle(id, btn) {
+            const el = document.getElementById(id); const show = el.type === 'password';
+            el.type = show ? 'text' : 'password'; btn.textContent = show ? '🙈' : '👁️';
+        }
+        function pwStrength(id) {
+            const v = document.getElementById(id).value || '';
+            let sc = 0;
+            if (v.length >= 6) sc++; if (v.length >= 10) sc++;
+            if (/[A-Za-z]/.test(v) && /\d/.test(v)) sc++; if (/[^A-Za-z0-9]/.test(v) || (/[a-z]/.test(v) && /[A-Z]/.test(v))) sc++;
+            if (!v) sc = 0; else if (v.length < 6) sc = 0.5;
+            const lv = !v ? null : sc <= 1 ? ['ضعيفة', '#DC2626', 25] : sc <= 2 ? ['متوسطة', '#F59E0B', 55] : sc <= 3 ? ['جيدة', '#0EA5E9', 80] : ['قوية جداً', '#059669', 100];
+            const bar = document.getElementById(id + 'Bar'), txt = document.getElementById(id + 'Txt');
+            if (!lv) { bar.style.width = '0'; txt.textContent = ''; return; }
+            bar.style.width = lv[2] + '%'; bar.style.background = lv[1];
+            txt.style.color = lv[1]; txt.textContent = v.length < 6 ? 'قصيرة (6 حروف على الأقل)' : 'القوة: ' + lv[0];
+        }
+        function pwGenerate(id) {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+            const arr = new Uint32Array(12); crypto.getRandomValues(arr);
+            let out = ''; arr.forEach(n => { out += chars[n % chars.length]; });
+            const el = document.getElementById(id); el.value = out; el.type = 'text';
+            const eye = el.parentNode.querySelector('.pw-eye'); if (eye) eye.textContent = '🙈';
+            pwStrength(id); showToast('تم توليد كلمة مرور قوية، انسخها قبل الحفظ', '🎲');
+        }
+        function pwCopy(id) {
+            const el = document.getElementById(id); if (!el.value) { showToast('مفيش كلمة مرور للنسخ', '⚠️'); return; }
+            const done = () => showToast('تم نسخ كلمة المرور', '📋');
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(el.value).then(done).catch(() => pwCopyFallback(el, done));
+            else pwCopyFallback(el, done);
+        }
+        function pwCopyFallback(el, done) {
+            const t = el.type; el.type = 'text'; el.select();
+            try { document.execCommand('copy'); done(); } catch (e) { showToast('انسخها يدوياً', '⚠️'); }
+            el.type = t; el.setSelectionRange(0, 0);
+        }
+
         function loadSystemPasswords() {
             db.ref('adminConfig').once('value').then(snap => {
                 const config = snap.val() || { usernameAdmin: 'admin', pass: '1234', usernameControl: 'control', passControl: '1234', usernameAttendance: 'attendance', passAttendance: '1234' };
                 document.getElementById('passAdmin').value = config.pass || '1234';
                 document.getElementById('passControl').value = config.passControl || '1234';
                 document.getElementById('passAttendance').value = config.passAttendance || '1234';
+                ['passAdmin', 'passControl', 'passAttendance'].forEach(pwStrength);
+                const u = (v, d) => String(v === undefined || v === null || String(v).trim() === '' ? d : v).trim();
+                document.getElementById('userAdminLbl').textContent = u(config.usernameAdmin, 'admin');
+                document.getElementById('userControlLbl').textContent = u(config.usernameControl, 'control');
+                document.getElementById('userAttLbl').textContent = u(config.usernameAttendance, 'attendance');
             });
         }
 
@@ -1735,7 +1870,7 @@
             loadAdminNews();
 
             const permission = localStorage.getItem('adminPermission');
-            if (permission !== 'admin') { const ma = document.getElementById('menuAudit'); if (ma) ma.style.display = 'none'; }
+            if (permission !== 'admin') { const ma = document.getElementById('menuAudit'); if (ma) ma.style.display = 'none'; const mb = document.getElementById('newsMigrateBox'); if (mb) mb.style.display = 'none'; }
             if (permission === 'teacher' || permission === 'attendance') { document.getElementById('menuTermUpload').style.display = 'none'; }
             if (permission === 'teacher') {
                 loggedInTeacher = JSON.parse(localStorage.getItem('teacherData') || 'null');
