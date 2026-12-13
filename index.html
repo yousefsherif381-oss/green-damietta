@@ -100,7 +100,7 @@
         .sidebar-overlay.active { opacity: 1; pointer-events: auto; }
 
         .sliding-sidebar {
-            position: fixed; top: 0; right: -360px; width: 340px; height: 100vh;
+            position: fixed; top: 0; right: -360px; width: 340px; max-width: 88vw; height: 100vh; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
             background: rgba(12, 74, 110, 0.88); backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
             z-index: 1001; box-shadow: -5px 0 25px rgba(0,0,0,0.5);
@@ -116,15 +116,16 @@
         .sidebar-title { font-size: 18px; font-weight: 950; color: #F8FAFC; }
         .btn-close-sidebar { background: transparent; border: none; font-size: 20px; cursor: pointer; color: #94A3B8; }
 
-        .sidebar-menu { display: flex; flex-direction: column; gap: 16px; margin-top: 10px; }
+        .sidebar-menu { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
         .sidebar-item {
-            display: flex; align-items: center; gap: 16px; padding: 18px 20px;
-            border-radius: 16px; background: rgba(255, 255, 255, 0.1); 
+            display: flex; align-items: center; gap: 14px; padding: 12px 16px; min-height: 58px; flex-shrink: 0;
+            border-radius: 14px; background: rgba(255, 255, 255, 0.1); 
             border: 1px solid rgba(255, 255, 255, 0.18); cursor: pointer; transition: all 0.25s ease; text-decoration: none;
         }
         .sidebar-item:hover { background: rgba(2, 132, 199, 0.4); border-color: var(--accent); transform: translateX(-4px); }
-        .sidebar-icon { font-size: 24px; }
-        .sidebar-label { font-size: 16px; font-weight: 800; color: #F8FAFC; }
+        .sidebar-icon { font-size: 22px; width: 30px; text-align: center; flex-shrink: 0; }
+        .sidebar-label { font-size: 15px; font-weight: 800; color: #F8FAFC; line-height: 1.5; flex: 1; text-align: right; }
+        .sidebar-header { flex-shrink: 0; }
 
         .main-wrapper { max-width: 950px; width: 100%; margin: 30px auto; padding: 0 16px; flex: 1; }
 
@@ -182,6 +183,8 @@
         @keyframes skShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
         @media (prefers-reduced-motion: reduce) { .sk-line { animation: none; } }
         /* ===== رسم الدرجات ===== */
+        .gmax { color: #94A3B8; font-weight: 700; font-size: 0.78em; margin-right: 2px; }
+        .gtag { font-size: 10.5px; font-weight: 800; color: #64748B; margin-top: 3px; line-height: 1.4; }
         .gchart { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 16px; padding: 16px; margin-bottom: 18px; }
         .gchart-title { font-size: 14px; font-weight: 900; color: var(--primary-dark); margin-bottom: 12px; }
         .gbar-row { display: grid; grid-template-columns: minmax(90px, 28%) 1fr 48px; align-items: center; gap: 10px; margin-bottom: 10px; }
@@ -243,7 +246,33 @@
         }
         .btn-back-home:hover { background: var(--primary); color: white; }
 
+
+        /* ===== شاشة تسجيل الدخول ===== */
+        #signInView { max-width: 460px; margin-left: auto; margin-right: auto; padding: 22px 26px 26px; }
+        #signInView .btn-back-home { position: static; display: inline-block; margin: 0 0 6px; }
+        .login-badge { width: 74px; height: 74px; margin: 6px auto 12px; border-radius: 24px; display: flex; align-items: center; justify-content: center; font-size: 34px; background: linear-gradient(135deg, #0EA5E9, #0369A1); box-shadow: 0 12px 28px rgba(2,132,199,.35); }
+        #signInView h2 { margin: 0 0 6px !important; font-size: 22px !important; }
+        .login-field { position: relative; }
+        .login-field .li { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 17px; opacity: .65; pointer-events: none; }
+        .login-field .form-control { padding-right: 44px; height: 52px; border-radius: 14px; border: 2px solid #E2E8F0; background: #fff; transition: border-color .2s, box-shadow .2s; }
+        .login-field .form-control:focus { border-color: #0284C7; box-shadow: 0 0 0 4px rgba(2,132,199,.15); outline: none; }
+        .login-field .eye { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; font-size: 18px; cursor: pointer; padding: 6px; }
+        #signInView .btn-submit { height: 52px; border-radius: 14px; background: linear-gradient(135deg, #0EA5E9, #0369A1); box-shadow: 0 10px 22px rgba(2,132,199,.3); font-size: 16px; }
+        .login-links { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; font-size: 13px; font-weight: 700; color: var(--text-muted); gap: 8px; flex-wrap: wrap; }
+        .login-links button { background: none; border: none; color: var(--primary); font-weight: 800; font-size: 13px; cursor: pointer; font-family: inherit; }
+        .login-links button:hover { text-decoration: underline; }
+
         .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+        @media (max-width: 520px) {
+            .form-grid { grid-template-columns: 1fr; }
+            table { font-size: 12.5px; }
+            th { font-size: 11.5px; padding: 9px 3px; line-height: 1.5; }
+            td { padding: 9px 3px; }
+            .table-responsive table { table-layout: fixed; }
+            .table-responsive th:first-child, .table-responsive td:first-child { width: 30%; overflow-wrap: break-word; word-break: normal; }
+            .table-responsive td:first-child { font-size: 12.5px; }
+            .table-responsive th { font-size: 10.5px; }
+        }
         .form-group { margin-bottom: 14px; text-align: right; }
         .form-group label { display: block; font-size: 13px; font-weight: 700; color: #475569; margin-bottom: 6px; }
         
@@ -572,7 +601,7 @@
                     <div class="form-group"><label>الكود / الرقم القومي</label><input type="text" id="profileNationalId" class="form-control" required></div>
                     <div class="form-group"><label>البريد الإلكتروني (Email)</label><input type="email" id="profileEmail" class="form-control" placeholder="example@mail.com (اختياري)"></div>
                     <div class="form-group"><label>رقم المحمول</label><input type="tel" id="profilePhone" class="form-control" required></div>
-                    <div class="form-group" style="grid-column: span 2;"><label>كلمة المرور الجديدة</label><input type="text" id="profilePassword" class="form-control" required></div>
+                    <div class="form-group" style="grid-column: 1 / -1;"><label>كلمة المرور الجديدة</label><input type="text" id="profilePassword" class="form-control" required></div>
                 </div>
                 <button type="submit" class="btn-submit" style="background: var(--accent); margin-top: 15px;">حفظ التعديلات 💾</button>
             </form>
@@ -611,10 +640,10 @@
                         <thead>
                             <tr>
                                 <th>المادة الدراسية</th>
-                                <th>أعمال السنة (30)</th>
-                                <th>التقييم الأسبوعي (20)</th>
-                                <th>الامتحان النهائي (50)</th>
-                                <th>المجموع (100)</th>
+                                <th>أعمال السنة</th>
+                                <th>التقييم الأسبوعي</th>
+                                <th>الامتحان النهائي</th>
+                                <th>المجموع</th>
                             </tr>
                         </thead>
                         <tbody id="gradesTableBody">
@@ -654,21 +683,23 @@
 
         <div class="auth-page-view" id="signInView">
             <button onclick="showHomePage()" class="btn-back-home">➡️ العودة للرئيسية</button>
-            <h2 style="text-align: center; font-size: 20px; font-weight: 900; margin-bottom: 6px; margin-top: 10px;">تسجيل الدخول</h2>
-            <p style="text-align: center; font-size: 13px; color: var(--text-muted); margin-bottom: 24px;">أدخل اسم المستخدم أو كود الطالب أو الرقم القومي للدخول</p>
+            <div class="login-badge">🔐</div>
+            <h2 style="text-align: center; font-weight: 900;">تسجيل الدخول</h2>
+            <p style="text-align: center; font-size: 13px; color: var(--text-muted); margin-bottom: 22px;">أدخل اسم المستخدم أو كود الطالب أو الرقم القومي للدخول</p>
 
             <form onsubmit="handleSignIn(event)">
                 <div class="form-group">
                     <label>اسم المستخدم / الكود / الرقم القومي</label>
-                    <input type="text" id="loginIdentifierInput" class="form-control" placeholder="أدخل اسم المستخدم أو بيانات الدخول" required>
+                    <div class="login-field"><span class="li">👤</span><input type="text" id="loginIdentifierInput" class="form-control" placeholder="أدخل اسم المستخدم أو بيانات الدخول" autocomplete="username" required></div>
                 </div>
                 <div class="form-group">
                     <label>كلمة المرور</label>
-                    <input type="password" id="authPasswordInput" class="form-control" placeholder="••••••••" required>
+                    <div class="login-field"><span class="li">🔑</span><input type="password" id="authPasswordInput" class="form-control" placeholder="كلمة المرور" autocomplete="current-password" required style="padding-left:44px;"><button type="button" class="eye" aria-label="إظهار كلمة المرور" onclick="var f=document.getElementById('authPasswordInput');f.type=f.type==='password'?'text':'password';this.textContent=f.type==='password'?'👁️':'🙈'">👁️</button></div>
                 </div>
-                <button type="submit" class="btn-submit">تسجيل الدخول 🔑</button>
-                <div style="text-align: center; margin-top: 12px;">
-                    <button type="button" onclick="openForgotPasswordModal()" style="background: none; border: none; color: var(--primary); font-weight: 800; font-size: 13px; cursor: pointer; text-decoration: underline;">نسيت كلمة المرور؟ 🔄</button>
+                <button type="submit" class="btn-submit">دخول ←</button>
+                <div class="login-links">
+                    <button type="button" onclick="openForgotPasswordModal()">نسيت كلمة المرور؟</button>
+                    <span>ليس لديك حساب؟ <button type="button" onclick="openSignUpPage()">إنشاء حساب</button></span>
                 </div>
             </form>
         </div>
@@ -811,77 +842,40 @@
         let currentUserKey = lsGet('currentUserKey') || null;
         ['click','keydown','touchstart'].forEach(ev => document.addEventListener(ev, () => { if (lsGet('currentUserKey') || lsGet('adminPermission')) touchSession(); }, {passive:true}));
 
-        const curriculumByGrade = {
-            "الصف الأول الابتدائي": [
-                { id: "arabic", name: "اللغة العربية" },
-                { id: "math", name: "الرياضيات" },
-                { id: "english", name: "اللغة الإنجليزية" },
-                { id: "religion", name: "التربية الدينية" }
-            ],
-            "الصف الثاني الابتدائي": [
-                { id: "arabic", name: "اللغة العربية" },
-                { id: "math", name: "الرياضيات" },
-                { id: "english", name: "اللغة الإنجليزية" },
-                { id: "religion", name: "التربية الدينية" }
-            ],
-            "الصف الثالث الابتدائي": [
-                { id: "arabic", name: "اللغة العربية" },
-                { id: "math", name: "الرياضيات" },
-                { id: "english", name: "اللغة الإنجليزية" },
-                { id: "religion", name: "التربية الدينية" }
-            ],
-            "الصف الرابع الابتدائي": [
-                { id: "arabic", name: "اللغة العربية" },
-                { id: "math", name: "الرياضيات" },
-                { id: "english", name: "اللغة الإنجليزية" },
-                { id: "science", name: "العلوم" },
-                { id: "social", name: "الدراسات الاجتماعية" },
-                { id: "ict", name: "تكنولوجيا المعلومات والاتصالات" },
-                { id: "religion", name: "التربية الدينية" }
-            ],
-            "الصف الخامس الابتدائي": [
-                { id: "arabic", name: "اللغة العربية" },
-                { id: "math", name: "الرياضيات" },
-                { id: "english", name: "اللغة الإنجليزية" },
-                { id: "science", name: "العلوم" },
-                { id: "social", name: "الدراسات الاجتماعية" },
-                { id: "ict", name: "تكنولوجيا المعلومات والاتصالات" },
-                { id: "religion", name: "التربية الدينية" }
-            ],
-            "الصف السادس الابتدائي": [
-                { id: "arabic", name: "اللغة العربية" },
-                { id: "math", name: "الرياضيات" },
-                { id: "english", name: "اللغة الإنجليزية" },
-                { id: "science", name: "العلوم" },
-                { id: "social", name: "الدراسات الاجتماعية" },
-                { id: "ict", name: "تكنولوجيا المعلومات والاتصالات" },
-                { id: "religion", name: "التربية الدينية" }
-            ],
-            "الصف الأول الإعدادي": [
-                { id: "arabic", name: "اللغة العربية" },
-                { id: "math", name: "الرياضيات (جبر وهندسة)" },
-                { id: "english", name: "اللغة الإنجليزية" },
-                { id: "science", name: "العلوم" },
-                { id: "social", name: "الدراسات الاجتماعية" },
-                { id: "religion", name: "التربية الدينية" }
-            ],
-            "الصف الثاني الإعدادي": [
-                { id: "arabic", name: "اللغة العربية" },
-                { id: "math", name: "الرياضيات" },
-                { id: "english", name: "اللغة الإنجليزية" },
-                { id: "science", name: "العلوم" },
-                { id: "social", name: "الدراسات الاجتماعية" },
-                { id: "religion", name: "التربية الدينية" }
-            ],
-            "الصف الثالث الإعدادي": [
-                { id: "arabic", name: "اللغة العربية" },
-                { id: "math", name: "الرياضيات" },
-                { id: "english", name: "اللغة الإنجليزية" },
-                { id: "science", name: "العلوم" },
-                { id: "social", name: "الدراسات الاجتماعية" },
-                { id: "religion", name: "التربية الدينية" }
-            ]
-        };
+        // ===== المواد والدرجات حسب الصف (افتراضي، ويقدر الأدمن يعدّله من لوحة التحكم) =====
+        const GRADE_LIST = [
+            ['p1','الصف الأول الابتدائي'],['p2','الصف الثاني الابتدائي'],['p3','الصف الثالث الابتدائي'],
+            ['p4','الصف الرابع الابتدائي'],['p5','الصف الخامس الابتدائي'],['p6','الصف السادس الابتدائي'],
+            ['m1','الصف الأول الإعدادي'],['m2','الصف الثاني الإعدادي'],['m3','الصف الثالث الإعدادي']
+        ];
+        const GRADE_ID = {}; GRADE_LIST.forEach(g => { GRADE_ID[g[1]] = g[0]; });
+        // tw = أعمال السنة، wk = التقييم الأسبوعي، ex = الامتحان النهائي، counted = مضافة للمجموع
+        function SUB(id, name, tw, wk, ex, counted) { return { id, name, tw, wk, ex, counted: counted !== false }; }
+        function defaultCurriculum(grade) {
+            const gid = GRADE_ID[grade]; if (!gid) return [];
+            const primary = gid[0] === 'p', n = Number(gid[1]);
+            const core = (id, name) => SUB(id, name, 30, 10, 60, true);
+            const extra = (id, name) => SUB(id, name, 30, 10, 60, false);
+            if (primary && n <= 3) return [core('arabic','اللغة العربية'), core('math','الرياضيات'), core('english','اللغة الإنجليزية'), extra('religion','التربية الدينية'), extra('art','التربية الفنية والموسيقية'), extra('pe','التربية الرياضية')];
+            if (primary) return [core('arabic','اللغة العربية'), core('math','الرياضيات'), core('english','اللغة الإنجليزية'), core('science','العلوم'), core('social','الدراسات الاجتماعية'), core('ict','تكنولوجيا المعلومات والمهارات المهنية'), extra('religion','التربية الدينية'), extra('art','التربية الفنية والموسيقية'), extra('pe','التربية الرياضية')];
+            return [core('arabic','اللغة العربية'), core('english','اللغة الإنجليزية'), core('math', gid === 'm1' ? 'الرياضيات (جبر وهندسة)' : 'الرياضيات'), core('science','العلوم'), core('social','الدراسات الاجتماعية'), extra('ict','الحاسب الآلي وتكنولوجيا المعلومات'), extra('religion','التربية الدينية'), extra('art','التربية الفنية'), extra('pe','التربية الرياضية')];
+        }
+        function normSub(s) {
+            const num = v => { v = Number(v); return isFinite(v) && v >= 0 ? v : 0; };
+            return { id: String(s.id || ''), name: String(s.name || ''), tw: num(s.tw), wk: num(s.wk), ex: num(s.ex), counted: s.counted !== false };
+        }
+        function subMax(s) { return (s.tw || 0) + (s.wk || 0) + (s.ex || 0); }
+        // يرجّع قائمة مواد الصف: المعدّلة من الأدمن لو موجودة، وإلا الافتراضية
+        function loadCurriculum(grade) {
+            const gid = GRADE_ID[grade];
+            if (!gid) return Promise.resolve([]);
+            return db.ref('curriculum/' + gid).once('value').then(snap => {
+                const v = snap.val(); let list = null;
+                if (v && v.subjects) list = Array.isArray(v.subjects) ? v.subjects : Object.keys(v.subjects).sort((x, y) => Number(x) - Number(y)).map(k => v.subjects[k]);
+                if (!list || !list.length) list = defaultCurriculum(grade);
+                return list.filter(Boolean).map(normSub);
+            });
+        }
 
         let toastTimer = null;
         function showToast(message, icon = "✅") {
@@ -1471,7 +1465,7 @@
         }
 
 
-        // رسم أعمدة بسيطة لدرجات كل مادة (من 100): أخضر 85+، أصفر 50-84، أحمر أقل من 50
+        // رسم أعمدة لدرجات كل مادة بالنسبة لدرجتها العظمى: أخضر 85%+، أصفر 50-84%، أحمر أقل من 50%
         function renderGradesChart(subjects, userGrades) {
             const box = document.getElementById('gradesChart');
             if (!box || !subjects.length) { if (box) box.style.display = 'none'; return; }
@@ -1481,13 +1475,15 @@
             const fills = [];
             subjects.forEach(sub => {
                 const d = userGrades[sub.id] || {};
-                const total = Math.max(0, Math.min(100, (Number(d.termWork) || 0) + (Number(d.weekly) || 0) + (Number(d.exam) || 0)));
+                const mx = subMax(sub) || 100;
+                const raw = (Number(d.termWork) || 0) + (Number(d.weekly) || 0) + (Number(d.exam) || 0);
+                const pct = Math.max(0, Math.min(100, Math.round((raw / mx) * 100)));
                 const row = mk('div', 'gbar-row');
                 row.appendChild(mk('div', 'gbar-name', sub.name));
-                const track = mk('div', 'gbar-track'); const fill = mk('div', 'gbar-fill ' + (total >= 85 ? 'g' : total >= 50 ? 'y' : 'r'));
+                const track = mk('div', 'gbar-track'); const fill = mk('div', 'gbar-fill ' + (pct >= 85 ? 'g' : pct >= 50 ? 'y' : 'r'));
                 track.appendChild(fill); row.appendChild(track);
-                row.appendChild(mk('div', 'gbar-val', total + '/100'));
-                box.appendChild(row); fills.push([fill, total]);
+                row.appendChild(mk('div', 'gbar-val', raw + '/' + mx));
+                box.appendChild(row); fills.push([fill, pct]);
             });
             const lg = mk('div', 'gchart-legend');
             [['#10B981', '85 فأكثر'], ['#F59E0B', '50 - 84'], ['#DC2626', 'أقل من 50']].forEach(([c, t]) => { const sp = mk('span'); const i = mk('i'); i.style.background = c; sp.appendChild(i); sp.appendChild(document.createTextNode(t)); lg.appendChild(sp); });
@@ -1499,31 +1495,32 @@
         function loadStudentGradesView() {
             const tbody = document.getElementById('gradesTableBody');
             const gradeName = currentUser.grade;
-            const subjects = curriculumByGrade[gradeName] || [];
-            
-            db.ref('grades/' + currentUserKey).once('value').then(snap => {
+            tbody.innerHTML = '<tr><td colspan="5">جاري التحميل...</td></tr>';
+            Promise.all([loadCurriculum(gradeName), db.ref('grades/' + currentUserKey).once('value')]).then(([subjects, snap]) => {
                 const userGrades = snap.val() || {};
                 tbody.innerHTML = '';
-                let totalSum = 0;
-                let maxPossible = subjects.length * 100;
+                let totalSum = 0, maxPossible = 0;
 
-                if(subjects.length === 0) {
+                if (subjects.length === 0) {
                     tbody.innerHTML = '<tr><td colspan="5">لا توجد مواد مسجلة لهذا الصف.</td></tr>';
+                    document.getElementById('gradesChart').style.display = 'none';
                     return;
                 }
 
                 subjects.forEach(sub => {
-                    const subData = userGrades[sub.id] || { termWork: 0, weekly: 0, exam: 0 };
-                    const subTotal = Number(subData.termWork || 0) + Number(subData.weekly || 0) + Number(subData.exam || 0);
-                    totalSum += subTotal;
-
+                    const d = userGrades[sub.id] || {};
+                    const tw = Number(d.termWork) || 0, wk = Number(d.weekly) || 0, ex = Number(d.exam) || 0;
+                    const mx = subMax(sub), got = tw + wk + ex;
+                    if (sub.counted) { totalSum += got; maxPossible += mx; }
+                    const cell = (v, m) => `${esc(v)}<small class="gmax">/${esc(m)}</small>`;
+                    const tag = sub.counted ? '' : `<div class="gtag">${got >= mx / 2 ? 'ناجح ✅' : 'راسب ❌'} · غير مضافة للمجموع</div>`;
                     tbody.innerHTML += `
                         <tr>
-                            <td>${sub.name}</td>
-                            <td>${esc(subData.termWork || 0)}</td>
-                            <td>${esc(subData.weekly || 0)}</td>
-                            <td>${esc(subData.exam || 0)}</td>
-                            <td><strong>${subTotal}</strong></td>
+                            <td>${esc(sub.name)}${tag}</td>
+                            <td>${cell(tw, sub.tw)}</td>
+                            <td>${cell(wk, sub.wk)}</td>
+                            <td>${cell(ex, sub.ex)}</td>
+                            <td><strong>${got}</strong><small class="gmax">/${mx}</small></td>
                         </tr>
                     `;
                 });
@@ -1532,7 +1529,7 @@
                 document.getElementById('summaryTotal').textContent = `${totalSum} / ${maxPossible}`;
                 const percentage = maxPossible > 0 ? ((totalSum / maxPossible) * 100).toFixed(1) : 0;
                 document.getElementById('summaryPercentage').textContent = `${percentage}%`;
-                
+
                 let gradeText = 'مقبول';
                 if (percentage >= 85) gradeText = 'ممتاز 🌟';
                 else if (percentage >= 75) gradeText = 'جيد جداً 🎖️';
