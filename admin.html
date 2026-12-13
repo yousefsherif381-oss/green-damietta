@@ -214,6 +214,11 @@
         .pw-tool:hover { background: var(--pw-soft); border-color: transparent; }
         .pw-save { width: 100%; padding: 14px; font-size: 15px; font-weight: 900; border: none; border-radius: 14px; cursor: pointer; color: #fff; background: linear-gradient(135deg,#10B981,#059669); box-shadow: 0 8px 20px rgba(16,185,129,0.35); transition: transform .2s ease; }
         .pw-save:hover { transform: translateY(-2px); }
+        .gin-max { display: block; font-size: 11px; color: #94A3B8; font-weight: 700; margin-top: 2px; }
+        .gin-note { font-size: 11px; color: #64748B; font-weight: 700; margin-top: 3px; }
+        .cur-table input.form-control { padding: 8px 10px; min-width: 70px; }
+        .cur-table td { padding: 8px 6px; }
+        .cur-note { font-size: 12.5px; font-weight: 700; color: #64748B; margin: 8px 0 14px; line-height: 1.8; }
         .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 22px; }
         .stat-card { background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 16px; padding: 14px 16px; }
         .stat-card .s-ic { font-size: 22px; }
@@ -295,6 +300,13 @@
         .confirm-btn.yes { background: #EF4444; color: #fff; }
         .confirm-btn.no { background: #E2E8F0; color: #0F172A; }
 
+        @media (max-width: 480px) {
+            .logo-text { display: none; }
+            .btn-sidebar-toggle { padding: 8px 12px; font-size: 13px; }
+            .btn-header-home { padding: 8px 12px; font-size: 13px; }
+            .stat-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .stat-card { padding: 12px; }
+        }
         @media (max-width: 768px) {
             .logo-text { font-size: 13px; }
             .nav-container { padding: 10px; gap: 8px; }
@@ -402,6 +414,10 @@
                 <span class="sidebar-icon">🌐</span>
                 <span class="sidebar-label">موقع وزارة التربية والتعليم</span>
             </div>
+            <div class="sidebar-item" id="menuCurriculum" onclick="switchAdminSection('curriculumSection', this)">
+                <span class="sidebar-icon">📚</span>
+                <span class="sidebar-label">المواد والدرجات حسب الصف</span>
+            </div>
             <div class="sidebar-item" id="menuAudit" onclick="switchAdminSection('auditSection', this)">
                 <span class="sidebar-icon">🧾</span>
                 <span class="sidebar-label">سجل العمليات</span>
@@ -462,7 +478,7 @@
                 <button type="submit" class="btn btn-primary" style="width: 100%;">نشر الإعلان للجميع 🚀</button>
             </form>
             <h4 style="margin-top: 25px; font-size: 15px; font-weight: 800; color: var(--primary-dark);">الإعلانات المنشورة حالياً:</h4>
-            <div class="tbl-tools" id="newsMigrateBox" style="margin-top:10px;"><button type="button" class="btn-xl" style="background:#7C3AED;" onclick="migrateNewsMedia()">🔒 قفل صور وفيديوهات الأخبار القديمة (للمسجّلين فقط)</button></div>
+            
             <div id="adminNewsList" style="margin-top: 12px;">جاري تحميل الأخبار...</div>
         </div>
 
@@ -471,9 +487,9 @@
             <form onsubmit="saveTeacherAccount(event)">
                 <div class="form-grid">
                     <input type="text" id="teacherName" class="form-control" placeholder="اسم المدرس الرباعي" required>
-                    <input type="text" id="teacherSubject" class="form-control" placeholder="اسم المادة بالعربي (مثال: الرياضيات)" required>
-                    <input type="text" id="teacherSubjectId" class="form-control" placeholder="معرف المادة بالإنجليزي (arabic, math..)" required>
-                    <input type="text" id="teacherClasses" class="form-control" placeholder="السنة المسندة (مثال: الصف الأول الإعدادي)" required>
+                    <select id="teacherSubject" class="form-control" required><option value="">-- اختر المادة --</option></select>
+                    <select id="teacherGradeSel" class="form-control" required onchange="fillTeacherClassOptions()"><option value="">-- اختر الصف الدراسي --</option></select>
+                    <select id="teacherClassSel" class="form-control"><option value="">كل الفصول</option></select>
                     <input type="text" id="teacherPassword" class="form-control" placeholder="كلمة مرور المدرس" required>
                 </div>
                 <button type="submit" class="btn btn-primary" style="width: 100%;">إضافة المدرس وصلاحياته 💾</button>
@@ -529,7 +545,7 @@
                 <div style="overflow-x: auto;">
                     <table>
                         <thead>
-                            <tr><th>المادة الدراسية</th><th>أعمال السنة (30)</th><th>التقييم الأسبوعي (20)</th><th>الامتحان النهائي (50)</th></tr>
+                            <tr><th>المادة الدراسية</th><th>أعمال السنة</th><th>التقييم الأسبوعي</th><th>الامتحان النهائي</th></tr>
                         </thead>
                         <tbody id="adminGradesEditTableBody"></tbody>
                     </table>
@@ -663,6 +679,26 @@
             <div id="adminTicketsList"><p class="tk-empty">جاري تحميل الشكاوى...</p></div>
         </div>
 
+        <div class="admin-section" id="curriculumSection">
+            <div class="card-title">📚 المواد والدرجات حسب الصف الدراسي</div>
+            <div class="pw-intro"><span class="pi-ic">💡</span><div>اختار الصف، وعدّل المواد ودرجاتها العظمى زي قرار الوزارة بالظبط. الطالب بيشوف مواد صفه بس. المواد "غير المضافة للمجموع" (زي التربية الدينية) بتظهر بنجاح/رسوب ومش بتدخل في المجموع. التعديل مش بيمسح درجات اتسجلت قبل كده.</div></div>
+            <div class="tbl-tools"><select id="curGradeSelect" class="form-control" onchange="onCurGradeChange()"><option value="">-- اختر الصف الدراسي --</option></select></div>
+            <div id="curEditorBox" style="display:none;">
+                <div class="cur-note" id="curStatusNote"></div>
+                <div style="overflow-x:auto;">
+                    <table class="cur-table">
+                        <thead><tr><th>المادة</th><th>أعمال السنة</th><th>التقييم الأسبوعي</th><th>الامتحان النهائي</th><th>المجموع</th><th>مضافة للمجموع</th><th></th></tr></thead>
+                        <tbody id="curTableBody"></tbody>
+                    </table>
+                </div>
+                <div class="tbl-tools" style="margin-top:14px;">
+                    <button type="button" class="btn-xl" style="background:#0284C7;" onclick="curAdd()">➕ إضافة مادة</button>
+                    <button type="button" class="btn-xl" style="background:#64748B;" onclick="curReset()">↩️ استعادة الافتراضي</button>
+                </div>
+                <button type="button" class="pw-save" onclick="curSave()">💾 حفظ مواد ودرجات هذا الصف</button>
+            </div>
+        </div>
+
         <div class="admin-section" id="auditSection">
             <div class="card-title">🧾 سجل العمليات (مين عمل إيه ومتى)</div>
             <div class="tbl-tools">
@@ -755,79 +791,43 @@
 
         let allStudentsCache = [];
         let currentSelectedStudentForGrades = null;
+        let currentGradeSubjects = [];
         let loggedInTeacher = JSON.parse(localStorage.getItem('teacherData') || 'null');
 
-        const curriculumByGrade = {
-            "الصف الأول الابتدائي": [
-                { id: "arabic", name: "اللغة العربية" },
-                { id: "math", name: "الرياضيات" },
-                { id: "english", name: "اللغة الإنجليزية" },
-                { id: "religion", name: "التربية الدينية" }
-            ],
-            "الصف الثاني الابتدائي": [
-                { id: "arabic", name: "اللغة العربية" },
-                { id: "math", name: "الرياضيات" },
-                { id: "english", name: "اللغة الإنجليزية" },
-                { id: "religion", name: "التربية الدينية" }
-            ],
-            "الصف الثالث الابتدائي": [
-                { id: "arabic", name: "اللغة العربية" },
-                { id: "math", name: "الرياضيات" },
-                { id: "english", name: "اللغة الإنجليزية" },
-                { id: "religion", name: "التربية الدينية" }
-            ],
-            "الصف الرابع الابتدائي": [
-                { id: "arabic", name: "اللغة العربية" },
-                { id: "math", name: "الرياضيات" },
-                { id: "english", name: "اللغة الإنجليزية" },
-                { id: "science", name: "العلوم" },
-                { id: "social", name: "الدراسات الاجتماعية" },
-                { id: "ict", name: "تكنولوجيا المعلومات والاتصالات" },
-                { id: "religion", name: "التربية الدينية" }
-            ],
-            "الصف الخامس الابتدائي": [
-                { id: "arabic", name: "اللغة العربية" },
-                { id: "math", name: "الرياضيات" },
-                { id: "english", name: "اللغة الإنجليزية" },
-                { id: "science", name: "العلوم" },
-                { id: "social", name: "الدراسات الاجتماعية" },
-                { id: "ict", name: "تكنولوجيا المعلومات والاتصالات" },
-                { id: "religion", name: "التربية الدينية" }
-            ],
-            "الصف السادس الابتدائي": [
-                { id: "arabic", name: "اللغة العربية" },
-                { id: "math", name: "الرياضيات" },
-                { id: "english", name: "اللغة الإنجليزية" },
-                { id: "science", name: "العلوم" },
-                { id: "social", name: "الدراسات الاجتماعية" },
-                { id: "ict", name: "تكنولوجيا المعلومات والاتصالات" },
-                { id: "religion", name: "التربية الدينية" }
-            ],
-            "الصف الأول الإعدادي": [
-                { id: "arabic", name: "اللغة العربية" },
-                { id: "math", name: "الرياضيات (جبر وهندسة)" },
-                { id: "english", name: "اللغة الإنجليزية" },
-                { id: "science", name: "العلوم" },
-                { id: "social", name: "الدراسات الاجتماعية" },
-                { id: "religion", name: "التربية الدينية" }
-            ],
-            "الصف الثاني الإعدادي": [
-                { id: "arabic", name: "اللغة العربية" },
-                { id: "math", name: "الرياضيات" },
-                { id: "english", name: "اللغة الإنجليزية" },
-                { id: "science", name: "العلوم" },
-                { id: "social", name: "الدراسات الاجتماعية" },
-                { id: "religion", name: "التربية الدينية" }
-            ],
-            "الصف الثالث الإعدادي": [
-                { id: "arabic", name: "اللغة العربية" },
-                { id: "math", name: "الرياضيات" },
-                { id: "english", name: "اللغة الإنجليزية" },
-                { id: "science", name: "العلوم" },
-                { id: "social", name: "الدراسات الاجتماعية" },
-                { id: "religion", name: "التربية الدينية" }
-            ]
-        };
+        // ===== المواد والدرجات حسب الصف (افتراضي، ويقدر الأدمن يعدّله من لوحة التحكم) =====
+        const GRADE_LIST = [
+            ['p1','الصف الأول الابتدائي'],['p2','الصف الثاني الابتدائي'],['p3','الصف الثالث الابتدائي'],
+            ['p4','الصف الرابع الابتدائي'],['p5','الصف الخامس الابتدائي'],['p6','الصف السادس الابتدائي'],
+            ['m1','الصف الأول الإعدادي'],['m2','الصف الثاني الإعدادي'],['m3','الصف الثالث الإعدادي']
+        ];
+        const GRADE_ID = {}; GRADE_LIST.forEach(g => { GRADE_ID[g[1]] = g[0]; });
+        // tw = أعمال السنة، wk = التقييم الأسبوعي، ex = الامتحان النهائي، counted = مضافة للمجموع
+        function SUB(id, name, tw, wk, ex, counted) { return { id, name, tw, wk, ex, counted: counted !== false }; }
+        function defaultCurriculum(grade) {
+            const gid = GRADE_ID[grade]; if (!gid) return [];
+            const primary = gid[0] === 'p', n = Number(gid[1]);
+            const core = (id, name) => SUB(id, name, 30, 10, 60, true);
+            const extra = (id, name) => SUB(id, name, 30, 10, 60, false);
+            if (primary && n <= 3) return [core('arabic','اللغة العربية'), core('math','الرياضيات'), core('english','اللغة الإنجليزية'), extra('religion','التربية الدينية'), extra('art','التربية الفنية والموسيقية'), extra('pe','التربية الرياضية')];
+            if (primary) return [core('arabic','اللغة العربية'), core('math','الرياضيات'), core('english','اللغة الإنجليزية'), core('science','العلوم'), core('social','الدراسات الاجتماعية'), core('ict','تكنولوجيا المعلومات والمهارات المهنية'), extra('religion','التربية الدينية'), extra('art','التربية الفنية والموسيقية'), extra('pe','التربية الرياضية')];
+            return [core('arabic','اللغة العربية'), core('english','اللغة الإنجليزية'), core('math', gid === 'm1' ? 'الرياضيات (جبر وهندسة)' : 'الرياضيات'), core('science','العلوم'), core('social','الدراسات الاجتماعية'), extra('ict','الحاسب الآلي وتكنولوجيا المعلومات'), extra('religion','التربية الدينية'), extra('art','التربية الفنية'), extra('pe','التربية الرياضية')];
+        }
+        function normSub(s) {
+            const num = v => { v = Number(v); return isFinite(v) && v >= 0 ? v : 0; };
+            return { id: String(s.id || ''), name: String(s.name || ''), tw: num(s.tw), wk: num(s.wk), ex: num(s.ex), counted: s.counted !== false };
+        }
+        function subMax(s) { return (s.tw || 0) + (s.wk || 0) + (s.ex || 0); }
+        // يرجّع قائمة مواد الصف: المعدّلة من الأدمن لو موجودة، وإلا الافتراضية
+        function loadCurriculum(grade) {
+            const gid = GRADE_ID[grade];
+            if (!gid) return Promise.resolve([]);
+            return db.ref('curriculum/' + gid).once('value').then(snap => {
+                const v = snap.val(); let list = null;
+                if (v && v.subjects) list = Array.isArray(v.subjects) ? v.subjects : Object.keys(v.subjects).sort((x, y) => Number(x) - Number(y)).map(k => v.subjects[k]);
+                if (!list || !list.length) list = defaultCurriculum(grade);
+                return list.filter(Boolean).map(normSub);
+            });
+        }
 
         let toastTimer = null;
         function showToast(message, icon = "✅") {
@@ -903,6 +903,7 @@
             else if(sectionId === 'attendanceSection') loadStudentsForAttendance();
             else if(sectionId === 'passwordSection') loadSystemPasswords();
             else if(sectionId === 'auditSection') loadAuditLog();
+            else if(sectionId === 'curriculumSection') loadCurriculumEditor();
         }
 
         // رقم السنة الدراسية (1..6) من اسم الصف، ويتغير حسب السنة: 1A, 2A, 3B ...
@@ -1012,10 +1013,10 @@
             document.getElementById('editingStudentGradeBadge').textContent = `الصف الدراسي: ${currentSelectedStudentForGrades.grade} | الفصل: ${shortClass(currentSelectedStudentForGrades.classRoom)}}`;
 
             const gradeName = currentSelectedStudentForGrades.grade;
-            const subjects = curriculumByGrade[gradeName] || [];
 
-            db.ref('grades/' + studentKey).once('value').then(snap => {
+            Promise.all([loadCurriculum(gradeName), db.ref('grades/' + studentKey).once('value')]).then(([subjects, snap]) => {
                 const userGrades = snap.val() || {};
+                currentGradeSubjects = subjects;
                 tbody.innerHTML = '';
 
                 if (subjects.length === 0) {
@@ -1026,12 +1027,13 @@
 
                 subjects.forEach(sub => {
                     const subData = userGrades[sub.id] || { termWork: 0, weekly: 0, exam: 0 };
+                    const inp = (cls, val, mx) => `<input type="number" class="form-control ${cls}" data-sub="${esc(sub.id)}" value="${Number(val) || 0}" min="0" max="${mx}" step="0.5"><small class="gin-max">حتى ${mx}</small>`;
                     tbody.innerHTML += `
                         <tr>
-                            <td><strong>${sub.name}</strong></td>
-                            <td><input type="number" class="form-control grade-termwork" data-sub="${sub.id}" value="${subData.termWork || 0}" min="0" max="30"></td>
-                            <td><input type="number" class="form-control grade-weekly" data-sub="${sub.id}" value="${subData.weekly || 0}" min="0" max="20"></td>
-                            <td><input type="number" class="form-control grade-exam" data-sub="${sub.id}" value="${subData.exam || 0}" min="0" max="50"></td>
+                            <td><strong>${esc(sub.name)}</strong>${sub.counted ? '' : '<div class="gin-note">غير مضافة للمجموع</div>'}</td>
+                            <td>${inp('grade-termwork', subData.termWork, sub.tw)}</td>
+                            <td>${inp('grade-weekly', subData.weekly, sub.wk)}</td>
+                            <td>${inp('grade-exam', subData.exam, sub.ex)}</td>
                         </tr>
                     `;
                 });
@@ -1055,10 +1057,12 @@
                 const exam = Number(row.querySelector('.grade-exam').value) || 0;
 
                 gradesObj[subId] = { termWork, weekly, exam };
-                if (termWork < 0 || termWork > 30 || weekly < 0 || weekly > 20 || exam < 0 || exam > 50) invalid = true;
+                const sub = currentGradeSubjects.find(x => x.id === subId);
+                if (!sub) { invalid = 'مادة غير معروفة'; return; }
+                if (termWork < 0 || termWork > sub.tw || weekly < 0 || weekly > sub.wk || exam < 0 || exam > sub.ex) invalid = sub.name + ': أعمال السنة حتى ' + sub.tw + '، التقييم حتى ' + sub.wk + '، الامتحان حتى ' + sub.ex;
             });
             if (invalid) {
-                showToast("درجة خارج الحدود: أعمال السنة 30 والتقييم 20 والامتحان 50 كحد أقصى", "⚠️");
+                showToast("درجة خارج الحدود في مادة " + invalid, "⚠️");
                 return;
             }
 
@@ -1191,8 +1195,8 @@
 
 
         // نقل صور/فيديوهات الأخبار القديمة من news إلى newsMedia (مرة واحدة، آمن لو اتكرر)
-        function migrateNewsMedia() {
-            if (!adminCan(['admin'])) { showToast('متاح للإدارة فقط', '⚠️'); return; }
+        function migrateNewsMedia(silent) {
+            if (!adminCan(['admin'])) return;
             db.ref('news').once('value').then(snap => {
                 const jobs = []; let n = 0;
                 snap.forEach(c => {
@@ -1203,7 +1207,7 @@
                             .then(() => db.ref('news/' + c.key).update({ hasImage: !!v.imageUrl, hasVideo: !!v.videoUrl, imageUrl: null, videoUrl: null })));
                     }
                 });
-                if (!n) { showToast('مفيش أخبار قديمة محتاجة نقل', 'ℹ️'); return; }
+                if (!n) return;
                 return Promise.all(jobs).then(() => { auditLog('نقل وسائط الأخبار القديمة', n + ' خبر'); showToast('تم قفل وسائط ' + n + ' خبر ✅', '✅'); loadAdminNews(); });
             }).catch(err => showToast('تعذر النقل: ' + err.message, '❌'));
         }
@@ -1219,24 +1223,43 @@
             });
         }
 
+        const TEACHER_SUBJECTS = [['arabic','اللغة العربية'],['english','اللغة الإنجليزية'],['math','الرياضيات'],['science','العلوم'],['social','الدراسات الاجتماعية'],['ict','الحاسب الآلي / تكنولوجيا المعلومات'],['religion','التربية الدينية'],['art','التربية الفنية'],['pe','التربية الرياضية']];
+        function initTeacherForm() {
+            const s = document.getElementById('teacherSubject'), g = document.getElementById('teacherGradeSel');
+            if (!s || s.options.length > 1) return;
+            TEACHER_SUBJECTS.forEach(x => { const o = document.createElement('option'); o.value = x[0]; o.textContent = x[1]; s.appendChild(o); });
+            GRADE_LIST.forEach(x => { const o = document.createElement('option'); o.value = x[1]; o.textContent = x[1]; g.appendChild(o); });
+            fillTeacherClassOptions();
+        }
+        function fillTeacherClassOptions() {
+            const c = document.getElementById('teacherClassSel'); if (!c) return;
+            c.innerHTML = '<option value="">كل الفصول</option>';
+            if (!document.getElementById('teacherGradeSel').value) return;
+            ['A', 'B', 'C', 'D', 'E'].forEach(l => { const o = document.createElement('option'); o.value = l; o.textContent = 'فصل ' + l; c.appendChild(o); });
+        }
         function saveTeacherAccount(e) {
             e.preventDefault();
             const fullName = document.getElementById('teacherName').value.trim();
-            const subject = document.getElementById('teacherSubject').value.trim();
-            const subjectId = document.getElementById('teacherSubjectId').value.trim();
-            const classes = document.getElementById('teacherClasses').value.trim();
+            const subjectId = document.getElementById('teacherSubject').value;
+            const subject = (TEACHER_SUBJECTS.find(s => s[0] === subjectId) || ['', ''])[1];
+            const gradeV = document.getElementById('teacherGradeSel').value;
+            const clsV = document.getElementById('teacherClassSel').value;
+            if (!subjectId) { showToast('اختر المادة', '⚠️'); return; }
+            if (!gradeV) { showToast('اختر الصف الدراسي', '⚠️'); return; }
+            const classes = gradeV;
+            const classRoomV = clsV ? gradeV + ' - ' + clsV : gradeV;
             const password = document.getElementById('teacherPassword').value.trim();
-            if (!validateAll([VAL.len(fullName, 3, 80, 'اسم المدرس'), VAL.len(subject, 2, 60, 'المادة'), VAL.len(subjectId, 3, 20, 'كود المدرس'), VAL.len(classes, 0, 200, 'الفصول'), VAL.pass(password)])) return;
+            if (!validateAll([VAL.len(fullName, 3, 80, 'اسم المدرس'), VAL.len(subject, 2, 60, 'المادة'), VAL.len(subjectId, 3, 20, 'كود المدرس'), VAL.pass(password)])) return;
 
             db.ref('users').push({
-                role: 'teacher', fullName, subject, subjectId, grade: classes, classRoom: classes, password, phone: '---', nationalId: subjectId
+                role: 'teacher', fullName, subject, subjectId, grade: classes, classRoom: classRoomV, password, phone: '---', nationalId: subjectId
             }).then(() => {
                 auditLog("إضافة مدرس", fullName + " - " + subject);
                 showToast("تم إضافة حساب المدرس بنجاح 👨‍🏫", "✅");
                 document.getElementById('teacherName').value = '';
                 document.getElementById('teacherSubject').value = '';
-                document.getElementById('teacherSubjectId').value = '';
-                document.getElementById('teacherClasses').value = '';
+                document.getElementById('teacherGradeSel').value = '';
+                fillTeacherClassOptions();
                 document.getElementById('teacherPassword').value = '';
                 loadAdminTeachers();
             });
@@ -1258,7 +1281,7 @@
                             <td>${esc(t.fullName || '')}</td>
                             <td>${esc(t.subject || '')}</td>
                             <td>${esc(t.subjectId || '')}</td>
-                            <td>${esc(t.grade || '')}</td>
+                            <td>${esc(t.classRoom || t.grade || '')}</td>
                             <td>${esc(t.password || '')}</td>
                             <td><button onclick="deleteUser('${k}')" class="btn btn-danger" style="padding:4px 10px; font-size:11.5px;">حذف</button></td>
                         </tr>
@@ -1280,7 +1303,7 @@
                 // تعبئة فلتر الصفوف مرة واحدة
                 const gsel = document.getElementById('userGradeFilter');
                 if (gsel && gsel.options.length <= 1) {
-                    Object.keys(curriculumByGrade).forEach(g => { const o = document.createElement('option'); o.value = g; o.textContent = g; gsel.appendChild(o); });
+                    GRADE_LIST.forEach(g => { const o = document.createElement('option'); o.value = g[1]; o.textContent = g[1]; gsel.appendChild(o); });
                 }
                 renderUsersTable();
             });
@@ -1378,30 +1401,94 @@
                 const grades = gSnap.val() || {};
                 const byGrade = {};
                 uSnap.forEach(c => { const u = c.val(); if (u.role === 'student' && u.grade) (byGrade[u.grade] = byGrade[u.grade] || []).push({ k: c.key, u }); });
-                const sheets = [];
-                Object.keys(byGrade).forEach(g => {
-                    const subjects = curriculumByGrade[g] || [];
-                    if (!subjects.length) return;
-                    const head = ['الاسم', 'الفصل'];
-                    subjects.forEach(s => head.push(s.name + ' (أعمال /30)', s.name + ' (تقييم /20)', s.name + ' (امتحان /50)', s.name + ' (المجموع)'));
-                    head.push('الإجمالي');
-                    const rows = [head];
-                    byGrade[g].forEach(({ k, u }) => {
-                        const r = [u.fullName, shortClass(u.classRoom)]; let total = 0;
-                        subjects.forEach(s => {
-                            const d = (grades[k] || {})[s.id] || {};
-                            const t = Number(d.termWork) || 0, w = Number(d.weekly) || 0, e = Number(d.exam) || 0;
-                            r.push(t, w, e, t + w + e); total += t + w + e;
+                const gradesList = Object.keys(byGrade).filter(g => GRADE_ID[g]);
+                return Promise.all(gradesList.map(g => loadCurriculum(g))).then(curs => {
+                    const sheets = [];
+                    gradesList.forEach((g, gi) => {
+                        const subjects = curs[gi];
+                        if (!subjects.length) return;
+                        const head = ['الاسم', 'الفصل'];
+                        subjects.forEach(s => head.push(s.name + ' (أعمال /' + s.tw + ')', s.name + ' (تقييم /' + s.wk + ')', s.name + ' (امتحان /' + s.ex + ')', s.name + ' (المجموع /' + subMax(s) + ')' + (s.counted ? '' : ' - غير مضافة')));
+                        head.push('إجمالي المواد المضافة (من ' + subjects.filter(s => s.counted).reduce((t, s) => t + subMax(s), 0) + ')');
+                        const rows = [head];
+                        byGrade[g].forEach(({ k, u }) => {
+                            const r = [u.fullName, shortClass(u.classRoom)]; let total = 0;
+                            subjects.forEach(s => {
+                                const d = (grades[k] || {})[s.id] || {};
+                                const t = Number(d.termWork) || 0, w = Number(d.weekly) || 0, e = Number(d.exam) || 0;
+                                r.push(t, w, e, t + w + e); if (s.counted) total += t + w + e;
+                            });
+                            r.push(total); rows.push(r);
                         });
-                        r.push(total); rows.push(r);
+                        sheets.push({ name: g, rows });
                     });
-                    sheets.push({ name: g, rows });
+                    if (!sheets.length) { showToast('مفيش درجات للتصدير', '⚠️'); return; }
+                    exportSheets(sheets, 'الدرجات');
                 });
-                if (!sheets.length) { showToast('مفيش درجات للتصدير', '⚠️'); return; }
-                exportSheets(sheets, 'الدرجات');
             });
         }
 
+
+        // ===== محرر المواد والدرجات =====
+        let curEditList = [];
+        function loadCurriculumEditor() {
+            const sel = document.getElementById('curGradeSelect');
+            if (sel.options.length <= 1) GRADE_LIST.forEach(g => { const o = document.createElement('option'); o.value = g[1]; o.textContent = g[1]; sel.appendChild(o); });
+            if (sel.value) onCurGradeChange();
+        }
+        function onCurGradeChange() {
+            const g = document.getElementById('curGradeSelect').value, box = document.getElementById('curEditorBox');
+            if (!g) { box.style.display = 'none'; return; }
+            db.ref('curriculum/' + GRADE_ID[g]).once('value').then(s => {
+                document.getElementById('curStatusNote').textContent = s.exists() ? '✏️ هذا الصف له إعداد مخصص محفوظ.' : '📋 هذا الصف يستخدم الإعداد الافتراضي. عدّل واحفظ لتخصيصه.';
+                return loadCurriculum(g);
+            }).then(list => { curEditList = list.map(x => Object.assign({}, x)); renderCurEditor(); box.style.display = 'block'; });
+        }
+        function renderCurEditor() {
+            const tb = document.getElementById('curTableBody');
+            tb.innerHTML = curEditList.map((s, i) => `<tr>
+                <td><input type="text" class="form-control" value="${esc(s.name)}" maxlength="60" oninput="curEdit(${i},'name',this.value)"></td>
+                <td><input type="number" class="form-control" value="${s.tw}" min="0" max="200" oninput="curEdit(${i},'tw',this.value)"></td>
+                <td><input type="number" class="form-control" value="${s.wk}" min="0" max="200" oninput="curEdit(${i},'wk',this.value)"></td>
+                <td><input type="number" class="form-control" value="${s.ex}" min="0" max="200" oninput="curEdit(${i},'ex',this.value)"></td>
+                <td><strong id="curTot${i}">${subMax(s)}</strong></td>
+                <td style="text-align:center;"><input type="checkbox" ${s.counted ? 'checked' : ''} onchange="curEdit(${i},'counted',this.checked)" style="width:20px;height:20px;"></td>
+                <td><button type="button" class="btn btn-danger" style="padding:6px 10px;" onclick="curDel(${i})">🗑️</button></td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;">لا توجد مواد. اضغط إضافة مادة.</td></tr>';
+        }
+        function curEdit(i, k, v) {
+            if (!curEditList[i]) return;
+            curEditList[i][k] = (k === 'name') ? v : (k === 'counted' ? !!v : (Number(v) || 0));
+            const t = document.getElementById('curTot' + i); if (t) t.textContent = subMax(curEditList[i]);
+        }
+        function curAdd() { curEditList.push(SUB('s' + Date.now().toString(36), '', 30, 10, 60, true)); renderCurEditor(); }
+        function curDel(i) {
+            askConfirm('حذف المادة "' + (curEditList[i] && curEditList[i].name || '') + '" من هذا الصف؟ (الدرجات المسجلة سابقاً لن تُمسح لكنها لن تظهر)').then(ok => { if (!ok) return; curEditList.splice(i, 1); renderCurEditor(); });
+        }
+        function curReset() {
+            const g = document.getElementById('curGradeSelect').value; if (!g) return;
+            askConfirm('استعادة المواد والدرجات الافتراضية لهذا الصف؟', 'استعادة').then(ok => {
+                if (!ok) return;
+                db.ref('curriculum/' + GRADE_ID[g]).remove().then(() => { auditLog('استعادة مواد الصف الافتراضية', g); showToast('تمت الاستعادة ✅', '✅'); onCurGradeChange(); });
+            });
+        }
+        function curSave() {
+            const g = document.getElementById('curGradeSelect').value; if (!g) return;
+            if (!curEditList.length) { showToast('لازم تبقى في مادة واحدة على الأقل', '⚠️'); return; }
+            const names = new Set();
+            for (const s of curEditList) {
+                const nm = String(s.name || '').trim();
+                if (nm.length < 2 || nm.length > 60) { showToast('اسم المادة من 2 لـ 60 حرف', '⚠️'); return; }
+                if (names.has(nm)) { showToast('اسم المادة "' + nm + '" مكرر', '⚠️'); return; }
+                names.add(nm);
+                for (const k of ['tw', 'wk', 'ex']) if (!Number.isFinite(s[k]) || s[k] < 0 || s[k] > 200) { showToast('درجات المادة "' + nm + '" لازم تكون من 0 لـ 200', '⚠️'); return; }
+                if (subMax(s) <= 0) { showToast('مجموع درجات المادة "' + nm + '" لازم يكون أكبر من صفر', '⚠️'); return; }
+            }
+            const subjects = curEditList.map(s => ({ id: s.id, name: String(s.name).trim(), tw: s.tw, wk: s.wk, ex: s.ex, counted: !!s.counted }));
+            db.ref('curriculum/' + GRADE_ID[g]).set({ subjects }).then(() => {
+                auditLog('تعديل مواد ودرجات صف', g + ' - ' + subjects.length + ' مادة');
+                showToast('تم حفظ مواد ودرجات ' + g + ' ✅', '✅'); onCurGradeChange();
+            }).catch(err => showToast('تعذر الحفظ: ' + err.message, '❌'));
+        }
 
         // ===== سجل العمليات =====
         const ROLE_AR = { admin: 'الإدارة', control: 'الكنترول', attendance: 'شؤون الطلاب', teacher: 'مدرس' };
@@ -1867,10 +1954,12 @@
             loadAdminStats();
             loadTermStatus();
             fetchAllStudents();
+            initTeacherForm();
             loadAdminNews();
+            try { if (localStorage.getItem('adminPermission') === 'admin') migrateNewsMedia(true); } catch (e) {}
 
             const permission = localStorage.getItem('adminPermission');
-            if (permission !== 'admin') { const ma = document.getElementById('menuAudit'); if (ma) ma.style.display = 'none'; const mb = document.getElementById('newsMigrateBox'); if (mb) mb.style.display = 'none'; }
+            if (permission !== 'admin') { const ma = document.getElementById('menuAudit'); if (ma) ma.style.display = 'none'; const mc = document.getElementById('menuCurriculum'); if (mc) mc.style.display = 'none'; }
             if (permission === 'teacher' || permission === 'attendance') { document.getElementById('menuTermUpload').style.display = 'none'; }
             if (permission === 'teacher') {
                 loggedInTeacher = JSON.parse(localStorage.getItem('teacherData') || 'null');
