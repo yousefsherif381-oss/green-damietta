@@ -273,10 +273,10 @@
         .dash-top { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 14px; }
         .dash-top .avatar { width: 52px; height: 52px; font-size: 22px; margin: 0; box-shadow: 0 4px 12px rgba(0,0,0,.25); border: 2px solid rgba(255,255,255,.7); }
         .dash-top .dash-hello { margin: 0; text-align: right; }
-        .dash-hello small { display: block; font-size: 12.5px; font-weight: 700; opacity: .8; margin-top: 2px; }
+        .dash-hello small { display: table; font-size: 12.5px; font-weight: 800; color: #FDE68A; background: rgba(253,230,138,.14); border: 1px solid rgba(253,230,138,.35); padding: 2px 12px; border-radius: 999px; letter-spacing: .3px; margin-bottom: 4px; }
         .hdr-av { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-left: 4px; }
         @keyframes cardIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-        .dash-card, .news-card, .gbar-row, .sidebar-item { animation: cardIn .5s cubic-bezier(.2,.8,.2,1) both; }
+        .dash-card, .news-card, .gbar-row, .sidebar-item { animation: cardIn .5s cubic-bezier(.2,.8,.2,1) backwards; }
         .dash-card:nth-child(2), .news-card:nth-child(2), .gbar-row:nth-child(2) { animation-delay: .08s; }
         .dash-card:nth-child(3), .news-card:nth-child(3), .gbar-row:nth-child(3) { animation-delay: .16s; }
         .dash-card:nth-child(4), .news-card:nth-child(4), .gbar-row:nth-child(4) { animation-delay: .24s; }
@@ -1707,7 +1707,7 @@
         }
         function greetingText() {
             const h = new Date().getHours();
-            return h < 5 ? 'سهران؟ 🌙' : h < 12 ? 'صباح الخير ☀️' : h < 17 ? 'نهارك سعيد 🌤️' : h < 21 ? 'مساء الخير 🌆' : 'مساء النور 🌙';
+            return h < 5 ? 'سهران؟' : h < 12 ? 'صباح الخير' : h < 17 ? 'نهارك سعيد' : h < 21 ? 'مساء الخير' : 'مساء النور';
         }
         function renderAttendanceRing(absences) {
             const box = document.getElementById('attRing'); if (!box) return;
