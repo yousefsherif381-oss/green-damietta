@@ -424,10 +424,6 @@
                 <span class="sidebar-icon">🛡️</span>
                 <span class="sidebar-label">الأمان وطلبات كلمة المرور</span>
             </div>
-            <div class="sidebar-item" id="menuCurriculum" onclick="switchAdminSection('curriculumSection', this)">
-                <span class="sidebar-icon">📚</span>
-                <span class="sidebar-label">المواد والدرجات حسب الصف</span>
-            </div>
             <div class="sidebar-item" id="menuAudit" onclick="switchAdminSection('auditSection', this)">
                 <span class="sidebar-icon">🧾</span>
                 <span class="sidebar-label">سجل العمليات</span>
@@ -611,7 +607,6 @@
 
         <div class="admin-section" id="attendanceSection">
             <div class="card-title">👥 شؤون الطلاب - سجل وحساب عداد الغياب والأعذار الطبية وتواريخ الغياب</div>
-            <div class="tbl-tools"><button type="button" class="btn-xl" onclick="exportAttendanceXlsx()">⬇️ تصدير سجل الحضور لكل الطلاب (إكسل)</button></div>
             <div style="background: rgba(248, 250, 252, 0.9); padding: 20px; border-radius: 18px; border: 1px solid #CBD5E1;">
                 <div class="form-grid" style="grid-template-columns: 1fr 1fr; gap: 15px; align-items: center;">
                     <div>
@@ -661,11 +656,6 @@
                 <select id="userGradeFilter" class="form-control" onchange="renderUsersTable()"><option value="">كل الصفوف</option></select>
                 <span class="tbl-count" id="userCount"></span>
             </div>
-            <div class="tbl-tools">
-                <button type="button" class="btn-xl" onclick="exportAccountsXlsx()">⬇️ تصدير الحسابات (إكسل)</button>
-                <button type="button" class="btn-xl" onclick="exportAttendanceXlsx()">⬇️ تصدير الحضور</button>
-                <button type="button" class="btn-xl" onclick="exportGradesXlsx()">⬇️ تصدير الدرجات</button>
-            </div>
             <div style="overflow-x: auto;">
                 <table>
                     <thead>
@@ -691,10 +681,8 @@
 
         <div class="admin-section" id="securitySection">
             <div class="card-title">🛡️ الأمان وإدارة كلمات المرور</div>
-            <div class="pw-intro"><span class="pi-ic">💡</span><div>الدخول الآمن بيخلّي كل حساب ليه تسجيل دخول حقيقي من Firebase، وبعدها الـRules بتمنع أي حد من قراءة بيانات غيره. الترتيب: (1) حوّل الحسابات، (2) جرّب تدخل بحساب طالب وحساب أدمن، (3) امسح كلمات المرور القديمة، (4) فعّل الـRules من Firebase.</div></div>
+            <div class="pw-intro"><span class="pi-ic">💡</span><div>تحويل الحسابات للدخول الآمن ومسح كلمات المرور القديمة بيتعملوا تلقائي كل ما الأدمن يفتح اللوحة. الحسابات اللي كلمة مرورها أقل من 6 حروف بتظهر هنا، عيّن لها كلمة جديدة من الجداول بزرار 🔑.</div></div>
             <div class="sec-status" id="secStatus">جاري الفحص...</div>
-            <div class="tbl-tools"><button type="button" class="btn-xl" id="secMigrateBtn" onclick="migrateAccounts()">1️⃣ تحويل كل الحسابات لنظام الدخول الآمن</button>
-            <button type="button" class="btn-xl" style="background:#DC2626;" onclick="purgePlainPasswords()">3️⃣ مسح كلمات المرور القديمة</button></div>
             <div id="secReport" class="sec-report"></div>
             <h4 style="margin-top:22px;font-size:15px;font-weight:800;color:var(--primary-dark);">📩 طلبات استعادة كلمة المرور</h4>
             <div id="resetReqBox"></div>
@@ -901,20 +889,19 @@
             const st = document.getElementById('secStatus');
             if (!AUTH_READY) { st.innerHTML = '⚠️ نظام الدخول الآمن غير مفعّل: لسه ما اتحطش الـ apiKey في الملف. الموقع شغال بالنظام القديم.'; }
             Promise.all([db.ref('users').once('value'), db.ref('loginMap').once('value')]).then(([us, lm]) => {
-                let total = 0, done = 0, plain = 0;
-                us.forEach(c => { const u = c.val(); total++; if (u.authUid) done++; if (u.password !== undefined && u.password !== null) plain++; });
+                let total = 0, done = 0, plain = 0; const pend = [];
+                us.forEach(c => { const u = c.val(); total++; if (u.authUid) done++; else pend.push((u.fullName || c.key) + ' (' + (u.role || '') + ')'); if (u.password !== undefined && u.password !== null) plain++; });
                 const staff = ['admin', 'control', 'attendance'].filter(r => { let f = false; lm.forEach(c => { if (c.val().role === r) f = true; }); return f; }).length;
-                if (AUTH_READY) st.innerHTML = '✅ نظام الدخول الآمن مفعّل.<br>حسابات محوّلة: <b>' + done + '</b> من ' + total + ' &nbsp;|&nbsp; حسابات الإدارة المحوّلة: <b>' + staff + '</b> من 3 &nbsp;|&nbsp; حسابات لسه كلمة مرورها ظاهرة في القاعدة: <b>' + plain + '</b>';
+                if (AUTH_READY) st.innerHTML = '✅ نظام الدخول الآمن مفعّل.<br>حسابات محوّلة: <b>' + done + '</b> من ' + total + ' &nbsp;|&nbsp; حسابات الإدارة المحوّلة: <b>' + staff + '</b> من 3 &nbsp;|&nbsp; حسابات لسه كلمة مرورها ظاهرة في القاعدة: <b>' + plain + '</b>' + (pend.length ? '<br>⚠️ محتاجة كلمة مرور جديدة (6 حروف+) بزرار 🔑: <b>' + esc(pend.join('، ')) + '</b>' : '');
             }).catch(() => {});
             loadResetRequests();
         }
-        function secLog(msg, cls) { const d = document.createElement('div'); d.className = cls || ''; d.textContent = msg; document.getElementById('secReport').appendChild(d); }
+        function secLog(msg, cls) { if (!document.getElementById('secReport')) return; const d = document.createElement('div'); d.className = cls || ''; d.textContent = msg; document.getElementById('secReport').appendChild(d); }
         const sleep = ms => new Promise(r => setTimeout(r, ms));
         async function migrateAccounts() {
-            if (!adminCan(['admin'])) { showToast('متاح للإدارة فقط', '⚠️'); return; }
-            if (!AUTH_READY) { showToast('الـ apiKey لسه ما اتحطش في الملف', '⚠️'); return; }
-            document.getElementById('secReport').innerHTML = '';
-            const btn = document.getElementById('secMigrateBtn'); btn.disabled = true;
+            if (!adminCan(['admin']) || !AUTH_READY) return { ok: 0, bad: 0 };
+            const rp = document.getElementById('secReport'); if (rp) rp.innerHTML = '';
+            const btn = document.getElementById('secMigrateBtn') || { disabled: false, textContent: '' };
             let ok = 0, bad = 0;
             try {
                 const cfg = (await db.ref('adminConfig').once('value')).val() || {};
@@ -946,25 +933,31 @@
                     await sleep(120);
                 }
             } catch (e) { secLog('توقف التحويل: ' + (e.code || e.message), 'bad'); }
-            btn.disabled = false; btn.textContent = '1️⃣ تحويل كل الحسابات لنظام الدخول الآمن';
-            auditLog('تحويل الحسابات لنظام الدخول الآمن', ok + ' نجح / ' + bad + ' محتاج مراجعة');
+            if (ok) auditLog('تحويل الحسابات لنظام الدخول الآمن', ok + ' حساب');
             secLog('— انتهى: نجح ' + ok + '، محتاج مراجعة ' + bad, 'good');
             loadSecuritySection();
+            return { ok, bad };
         }
         function purgePlainPasswords() {
-            if (!adminCan(['admin'])) { showToast('متاح للإدارة فقط', '⚠️'); return; }
-            askConfirm('هتتمسح كلمات المرور القديمة المقروءة من قاعدة البيانات لكل الحسابات المحوّلة. اتأكد الأول إنك جرّبت تدخل بحساب طالب وحساب أدمن بالنظام الجديد. تكمل؟', 'امسحها').then(ok => {
-                if (!ok) return;
-                Promise.all([db.ref('users').once('value'), db.ref('loginMap').once('value'), db.ref('adminConfig').once('value')]).then(([us, lm, cfg]) => {
-                    const w = {}; let n = 0;
-                    us.forEach(c => { const u = c.val(); if (u.authUid && u.password !== undefined && u.password !== null) { w['users/' + c.key + '/password'] = null; n++; } });
+            if (!adminCan(['admin'])) return Promise.resolve();
+            return Promise.all([db.ref('users').once('value'), db.ref('loginMap').once('value'), db.ref('adminConfig').once('value')]).then(([us, lm]) => {
+                const w = {}; let n = 0;
+                us.forEach(c => { const u = c.val(); if (u.authUid && u.password !== undefined && u.password !== null) { w['users/' + c.key + '/password'] = null; n++; } });
+                // كلمات مرور الإدارة بتتمسح بس لو أنا داخل بحساب آمن (عشان ما اتقفلش برا)
+                if (firebase.auth().currentUser) {
                     const roles = {}; lm.forEach(c => { if (!c.val().key) roles[c.val().role] = true; });
                     if (roles.admin) w['adminConfig/pass'] = null;
                     if (roles.control) w['adminConfig/passControl'] = null;
                     if (roles.attendance) w['adminConfig/passAttendance'] = null;
-                    return db.ref().update(w).then(() => { auditLog('مسح كلمات المرور القديمة', n + ' حساب'); showToast('تم مسح ' + n + ' كلمة مرور قديمة 🧹', '✅'); loadSecuritySection(); });
-                }).catch(() => showToast('تعذر المسح', '❌'));
-            });
+                }
+                if (!Object.keys(w).length) return;
+                return db.ref().update(w).then(() => { if (n) auditLog('مسح كلمات المرور القديمة', n + ' حساب'); loadSecuritySection(); });
+            }).catch(() => {});
+        }
+        // تحويل ومسح تلقائي كل ما الأدمن يفتح اللوحة
+        function autoSecure() {
+            if (!AUTH_READY || localStorage.getItem('adminPermission') !== 'admin') return;
+            migrateAccounts().then(() => purgePlainPasswords()).catch(() => {});
         }
         function loadResetRequests() {
             const box = document.getElementById('resetReqBox');
@@ -2248,6 +2241,7 @@
             loadTermStatus();
             fetchAllStudents();
             verifyAuthSession();
+            setTimeout(autoSecure, 1500);
             initTeacherForm();
             loadAdminNews();
             try { if (localStorage.getItem('adminPermission') === 'admin') migrateNewsMedia(true); } catch (e) {}
