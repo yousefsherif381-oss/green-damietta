@@ -422,7 +422,7 @@
             </div>
             <div class="sidebar-item" id="menuSecurity" onclick="switchAdminSection('securitySection', this)">
                 <span class="sidebar-icon">🛡️</span>
-                <span class="sidebar-label">الأمان وطلبات كلمة المرور</span>
+                <span class="sidebar-label">طلبات كلمة المرور</span>
             </div>
             <div class="sidebar-item" id="menuAudit" onclick="switchAdminSection('auditSection', this)">
                 <span class="sidebar-icon">🧾</span>
@@ -680,12 +680,10 @@
         </div>
 
         <div class="admin-section" id="securitySection">
-            <div class="card-title">🛡️ الأمان وإدارة كلمات المرور</div>
-            <div class="pw-intro"><span class="pi-ic">💡</span><div>تحويل الحسابات للدخول الآمن ومسح كلمات المرور القديمة بيتعملوا تلقائي كل ما الأدمن يفتح اللوحة. الحسابات اللي كلمة مرورها أقل من 6 حروف بتظهر هنا، عيّن لها كلمة جديدة من الجداول بزرار 🔑.</div></div>
-            <div class="sec-status" id="secStatus">جاري الفحص...</div>
-            <div id="secReport" class="sec-report"></div>
-            <h4 style="margin-top:22px;font-size:15px;font-weight:800;color:var(--primary-dark);">📩 طلبات استعادة كلمة المرور</h4>
-            <div id="resetReqBox"></div>
+            <div class="card-title">🔑 طلبات تعيين كلمة المرور</div>
+            <div class="sec-status" id="secStatus" style="display:none;"></div>
+            <div id="secReport" class="sec-report" style="display:none;"></div>
+                        <div id="resetReqBox"></div>
         </div>
 
         <div class="admin-section" id="curriculumSection">
@@ -887,12 +885,11 @@
         // ===== قسم الأمان: تحويل الحسابات وطلبات الاستعادة =====
         function loadSecuritySection() {
             const st = document.getElementById('secStatus');
-            if (!AUTH_READY) { st.innerHTML = '⚠️ نظام الدخول الآمن غير مفعّل: لسه ما اتحطش الـ apiKey في الملف. الموقع شغال بالنظام القديم.'; }
-            Promise.all([db.ref('users').once('value'), db.ref('loginMap').once('value')]).then(([us, lm]) => {
-                let total = 0, done = 0, plain = 0; const pend = [];
-                us.forEach(c => { const u = c.val(); total++; if (u.authUid) done++; else pend.push((u.fullName || c.key) + ' (' + (u.role || '') + ')'); if (u.password !== undefined && u.password !== null) plain++; });
-                const staff = ['admin', 'control', 'attendance'].filter(r => { let f = false; lm.forEach(c => { if (c.val().role === r) f = true; }); return f; }).length;
-                if (AUTH_READY) st.innerHTML = '✅ نظام الدخول الآمن مفعّل.<br>حسابات محوّلة: <b>' + done + '</b> من ' + total + ' &nbsp;|&nbsp; حسابات الإدارة المحوّلة: <b>' + staff + '</b> من 3 &nbsp;|&nbsp; حسابات لسه كلمة مرورها ظاهرة في القاعدة: <b>' + plain + '</b>' + (pend.length ? '<br>⚠️ محتاجة كلمة مرور جديدة (6 حروف+) بزرار 🔑: <b>' + esc(pend.join('، ')) + '</b>' : '');
+            Promise.all([db.ref('users').once('value')]).then(([us]) => {
+                const pend = [];
+                us.forEach(c => { const u = c.val(); if (!u.authUid) pend.push((u.fullName || c.key) + ' (' + (u.role || '') + ')'); });
+                if (AUTH_READY && pend.length) { st.style.display = 'block'; st.innerHTML = '⚠️ حسابات محتاجة كلمة مرور جديدة (6 حروف+) بزرار 🔑 من الجداول: <b>' + esc(pend.join('، ')) + '</b>'; }
+                else { st.style.display = 'none'; }
             }).catch(() => {});
             loadResetRequests();
         }
