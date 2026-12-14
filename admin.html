@@ -1234,6 +1234,11 @@
             }
 
             studentWrapper.style.display = 'block';
+            if (!studentsLoaded) {
+                studentSelect.innerHTML = '<option value="">جاري تحميل الطلاب...</option>';
+                fetchAllStudents().then(() => { if (studentsLoaded && document.getElementById('teacherClassSelect').value === selectedClass) filterStudentsByGradeAndClass(); });
+                return;
+            }
             const filtered = allStudentsCache.filter(s => s.classRoom === selectedClass);
 
             if (filtered.length === 0) {
@@ -2093,8 +2098,9 @@
             }).catch(() => showToast("تعذر تحديث كلمات المرور", "❌"));
         }
 
+        let studentsLoaded = false;
         function fetchAllStudents() {
-            db.ref('users').once('value').then(snap => {
+            return db.ref('users').once('value').then(snap => {
                 allStudentsCache = [];
                 snap.forEach(child => {
                     const u = child.val();
@@ -2102,7 +2108,8 @@
                         allStudentsCache.push({ key: child.key, ...u });
                     }
                 });
-            });
+                studentsLoaded = true;
+            }).catch(() => { studentsLoaded = false; showToast('تعذر تحميل قائمة الطلاب، حدّث الصفحة أو سجّل دخول من جديد', '⚠️'); });
         }
 
 
