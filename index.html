@@ -7,6 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
 
     <style>
         :root {
@@ -262,6 +263,36 @@
         .login-links button { background: none; border: none; color: var(--primary); font-weight: 800; font-size: 13px; cursor: pointer; font-family: inherit; }
         .login-links button:hover { text-decoration: underline; }
 
+
+        /* ===== تحسينات الشكل: صورة، تحية، حركة، حالات فاضية، رسم الحضور ===== */
+        .avatar { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; font-size: 32px; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; box-shadow: 0 8px 20px rgba(2,132,199,.3); overflow: hidden; position: relative; }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .avatar-edit { text-align: center; margin: -2px 0 14px; }
+        .avatar-edit label, .avatar-edit button { display: inline-block; background: #E0F2FE; color: var(--primary-dark); border: 1px solid #BAE6FD; border-radius: 999px; padding: 6px 14px; font-size: 12.5px; font-weight: 800; cursor: pointer; font-family: inherit; margin: 0 3px; }
+        .avatar-edit input { display: none; }
+        .dash-top { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 14px; }
+        .dash-top .avatar { width: 52px; height: 52px; font-size: 22px; margin: 0; box-shadow: 0 4px 12px rgba(0,0,0,.25); border: 2px solid rgba(255,255,255,.7); }
+        .dash-top .dash-hello { margin: 0; text-align: right; }
+        .dash-hello small { display: block; font-size: 12.5px; font-weight: 700; opacity: .8; margin-top: 2px; }
+        .hdr-av { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-left: 4px; }
+        @keyframes cardIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+        .dash-card, .news-card, .gbar-row, .sidebar-item { animation: cardIn .5s cubic-bezier(.2,.8,.2,1) both; }
+        .dash-card:nth-child(2), .news-card:nth-child(2), .gbar-row:nth-child(2) { animation-delay: .08s; }
+        .dash-card:nth-child(3), .news-card:nth-child(3), .gbar-row:nth-child(3) { animation-delay: .16s; }
+        .dash-card:nth-child(4), .news-card:nth-child(4), .gbar-row:nth-child(4) { animation-delay: .24s; }
+        .news-card:nth-child(n+5), .gbar-row:nth-child(n+5) { animation-delay: .3s; }
+        @media (prefers-reduced-motion: reduce) { .dash-card, .news-card, .gbar-row, .sidebar-item { animation: none; } }
+        .empty-state { text-align: center; padding: 30px 16px; color: var(--text-muted); font-weight: 700; line-height: 1.9; }
+        .empty-state svg { width: 120px; height: 100px; display: block; margin: 0 auto 8px; }
+        .empty-state.on-dark { color: #E0F2FE; }
+        .att-ring-wrap { display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; margin: 6px 0 18px; }
+        .att-ring { width: 130px; height: 130px; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; }
+        .att-ring::after { content: ''; position: absolute; inset: 14px; border-radius: 50%; background: #F8FAFC; }
+        .att-ring b { position: relative; z-index: 1; font-size: 26px; font-weight: 900; color: var(--text-dark); }
+        .att-legend { font-size: 13px; font-weight: 800; color: var(--text-dark); line-height: 2; text-align: right; }
+        .att-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-left: 6px; vertical-align: middle; }
+        .att-legend small { display: block; font-weight: 600; color: var(--text-muted); font-size: 11.5px; line-height: 1.6; }
+
         .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
         @media (max-width: 520px) {
             .form-grid { grid-template-columns: 1fr; }
@@ -511,7 +542,7 @@
                 </div>
             </div>
             <div class="dash-wrap" id="dashWrap">
-                <div class="dash-hello" id="dashHello"></div>
+                <div class="dash-top"><div class="avatar" id="dashAvatar">🎓</div><div class="dash-hello" id="dashHello"></div></div>
                 <div class="dash-grid">
                     <div class="dash-card" id="dashAtt" onclick="checkAuthAndNavigate('attendanceSection')">
                         <span class="dash-ic">📅</span><div class="dash-lbl">الحضور والغياب</div><div class="dash-val" id="dashAttVal">...</div><div class="dash-sub" id="dashAttSub"></div>
@@ -587,9 +618,8 @@
             <button onclick="showHomePage()" class="btn-back-home">➡️ العودة للرئيسية</button>
             
             <div style="text-align: center; margin-bottom: 25px; margin-top: 10px;">
-                <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; font-size: 32px; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; box-shadow: 0 8px 20px rgba(2, 132, 199, 0.3);">
-                    👤
-                </div>
+                <div class="avatar" id="profileAvatar">👤</div>
+                <div class="avatar-edit"><label>📸 تغيير الصورة<input type="file" accept="image/jpeg,image/png,image/webp" onchange="onPhotoPicked(this)"></label><button type="button" onclick="savePhoto(null)">🗑️ حذف</button></div>
                 <h3 id="profileName" style="font-size: 22px; font-weight: 900; color: var(--primary-dark);">اسم المستخدم</h3>
                 <p id="profileRoleBadge" style="font-size: 13px; font-weight: 800; color: var(--accent); margin-top: 4px;">طالب</p>
                 <p id="profileGradeDisplay" style="font-size: 12.5px; font-weight: 700; color: var(--text-muted); margin-top: 2px;"></p>
@@ -661,6 +691,7 @@
             <div style="background: rgba(248, 250, 252, 0.9); padding: 25px; border-radius: 20px; text-align: center; border: 1.5px solid var(--border); box-shadow: 0 10px 25px rgba(0,0,0,0.05);">
                 <span style="font-size: 13.5px; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 6px;">حالة حضور الطالب الحالية:</span>
                 <div id="lblAttendanceStatusText" style="font-size: 22px; font-weight: 900; margin-top: 4px; color: #10B981;">منتظم ✅</div>
+                <div class="att-ring-wrap" id="attRing"></div>
                 
                 <div style="display: flex; justify-content: center; gap: 20px; margin: 20px 0; flex-wrap: wrap;">
                     <div style="background: #F1F5F9; padding: 12px 25px; border-radius: 14px; border: 1px solid #E2E8F0;">
@@ -775,9 +806,30 @@
     </main>
 
     <script>
-        const firebaseConfig = { databaseURL: "https://green-damietta-b0a29-default-rtdb.firebaseio.com" };
+        // مهم: انسخ apiKey من Firebase Console ← Project settings ← Your apps ← Web app وحطه مكان الكلمة دي.
+        // طول ما القيمة دي زي ما هي، الموقع بيشتغل بالنظام القديم ومفيش حاجة بتتغير.
+        const firebaseConfig = { apiKey: "AIzaSyAE995CZXAe212KXhrlQjyY2Nw2SCfw8WA", authDomain: "green-damietta-b0a29.firebaseapp.com", projectId: "green-damietta-b0a29", databaseURL: "https://green-damietta-b0a29-default-rtdb.firebaseio.com" };
         if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
         const db = firebase.database();
+        // ===== نظام الدخول الآمن (Firebase Authentication) =====
+        // الإيميل بيتولّد في الخلفية من كود المستخدم، والمستخدم نفسه مش بيشوفه ولا بيكتبه.
+        const AUTH_SUFFIX = '@school-portal.app';
+        const AUTH_READY = !!(firebaseConfig.apiKey && firebaseConfig.apiKey.indexOf('PASTE') < 0 && firebase.auth);
+        function authId(v) { return normKey(v).toLowerCase().replace(/[^a-z0-9_\-]/g, ''); }
+        function authEmail(id, ver) { return id + (ver > 0 ? '.v' + ver : '') + AUTH_SUFFIX; }
+        function authSignIn(identifier, password) {
+            const id = authId(identifier);
+            if (!id) return Promise.reject({ code: 'auth/invalid-id' });
+            return db.ref('authVer/' + id).once('value').then(s => {
+                const ver = Number(s.val()) || 0;
+                return firebase.auth().signInWithEmailAndPassword(authEmail(id, ver), password);
+            }).then(cred => db.ref('uidIndex/' + cred.user.uid).once('value').then(ix => {
+                const idx = ix.val();
+                if (!idx || !idx.role) return firebase.auth().signOut().then(() => Promise.reject({ code: 'auth/no-profile' }));
+                return { uid: cred.user.uid, idx };
+            }));
+        }
+
         function esc(v) {
             return String(v === undefined || v === null ? '' : v)
                 .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -979,7 +1031,7 @@
             db.ref('news').once('value').then(snap => {
                 if (myReq !== window.__newsReq) return;   // رد قديم، تجاهله
                 if (!snap.exists()) {
-                    feed.innerHTML = '<p style="color: #FFFFFF; text-align: center; padding: 30px;">لا توجد إعلانات أو فيديوهات منشورة حالياً.</p>';
+                    feed.innerHTML = emptyState('news', 'لا توجد إعلانات منشورة حالياً. تابعنا قريباً!', true);
                     return;
                 }
                 feed.innerHTML = '';
@@ -1085,6 +1137,8 @@
         }
 
         // الشكوى تخص المستخدم الحالي لو سجّلها بحسابه أو بكوده (الطالب: رقمه القومي، ولي الأمر: كود الطالب المرتبط)
+        // مع الدخول الآمن: بنجيب شكاوى المستخدم نفسه بس (الـRules بتمنع غير كده)
+        function myTicketsRef() { return (AUTH_READY && currentUser && currentUser.authUid) ? db.ref('tickets').orderByChild('userId').equalTo(currentUserKey) : db.ref('tickets'); }
         function ticketBelongsToMe(t) {
             if (!currentUser || !t) return false;
             if (currentUserKey && t.userId && t.userId === currentUserKey) return true;
@@ -1122,7 +1176,7 @@
                 container.innerHTML = `<div class="tk-empty"><span class="tk-empty-icon">🔒</span>سجّل دخولك لمتابعة شكاواك والاطلاع على ردود الإدارة.<br><button type="button" class="btn-submit" style="max-width: 220px; margin-top: 12px;" onclick="openSignInPage()">تسجيل الدخول</button></div>`;
                 return;
             }
-            db.ref('tickets').once('value').then(snap => {
+            myTicketsRef().once('value').then(snap => {
                 const mine = [];
                 snap.forEach(child => {
                     const t = child.val();
@@ -1134,7 +1188,7 @@
                 const nowSeen = Array.from(new Set(seenR.concat(mine.filter(m => /تم الرد/.test(String(m.t.status || ''))).map(m => m.k))));
                 if (nowSeen.length !== seenR.length) { seenSet('seenReplies', nowSeen); refreshNotifications(); }
                 if (!mine.length) {
-                    container.innerHTML = '<div class="tk-empty"><span class="tk-empty-icon">📭</span>لا توجد شكاوى مسجلة باسمك حتى الآن.</div>';
+                    container.innerHTML = emptyState('inbox', 'لا توجد شكاوى مسجلة باسمك حتى الآن.');
                     return;
                 }
                 container.innerHTML = mine.map(({ k, t }) => ticketCardHtml(k, t)).join('');
@@ -1174,7 +1228,7 @@
         function refreshNotifications() {
             if (!currentUser) { setDot('navDotTk', 0); ['term1','term2'].forEach(t => setDot('navDot_' + t, 0)); return Promise.resolve(); }
             ['term1','term2'].forEach(t => setDot('navDot_' + t, (termPublished[t] && !seenGet('seenTerms').includes(t)) ? 'جديد' : 0));
-            return db.ref('tickets').once('value').then(snap => {
+            return myTicketsRef().once('value').then(snap => {
                 const replied = repliedTickets(snap);
                 const seen = seenGet('seenReplies');
                 const unseen = replied.filter(k => !seen.includes(k));
@@ -1202,7 +1256,8 @@
             if (!currentUser || currentUser.role === 'teacher') { wrap.style.display = 'none'; return; }
             wrap.style.display = 'block';
             const first = String(currentUser.fullName || '').split(' ')[0];
-            document.getElementById('dashHello').textContent = 'أهلاً ' + first + ' 👋';
+            const dh = document.getElementById('dashHello'); dh.textContent = first + ' 👋'; const sm = document.createElement('small'); sm.textContent = greetingText(); dh.insertBefore(sm, dh.firstChild);
+            fillAvatar(document.getElementById('dashAvatar'), currentUser, '🎓');
             const set = (id, cls, v, s) => {
                 const c = document.getElementById(id), p = id;
                 c.classList.remove('good', 'warn', 'bad'); if (cls) c.classList.add(cls);
@@ -1255,6 +1310,14 @@
         }
 
         function openForgotPasswordModal() {
+            if (AUTH_READY) {
+                const np = document.getElementById('newPasswordInput');
+                if (np) { np.required = false; const g = np.closest('.form-group'); if (g) g.style.display = 'none'; }
+                const v = document.getElementById('forgotPasswordView');
+                const h = v.querySelector('h2'); if (h) h.textContent = 'طلب استعادة كلمة المرور 🔄';
+                const p = v.querySelector('p'); if (p) p.textContent = 'اكتب الكود أو الرقم القومي ورقم المحمول المسجل، وهنبعت طلبك للإدارة لتعيين كلمة مرور جديدة ليك.';
+                const b = v.querySelector('button[type=submit]'); if (b) b.textContent = 'إرسال الطلب 📩';
+            }
             document.querySelectorAll('.view-section, .auth-page-view, #newsHomeContainer').forEach(el => el.style.display = 'none');
             document.getElementById('forgotPasswordView').style.display = 'block';
         }
@@ -1275,8 +1338,10 @@
                 document.getElementById('profileNationalId').value = currentUser.nationalId || '';
                 document.getElementById('profileEmail').value = currentUser.email || '';
                 document.getElementById('profilePhone').value = currentUser.phone || '';
-                document.getElementById('profilePassword').value = currentUser.password || '';
+                document.getElementById('profilePassword').value = currentUser.authUid ? '' : (currentUser.password || '');
+                { const pp = document.getElementById('profilePassword'); pp.required = !currentUser.authUid; pp.placeholder = currentUser.authUid ? 'اتركها فارغة لو مش هتغيّر كلمة المرور' : ''; document.getElementById('profileNationalId').readOnly = !!currentUser.authUid; }
                 document.getElementById('profileName').textContent = currentUser.fullName || '';
+                refreshPhotoUI();
                 document.getElementById('profileRoleBadge').textContent = currentUser.role === 'teacher' ? 'مدرس 👨‍🏫' : (currentUser.role === 'parent' ? 'ولي أمر' : 'طالب');
                 document.getElementById('profileGradeDisplay').textContent = currentUser.grade || '';
             } else if (sectionId === 'gradesSection' && currentUser) {
@@ -1343,7 +1408,7 @@
             const password = document.getElementById('authPasswordInput').value.trim();
             const idLower = identifier.toLowerCase();
 
-            db.ref('adminConfig').once('value').then(adminSnap => {
+            const legacyFlow = () => db.ref('adminConfig').once('value').then(adminSnap => {
                 const raw = adminSnap.val();
                 const config = raw || {
                     usernameAdmin: 'admin', pass: '1234',
@@ -1426,6 +1491,44 @@
                     }
                 });
             });
+            const legacyFail = () => { showToast("بيانات الدخول غير صحيحة ❌", "⚠️"); registerFail(); };
+            if (AUTH_READY) { authLogin(identifier, password).then(done => { if (!done) legacyFlow().catch(legacyFail); }); }
+            else { legacyFlow().catch(legacyFail); }
+        }
+
+        // الدخول بحساب Firebase Authentication. بيرجّع true لو خلّص (نجح أو عرض خطأ)، وfalse لو لازم نجرّب الطريقة القديمة
+        function authLogin(identifier, password) {
+            return authSignIn(identifier, password).then(({ uid, idx }) => {
+                clearFails(); touchSession();
+                const role = idx.role;
+                if (['admin', 'control', 'attendance'].indexOf(role) > -1) {
+                    showToast("مرحباً بك 🔓", "✅");
+                    lsSet('adminPermission', role);
+                    setTimeout(() => { window.location.href = 'admin.html'; }, 800);
+                    return true;
+                }
+                return db.ref('users/' + idx.key).once('value').then(s => {
+                    const u = s.val();
+                    if (!u) { firebase.auth().signOut(); showToast("الحساب غير مكتمل، تواصل مع الإدارة", "⚠️"); return true; }
+                    currentUser = u; currentUserKey = idx.key;
+                    localStorage.setItem('currentUserKey', idx.key);
+                    if (role === 'teacher') {
+                        showToast("مرحباً بك يا أستاذنا الفاضل! 👨‍🏫", "🎉");
+                        localStorage.setItem('adminPermission', 'teacher');
+                        localStorage.setItem('teacherData', JSON.stringify(u));
+                        setTimeout(() => { window.location.href = 'admin.html'; }, 800);
+                    } else {
+                        showToast("تم تسجيل الدخول بنجاح! أهلاً بك 🌟", "🎉");
+                        setTimeout(() => { showHomePage(); updateHeaderUI(); }, 800);
+                    }
+                    return true;
+                });
+            }).catch(err => {
+                const c = (err && err.code) || '';
+                if (c === 'auth/too-many-requests') { showToast("محاولات كتيرة، استنى شوية وجرّب تاني", "⚠️"); return true; }
+                if (c === 'auth/network-request-failed') { showToast("مشكلة في الاتصال بالإنترنت", "⚠️"); return true; }
+                return false;
+            });
         }
 
         function handleSignUp(e) {
@@ -1448,6 +1551,24 @@
                 VAL.pass(password)
             ])) return;
 
+            if (AUTH_READY) {
+                const id = authId(nationalId);
+                if (!id) { showToast("الرقم القومي أو الكود لازم يكون أرقام أو حروف إنجليزي", "⚠️"); return; }
+                firebase.auth().createUserWithEmailAndPassword(authEmail(id, 0), password).then(cred => {
+                    const uid = cred.user.uid, key = db.ref('users').push().key;
+                    const rec = { role, fullName, nationalId, email, phone, grade, classRoom, linkedStudentCode, authUid: uid, loginId: id,
+                        attendanceStatus: 'منتظم', absenceCount: 0, attendanceNote: '---', absenceDatesLog: 'لا توجد تواريخ غياب مسجلة حتى الآن.' };
+                    return db.ref('users/' + key).set(rec)
+                        .then(() => db.ref('uidIndex/' + uid).set({ key, role }))
+                        .then(() => firebase.auth().signOut())
+                        .then(() => { showToast("تم إنشاء الحساب بنجاح، يمكنك تسجيل الدخول الآن", "✅"); openSignInPage(); });
+                }).catch(err => {
+                    const c = (err && err.code) || '';
+                    if (c === 'auth/email-already-in-use') showToast("هذا الرقم القومي مسجل بالفعل، سجّل الدخول أو اطلب استعادة كلمة المرور", "⚠️");
+                    else showToast("حدث خطأ أثناء إنشاء الحساب", "❌");
+                });
+                return;
+            }
             db.ref('users').once('value').then(snap => {
                 const users = snap.val() || {};
                 const dup = Object.keys(users).some(k => users[k].role === role && nationalId && String(users[k].nationalId || '').trim() === nationalId);
@@ -1502,7 +1623,7 @@
                 let totalSum = 0, maxPossible = 0;
 
                 if (subjects.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="5">لا توجد مواد مسجلة لهذا الصف.</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="5">' + emptyState('grades', 'لا توجد مواد مسجلة لهذا الصف حتى الآن.') + '</td></tr>';
                     document.getElementById('gradesChart').style.display = 'none';
                     return;
                 }
@@ -1538,12 +1659,76 @@
             });
         }
 
+
+        // ===== صورة البروفايل + حالات فاضية =====
+        function safePhoto(u) { return (u && typeof u.photo === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u.photo) && u.photo.length < 60000) ? u.photo : ''; }
+        function fillAvatar(el, u, fallback) {
+            if (!el) return; el.textContent = '';
+            const p = safePhoto(u);
+            if (p) { const im = document.createElement('img'); im.alt = ''; im.src = p; el.appendChild(im); } else { el.textContent = fallback || '👤'; }
+        }
+        function emptyState(kind, text, dark) {
+            const art = {
+                inbox: '<svg viewBox="0 0 120 100" aria-hidden="true"><rect x="14" y="40" width="92" height="46" rx="10" fill="#BAE6FD"/><path d="M14 58h28l6 10h24l6-10h28" fill="none" stroke="#0284C7" stroke-width="4" stroke-linejoin="round"/><circle cx="92" cy="26" r="12" fill="#FDE68A"/><path d="M87 26l4 4 7-8" fill="none" stroke="#B45309" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+                grades: '<svg viewBox="0 0 120 100" aria-hidden="true"><rect x="22" y="14" width="76" height="72" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="3"/><rect x="34" y="52" width="12" height="24" rx="3" fill="#7DD3FC"/><rect x="54" y="38" width="12" height="38" rx="3" fill="#38BDF8"/><rect x="74" y="28" width="12" height="48" rx="3" fill="#0284C7"/></svg>',
+                news: '<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M26 40l52-18v56L26 60z" fill="#7DD3FC" stroke="#0284C7" stroke-width="3" stroke-linejoin="round"/><rect x="14" y="40" width="14" height="20" rx="4" fill="#0284C7"/><path d="M88 38q10 12 0 24M96 30q16 20 0 40" fill="none" stroke="#FDE68A" stroke-width="4" stroke-linecap="round"/></svg>'
+            }[kind] || '';
+            return '<div class="empty-state' + (dark ? ' on-dark' : '') + '">' + art + esc(text) + '</div>';
+        }
+        function onPhotoPicked(inp) {
+            const f = inp.files && inp.files[0]; inp.value = '';
+            if (!f) return;
+            if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { showToast('اختار صورة JPG أو PNG', '⚠️'); return; }
+            if (f.size > 8 * 1024 * 1024) { showToast('الصورة كبيرة، اختار صورة أصغر من 8MB', '⚠️'); return; }
+            const url = URL.createObjectURL(f), img = new Image();
+            img.onload = function () {
+                const S = 160, c = document.createElement('canvas'); c.width = S; c.height = S;
+                const x = c.getContext('2d'), m = Math.min(img.width, img.height);
+                x.fillStyle = '#fff'; x.fillRect(0, 0, S, S);
+                x.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, S, S);
+                URL.revokeObjectURL(url);
+                const data = c.toDataURL('image/jpeg', 0.8);
+                savePhoto(data);
+            };
+            img.onerror = function () { URL.revokeObjectURL(url); showToast('تعذر قراءة الصورة', '⚠️'); };
+            img.src = url;
+        }
+        function savePhoto(data) {
+            if (!currentUserKey) return;
+            const val = data || null;
+            db.ref('users/' + currentUserKey + '/photo').set(val).then(() => {
+                currentUser.photo = data || undefined;
+                refreshPhotoUI(); showToast(data ? 'تم تحديث صورتك 📸' : 'تم حذف الصورة', '✅');
+            }).catch(err => showToast('تعذر الحفظ: ' + err.message, '❌'));
+        }
+        function refreshPhotoUI() {
+            fillAvatar(document.getElementById('profileAvatar'), currentUser, '👤');
+            fillAvatar(document.getElementById('dashAvatar'), currentUser, '🎓');
+        }
+        function greetingText() {
+            const h = new Date().getHours();
+            return h < 5 ? 'سهران؟ 🌙' : h < 12 ? 'صباح الخير ☀️' : h < 17 ? 'نهارك سعيد 🌤️' : h < 21 ? 'مساء الخير 🌆' : 'مساء النور 🌙';
+        }
+        function renderAttendanceRing(absences) {
+            const box = document.getElementById('attRing'); if (!box) return;
+            const DAYS = 180, a = Math.max(0, Math.min(DAYS, Number(absences) || 0));
+            const pct = Math.round(((DAYS - a) / DAYS) * 100);
+            const col = pct >= 90 ? '#10B981' : pct >= 75 ? '#F59E0B' : '#EF4444';
+            box.innerHTML = '';
+            const ring = document.createElement('div'); ring.className = 'att-ring'; ring.style.background = 'conic-gradient(' + col + ' 0 ' + pct + '%, #FECACA ' + pct + '% 100%)';
+            const b = document.createElement('b'); b.textContent = pct + '%'; ring.appendChild(b);
+            const lg = document.createElement('div'); lg.className = 'att-legend';
+            lg.innerHTML = '<div><i style="background:' + col + '"></i>حضور: ' + (DAYS - a) + ' يوم</div><div><i style="background:#FECACA"></i>غياب: ' + a + ' يوم</div><small>تقدير على أساس ' + DAYS + ' يوم دراسي في السنة</small>';
+            box.appendChild(ring); box.appendChild(lg);
+        }
+
         function loadStudentAttendanceView() {
             db.ref('users/' + currentUserKey).once('value').then(snap => {
                 if(snap.exists()) {
                     const u = snap.val();
                     document.getElementById('lblAttendanceStatusText').textContent = u.attendanceStatus || 'منتظم ✅';
                     document.getElementById('lblAbsenceCountText').textContent = (u.absenceCount || 0) + ' مرة';
+                    renderAttendanceRing(u.absenceCount);
                     document.getElementById('lblAttendanceNoteText').textContent = u.attendanceNote || '---';
                     document.getElementById('lblAbsenceDatesLogText').textContent = u.absenceDatesLog || 'لا توجد تواريخ غياب مسجلة حتى الآن.';
                 }
@@ -1557,13 +1742,33 @@
             const email = document.getElementById('profileEmail').value.trim();
             const phone = document.getElementById('profilePhone').value.trim();
             const password = document.getElementById('profilePassword').value.trim();
+            const secured = !!(currentUser && currentUser.authUid && AUTH_READY);
             if (!validateAll([
                 VAL.len(fullName, 3, 80, 'الاسم'),
                 VAL.len(nationalId, 3, 20, 'الرقم القومي'),
                 VAL.phone(phone),
                 VAL.email(email),
-                (currentUser && password === String(currentUser.password || '').trim()) ? '' : VAL.pass(password)
+                secured ? (password ? VAL.pass(password) : '') : ((currentUser && password === String(currentUser.password || '').trim()) ? '' : VAL.pass(password))
             ])) return;
+
+            if (secured) {
+                const upd = { fullName, email, phone };
+                db.ref('users/' + currentUserKey).update(upd).then(() => {
+                    currentUser.fullName = fullName; currentUser.email = email; currentUser.phone = phone;
+                    updateHeaderUI();
+                    if (!password) { showToast("تم تحديث بيانات البروفايل بنجاح 💾", "✅"); return; }
+                    const au = firebase.auth().currentUser;
+                    if (!au) { showToast("سجّل خروج وادخل تاني وبعدها غيّر كلمة المرور", "⚠️"); return; }
+                    return au.updatePassword(password).then(() => {
+                        document.getElementById('profilePassword').value = '';
+                        showToast("تم تحديث بياناتك وكلمة المرور 🔑", "✅");
+                    }).catch(err => {
+                        if (err && err.code === 'auth/requires-recent-login') showToast("لتغيير كلمة المرور سجّل خروج وادخل تاني الأول", "⚠️");
+                        else showToast("تعذر تغيير كلمة المرور", "❌");
+                    });
+                }).catch(() => showToast("تعذر حفظ البيانات", "❌"));
+                return;
+            }
 
             db.ref('users/' + currentUserKey).update({
                 fullName, nationalId, email, phone, password
@@ -1579,6 +1784,14 @@
             e.preventDefault();
             const identifier = document.getElementById('resetIdentifierInput').value.trim();
             const phone = document.getElementById('resetPhoneInput').value.trim();
+            if (AUTH_READY) {
+                if (!validateAll([VAL.len(identifier, 3, 40, 'الكود أو الرقم القومي'), VAL.phone(phone)])) return;
+                db.ref('resetRequests').push({ identifier, phone, ts: Date.now(), status: 'new' }).then(() => {
+                    showToast("تم إرسال طلبك للإدارة، هيتواصلوا معاك بكلمة مرور جديدة 📩", "✅");
+                    openSignInPage();
+                }).catch(() => showToast("تعذر إرسال الطلب، جرّب تاني", "❌"));
+                return;
+            }
             const newPassword = document.getElementById('newPasswordInput').value.trim();
             if (!validateAll([VAL.pass(newPassword, 'كلمة المرور الجديدة')])) return;
 
@@ -1609,6 +1822,7 @@
             localStorage.removeItem('adminPermission');
             localStorage.removeItem('teacherData');
             lsDel('lastActiveAt');
+            try { if (AUTH_READY) firebase.auth().signOut(); } catch (e) {}
             showToast("تم تسجيل الخروج بنجاح 👋", "✅");
             showHomePage();
             updateHeaderUI();
@@ -1630,7 +1844,7 @@
                     } else {
                         logoutUser();
                     }
-                });
+                }).catch(() => { logoutUser(); });
             } else {
                 if(authActions) authActions.style.display = 'flex';
                 if(userActions) userActions.style.display = 'none';
