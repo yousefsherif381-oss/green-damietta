@@ -26,6 +26,7 @@
     </script>
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
     <style>
@@ -214,6 +215,11 @@
         .pw-tool:hover { background: var(--pw-soft); border-color: transparent; }
         .pw-save { width: 100%; padding: 14px; font-size: 15px; font-weight: 900; border: none; border-radius: 14px; cursor: pointer; color: #fff; background: linear-gradient(135deg,#10B981,#059669); box-shadow: 0 8px 20px rgba(16,185,129,0.35); transition: transform .2s ease; }
         .pw-save:hover { transform: translateY(-2px); }
+        .sec-status { background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 12px; padding: 12px 14px; font-weight: 700; font-size: 13.5px; line-height: 2; margin-bottom: 12px; }
+        .sec-report { max-height: 300px; overflow-y: auto; margin-top: 12px; font-size: 12.5px; font-weight: 700; line-height: 1.9; }
+        .sec-report .good { color: #047857; } .sec-report .bad { color: #B91C1C; } .sec-report .warn { color: #B45309; }
+        .rr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid #E2E8F0; border-radius: 12px; margin-bottom: 8px; background: #fff; }
+        .rr-t { flex: 1 1 240px; font-weight: 700; font-size: 13px; }
         .gin-max { display: block; font-size: 11px; color: #94A3B8; font-weight: 700; margin-top: 2px; }
         .gin-note { font-size: 11px; color: #64748B; font-weight: 700; margin-top: 3px; }
         .cur-table input.form-control { padding: 8px 10px; min-width: 70px; }
@@ -414,6 +420,10 @@
                 <span class="sidebar-icon">🌐</span>
                 <span class="sidebar-label">موقع وزارة التربية والتعليم</span>
             </div>
+            <div class="sidebar-item" id="menuSecurity" onclick="switchAdminSection('securitySection', this)">
+                <span class="sidebar-icon">🛡️</span>
+                <span class="sidebar-label">الأمان وطلبات كلمة المرور</span>
+            </div>
             <div class="sidebar-item" id="menuCurriculum" onclick="switchAdminSection('curriculumSection', this)">
                 <span class="sidebar-icon">📚</span>
                 <span class="sidebar-label">المواد والدرجات حسب الصف</span>
@@ -438,7 +448,7 @@
                 </div>
                 <span class="logo-text" id="headerMainTitle">بوابة التعلم الذكي - الإدارة</span>
             </div>
-            <button onclick="['adminPermission','teacherData','lastActiveAt'].forEach(function(k){localStorage.removeItem(k)});window.location.href='index.html'" class="btn-header-home">خروج 🚪</button>
+            <button onclick="adminLogout()" class="btn-header-home">خروج 🚪</button>
         </div>
     </header>
 
@@ -679,6 +689,17 @@
             <div id="adminTicketsList"><p class="tk-empty">جاري تحميل الشكاوى...</p></div>
         </div>
 
+        <div class="admin-section" id="securitySection">
+            <div class="card-title">🛡️ الأمان وإدارة كلمات المرور</div>
+            <div class="pw-intro"><span class="pi-ic">💡</span><div>الدخول الآمن بيخلّي كل حساب ليه تسجيل دخول حقيقي من Firebase، وبعدها الـRules بتمنع أي حد من قراءة بيانات غيره. الترتيب: (1) حوّل الحسابات، (2) جرّب تدخل بحساب طالب وحساب أدمن، (3) امسح كلمات المرور القديمة، (4) فعّل الـRules من Firebase.</div></div>
+            <div class="sec-status" id="secStatus">جاري الفحص...</div>
+            <div class="tbl-tools"><button type="button" class="btn-xl" id="secMigrateBtn" onclick="migrateAccounts()">1️⃣ تحويل كل الحسابات لنظام الدخول الآمن</button>
+            <button type="button" class="btn-xl" style="background:#DC2626;" onclick="purgePlainPasswords()">3️⃣ مسح كلمات المرور القديمة</button></div>
+            <div id="secReport" class="sec-report"></div>
+            <h4 style="margin-top:22px;font-size:15px;font-weight:800;color:var(--primary-dark);">📩 طلبات استعادة كلمة المرور</h4>
+            <div id="resetReqBox"></div>
+        </div>
+
         <div class="admin-section" id="curriculumSection">
             <div class="card-title">📚 المواد والدرجات حسب الصف الدراسي</div>
             <div class="pw-intro"><span class="pi-ic">💡</span><div>اختار الصف، وعدّل المواد ودرجاتها العظمى زي قرار الوزارة بالظبط. الطالب بيشوف مواد صفه بس. المواد "غير المضافة للمجموع" (زي التربية الدينية) بتظهر بنجاح/رسوب ومش بتدخل في المجموع. التعديل مش بيمسح درجات اتسجلت قبل كده.</div></div>
@@ -775,9 +796,225 @@
     </main>
 
     <script>
-        const firebaseConfig = { databaseURL: "https://green-damietta-b0a29-default-rtdb.firebaseio.com" };
+        // مهم: انسخ apiKey من Firebase Console ← Project settings ← Your apps ← Web app وحطه مكان الكلمة دي.
+        // طول ما القيمة دي زي ما هي، الموقع بيشتغل بالنظام القديم ومفيش حاجة بتتغير.
+        const firebaseConfig = { apiKey: "AIzaSyAE995CZXAe212KXhrlQjyY2Nw2SCfw8WA", authDomain: "green-damietta-b0a29.firebaseapp.com", projectId: "green-damietta-b0a29", databaseURL: "https://green-damietta-b0a29-default-rtdb.firebaseio.com" };
         if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
         const db = firebase.database();
+        // ===== الأمان وإدارة الحسابات =====
+
+        // ===== نظام الدخول الآمن (Firebase Authentication) =====
+        // الإيميل بيتولّد في الخلفية من كود المستخدم، والمستخدم نفسه مش بيشوفه ولا بيكتبه.
+        const AUTH_SUFFIX = '@school-portal.app';
+        const AUTH_READY = !!(firebaseConfig.apiKey && firebaseConfig.apiKey.indexOf('PASTE') < 0 && firebase.auth);
+        function authId(v) { return normKey(v).toLowerCase().replace(/[^a-z0-9_\\-]/g, ''); }
+        function authEmail(id, ver) { return id + (ver > 0 ? '.v' + ver : '') + AUTH_SUFFIX; }
+        function authSignIn(identifier, password) {
+            const id = authId(identifier);
+            if (!id) return Promise.reject({ code: 'auth/invalid-id' });
+            return db.ref('authVer/' + id).once('value').then(s => {
+                const ver = Number(s.val()) || 0;
+                return firebase.auth().signInWithEmailAndPassword(authEmail(id, ver), password);
+            }).then(cred => db.ref('uidIndex/' + cred.user.uid).once('value').then(ix => {
+                const idx = ix.val();
+                if (!idx || !idx.role) return firebase.auth().signOut().then(() => Promise.reject({ code: 'auth/no-profile' }));
+                return { uid: cred.user.uid, idx };
+            }));
+        }
+
+        function secondaryAuth() {
+            let app; try { app = firebase.app('sec'); } catch (e) { app = firebase.initializeApp(firebaseConfig, 'sec'); }
+            const au = app.auth(); try { au.setPersistence(firebase.auth.Auth.Persistence.NONE); } catch (e) {}
+            return au;
+        }
+        function createAuthAccount(id, ver, password) {
+            const au = secondaryAuth();
+            return au.createUserWithEmailAndPassword(authEmail(id, ver), password).then(c => { const uid = c.user.uid; return au.signOut().then(() => uid); });
+        }
+        // ينشئ حساب دخول جديد ويربطه بسجل المستخدم (يشتغل بصلاحية الأدمن)
+        function registerAccount(key, role, id, password, ver) {
+            ver = ver || 0;
+            return createAuthAccount(id, ver, password).then(uid => {
+                const w = {};
+                w['uidIndex/' + uid] = { key: key || '', role };
+                w['loginMap/' + id] = { uid, key: key || '', role, ver };
+                if (ver > 0) w['authVer/' + id] = ver;
+                if (key) { w['users/' + key + '/authUid'] = uid; w['users/' + key + '/loginId'] = id; }
+                return db.ref().update(w).then(() => uid);
+            });
+        }
+        // تغيير كلمة مرور حساب: بننشئ حساب جديد بنسخة أعلى ونقفل القديم (مفيش سيرفر عشان نغيّرها مباشرة)
+        function rotatePassword(id, password) {
+            return db.ref('loginMap/' + id).once('value').then(s => {
+                const lm = s.val(); if (!lm) return Promise.reject(new Error('no-map'));
+                const ver = (lm.ver || 0) + 1;
+                return createAuthAccount(id, ver, password).then(uid => {
+                    const w = {};
+                    w['uidIndex/' + lm.uid] = null;
+                    w['uidIndex/' + uid] = { key: lm.key || '', role: lm.role };
+                    w['loginMap/' + id] = { uid, key: lm.key || '', role: lm.role, ver };
+                    w['authVer/' + id] = ver;
+                    if (lm.key) w['users/' + lm.key + '/authUid'] = uid;
+                    return db.ref().update(w);
+                });
+            });
+        }
+        function promptPassword(title) {
+            return new Promise(resolve => {
+                const ov = document.createElement('div');
+                ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:3000;display:flex;align-items:center;justify-content:center;padding:16px;';
+                const box = document.createElement('div');
+                box.style.cssText = 'background:#fff;border-radius:18px;padding:22px;max-width:380px;width:100%;direction:rtl;text-align:right;';
+                const h = document.createElement('div'); h.style.cssText = 'font-weight:900;margin-bottom:12px;color:#0C4A6E;'; h.textContent = title;
+                const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'form-control'; inp.id = 'promptPwInput'; inp.placeholder = 'كلمة المرور الجديدة (6 حروف على الأقل)'; inp.maxLength = 50;
+                const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;margin-top:14px;';
+                const ok = document.createElement('button'); ok.className = 'btn btn-primary'; ok.id = 'promptPwOk'; ok.style.flex = '1'; ok.textContent = 'حفظ';
+                const no = document.createElement('button'); no.className = 'btn'; no.style.cssText = 'flex:1;background:#E2E8F0;'; no.textContent = 'إلغاء';
+                const close = v => { ov.remove(); resolve(v); };
+                ok.onclick = () => { const v = inp.value.trim(); if (v.length < 6 || v.length > 50) { showToast('كلمة المرور من 6 لـ 50 حرف', '⚠️'); return; } close(v); };
+                no.onclick = () => close(null);
+                row.appendChild(ok); row.appendChild(no); box.appendChild(h); box.appendChild(inp); box.appendChild(row); ov.appendChild(box); document.body.appendChild(ov); inp.focus();
+            });
+        }
+        function randomCode(prefix) { return prefix + String(Math.floor(1000 + Math.random() * 9000)); }
+
+        // تعيين كلمة مرور جديدة لأي مستخدم (طالب/ولي أمر/مدرس)
+        function adminResetPassword(key) {
+            if (!adminCan(['admin'])) { showToast('متاح للإدارة فقط', '⚠️'); return Promise.resolve(false); }
+            return db.ref('users/' + key).once('value').then(s => {
+                const u = s.val(); if (!u) { showToast('الحساب غير موجود', '⚠️'); return false; }
+                return promptPassword('كلمة مرور جديدة لـ ' + (u.fullName || '')).then(pw => {
+                    if (!pw) return false;
+                    const op = (AUTH_READY && u.loginId) ? rotatePassword(u.loginId, pw) : db.ref('users/' + key).update({ password: pw });
+                    return op.then(() => { auditLog('تعيين كلمة مرور جديدة', u.fullName || key); showToast('تم تعيين كلمة المرور الجديدة 🔑', '✅'); return true; })
+                        .catch(() => { showToast('تعذر تعيين كلمة المرور', '❌'); return false; });
+                });
+            });
+        }
+        function pwCell(k, u) {
+            const lock = u.authUid ? '<span title="محمية">🔒</span> ' : esc(u.password || '') + ' ';
+            return lock + '<button type="button" class="btn" style="padding:3px 9px;font-size:11.5px;background:#E0F2FE;" onclick="adminResetPassword(\'' + esc(k) + '\')">🔑 تعيين</button>' + (u.loginId ? '<div style="font-size:11px;color:#64748B;">كود الدخول: ' + esc(u.loginId) + '</div>' : '');
+        }
+
+        // ===== قسم الأمان: تحويل الحسابات وطلبات الاستعادة =====
+        function loadSecuritySection() {
+            const st = document.getElementById('secStatus');
+            if (!AUTH_READY) { st.innerHTML = '⚠️ نظام الدخول الآمن غير مفعّل: لسه ما اتحطش الـ apiKey في الملف. الموقع شغال بالنظام القديم.'; }
+            Promise.all([db.ref('users').once('value'), db.ref('loginMap').once('value')]).then(([us, lm]) => {
+                let total = 0, done = 0, plain = 0;
+                us.forEach(c => { const u = c.val(); total++; if (u.authUid) done++; if (u.password !== undefined && u.password !== null) plain++; });
+                const staff = ['admin', 'control', 'attendance'].filter(r => { let f = false; lm.forEach(c => { if (c.val().role === r) f = true; }); return f; }).length;
+                if (AUTH_READY) st.innerHTML = '✅ نظام الدخول الآمن مفعّل.<br>حسابات محوّلة: <b>' + done + '</b> من ' + total + ' &nbsp;|&nbsp; حسابات الإدارة المحوّلة: <b>' + staff + '</b> من 3 &nbsp;|&nbsp; حسابات لسه كلمة مرورها ظاهرة في القاعدة: <b>' + plain + '</b>';
+            }).catch(() => {});
+            loadResetRequests();
+        }
+        function secLog(msg, cls) { const d = document.createElement('div'); d.className = cls || ''; d.textContent = msg; document.getElementById('secReport').appendChild(d); }
+        const sleep = ms => new Promise(r => setTimeout(r, ms));
+        async function migrateAccounts() {
+            if (!adminCan(['admin'])) { showToast('متاح للإدارة فقط', '⚠️'); return; }
+            if (!AUTH_READY) { showToast('الـ apiKey لسه ما اتحطش في الملف', '⚠️'); return; }
+            document.getElementById('secReport').innerHTML = '';
+            const btn = document.getElementById('secMigrateBtn'); btn.disabled = true;
+            let ok = 0, bad = 0;
+            try {
+                const cfg = (await db.ref('adminConfig').once('value')).val() || {};
+                const used = {}; (await db.ref('loginMap').once('value')).forEach(c => { used[c.key] = true; });
+                const staff = [['admin', cfg.usernameAdmin || 'admin', cfg.pass], ['control', cfg.usernameControl || 'control', cfg.passControl], ['attendance', cfg.usernameAttendance || 'attendance', cfg.passAttendance]];
+                for (const [role, uname, pass] of staff) {
+                    const id = authId(uname), pw = String(pass === undefined || pass === null ? '' : pass).trim();
+                    if (!id) { secLog('❌ ' + role + ': اسم المستخدم لازم يكون حروف إنجليزي/أرقام', 'bad'); bad++; continue; }
+                    if (used[id]) { continue; }
+                    if (pw.length < 6) { secLog('❌ حساب ' + role + ': كلمة المرور أقصر من 6 حروف. غيّرها من شاشة كلمات المرور وكرر التحويل.', 'bad'); bad++; continue; }
+                    try { await registerAccount('', role, id, pw, 0); used[id] = true; ok++; secLog('✅ حساب ' + role + ' (' + id + ')', 'good'); }
+                    catch (e) { bad++; secLog('❌ حساب ' + role + ': ' + (e.code || e.message), 'bad'); }
+                }
+                const us = await db.ref('users').once('value'); const list = [];
+                us.forEach(c => { const u = c.val(); if (!u.authUid) list.push([c.key, u]); });
+                let n = 0;
+                for (const [key, u] of list) {
+                    n++; btn.textContent = 'جاري التحويل... ' + n + ' / ' + list.length;
+                    const label = (u.fullName || key) + ' (' + (u.role || '') + ')';
+                    let base = authId(u.nationalId || u.subjectId || '');
+                    const pw = String(u.password === undefined || u.password === null ? '' : u.password).trim();
+                    if (!base) { bad++; secLog('❌ ' + label + ': الكود/الرقم القومي مش صالح للدخول', 'bad'); continue; }
+                    if (pw.length < 6) { bad++; secLog('⚠️ ' + label + ': كلمة المرور أقصر من 6 حروف — عيّن له كلمة جديدة بزرار 🔑', 'warn'); continue; }
+                    let id = base, c2 = 1;
+                    if (u.role === 'teacher') { while (used[id]) { c2++; id = base + c2; } }
+                    else if (used[id]) { bad++; secLog('❌ ' + label + ': الكود ' + id + ' مستخدم لحساب تاني', 'bad'); continue; }
+                    try { await registerAccount(key, u.role || 'student', id, pw, 0); used[id] = true; ok++; if (id !== base) secLog('ℹ️ ' + label + ': كود الدخول بقى ' + id, 'warn'); }
+                    catch (e) { bad++; const c = e.code || e.message; secLog('❌ ' + label + ': ' + (c === 'auth/email-already-in-use' ? 'الكود مسجل بحساب دخول قديم' : c), 'bad'); }
+                    await sleep(120);
+                }
+            } catch (e) { secLog('توقف التحويل: ' + (e.code || e.message), 'bad'); }
+            btn.disabled = false; btn.textContent = '1️⃣ تحويل كل الحسابات لنظام الدخول الآمن';
+            auditLog('تحويل الحسابات لنظام الدخول الآمن', ok + ' نجح / ' + bad + ' محتاج مراجعة');
+            secLog('— انتهى: نجح ' + ok + '، محتاج مراجعة ' + bad, 'good');
+            loadSecuritySection();
+        }
+        function purgePlainPasswords() {
+            if (!adminCan(['admin'])) { showToast('متاح للإدارة فقط', '⚠️'); return; }
+            askConfirm('هتتمسح كلمات المرور القديمة المقروءة من قاعدة البيانات لكل الحسابات المحوّلة. اتأكد الأول إنك جرّبت تدخل بحساب طالب وحساب أدمن بالنظام الجديد. تكمل؟', 'امسحها').then(ok => {
+                if (!ok) return;
+                Promise.all([db.ref('users').once('value'), db.ref('loginMap').once('value'), db.ref('adminConfig').once('value')]).then(([us, lm, cfg]) => {
+                    const w = {}; let n = 0;
+                    us.forEach(c => { const u = c.val(); if (u.authUid && u.password !== undefined && u.password !== null) { w['users/' + c.key + '/password'] = null; n++; } });
+                    const roles = {}; lm.forEach(c => { if (!c.val().key) roles[c.val().role] = true; });
+                    if (roles.admin) w['adminConfig/pass'] = null;
+                    if (roles.control) w['adminConfig/passControl'] = null;
+                    if (roles.attendance) w['adminConfig/passAttendance'] = null;
+                    return db.ref().update(w).then(() => { auditLog('مسح كلمات المرور القديمة', n + ' حساب'); showToast('تم مسح ' + n + ' كلمة مرور قديمة 🧹', '✅'); loadSecuritySection(); });
+                }).catch(() => showToast('تعذر المسح', '❌'));
+            });
+        }
+        function loadResetRequests() {
+            const box = document.getElementById('resetReqBox');
+            db.ref('resetRequests').once('value').then(snap => {
+                if (!snap.exists()) { box.innerHTML = '<div class="tk-empty">لا توجد طلبات استعادة كلمة مرور 👍</div>'; return; }
+                box.innerHTML = '';
+                snap.forEach(c => {
+                    const r = c.val(), k = c.key;
+                    const row = document.createElement('div'); row.className = 'rr-row';
+                    const t = document.createElement('div'); t.className = 'rr-t';
+                    t.textContent = 'الكود: ' + (r.identifier || '') + '  |  المحمول: ' + (r.phone || '') + '  |  ' + (r.ts ? new Date(r.ts).toLocaleString('ar-EG') : '');
+                    const b1 = document.createElement('button'); b1.className = 'btn btn-primary'; b1.style.cssText = 'padding:6px 12px;font-size:12px;'; b1.textContent = '🔑 تعيين كلمة مرور';
+                    b1.onclick = () => findUserForReset(r).then(uk => { if (!uk) { showToast('مفيش حساب بالكود ده والمحمول ده', '⚠️'); return; } adminResetPassword(uk).then(done => { if (done) db.ref('resetRequests/' + k).remove().then(loadResetRequests); }); });
+                    const b2 = document.createElement('button'); b2.className = 'btn btn-danger'; b2.style.cssText = 'padding:6px 12px;font-size:12px;'; b2.textContent = 'تجاهل';
+                    b2.onclick = () => db.ref('resetRequests/' + k).remove().then(loadResetRequests);
+                    row.appendChild(t); row.appendChild(b1); row.appendChild(b2); box.appendChild(row);
+                });
+            }).catch(() => { box.innerHTML = ''; });
+        }
+        function findUserForReset(r) {
+            const idn = normKey(r.identifier).toLowerCase(), ph = String(r.phone || '').replace(/\D/g, '');
+            return db.ref('users').once('value').then(s => {
+                let found = null;
+                s.forEach(c => { const u = c.val();
+                    const ids = [u.nationalId, u.loginId, u.subjectId, u.email].map(x => normKey(x).toLowerCase());
+                    if (ids.indexOf(idn) > -1 && String(u.phone || '').replace(/\D/g, '') === ph) found = c.key; });
+                return found;
+            });
+        }
+        function adminLogout() {
+            ['adminPermission', 'teacherData', 'lastActiveAt'].forEach(k => localStorage.removeItem(k));
+            const go = () => { window.location.href = 'index.html'; };
+            try { if (AUTH_READY) { firebase.auth().signOut().then(go, go); return; } } catch (e) {}
+            go();
+        }
+        // لو الـRules اتفعّلت وجلسة قديمة من غير حساب آمن، نرجّع صفحة الدخول
+        function verifyAuthSession() {
+            if (!AUTH_READY) return;
+            const au = firebase.auth(); let off = null;
+            off = au.onAuthStateChanged(u => {
+                if (off) off();
+                const kick = () => { ['adminPermission', 'teacherData', 'lastActiveAt'].forEach(k => localStorage.removeItem(k)); window.location.replace('index.html'); };
+                if (!u) { db.ref('adminConfig').once('value').catch(kick); return; }
+                db.ref('uidIndex/' + u.uid).once('value').then(s => {
+                    const idx = s.val(); if (!idx) { au.signOut().then(kick, kick); return; }
+                    if (localStorage.getItem('adminPermission') !== idx.role && ['admin', 'control', 'attendance', 'teacher'].indexOf(idx.role) > -1) { localStorage.setItem('adminPermission', idx.role); window.location.reload(); }
+                }).catch(kick);
+            });
+        }
+
         function esc(v) {
             return String(v === undefined || v === null ? '' : v)
                 .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -904,6 +1141,7 @@
             else if(sectionId === 'passwordSection') loadSystemPasswords();
             else if(sectionId === 'auditSection') loadAuditLog();
             else if(sectionId === 'curriculumSection') loadCurriculumEditor();
+            else if(sectionId === 'securitySection') loadSecuritySection();
         }
 
         // رقم السنة الدراسية (1..6) من اسم الصف، ويتغير حسب السنة: 1A, 2A, 3B ...
@@ -934,6 +1172,28 @@
             if (gradeName.includes("الصف الثاني الإعدادي") || gradeName.includes("الثاني الإعدادي")) return "2";
             if (gradeName.includes("الصف الثالث الإعدادي") || gradeName.includes("الثالث الإعدادي")) return "3";
             return "فصل";
+        }
+
+        // ===== صلاحيات المدرس: مادته وصفه وفصله فقط =====
+        function isTeacherMode() { return localStorage.getItem('adminPermission') === 'teacher'; }
+        function teacherMayEdit(student) {
+            if (!isTeacherMode()) return true;
+            const t = loggedInTeacher; if (!t || !student) return false;
+            if (!t.subjectId || !t.grade || student.grade !== t.grade) return false;
+            // فصل محدد (مثل "الصف الأول الإعدادي - B") أو كل فصول الصف
+            if (t.classRoom && t.classRoom !== t.grade) return student.classRoom === t.classRoom;
+            return true;
+        }
+        function applyTeacherScope() {
+            const t = loggedInTeacher; if (!t) return;
+            const gsel = document.getElementById('adminGradeSelect');
+            gsel.value = t.grade || ''; gsel.disabled = true;
+            onAdminGradeChange();
+            const csel = document.getElementById('teacherClassSelect');
+            if (t.classRoom && t.classRoom !== t.grade) {
+                Array.from(csel.options).forEach(o => { if (o.value && o.value !== t.classRoom) o.remove(); });
+                csel.value = t.classRoom; filterStudentsByGradeAndClass();
+            }
         }
 
         function onAdminGradeChange() {
@@ -1008,6 +1268,7 @@
 
             currentSelectedStudentForGrades = allStudentsCache.find(s => s.key === studentKey);
             if (!currentSelectedStudentForGrades) return;
+            if (!teacherMayEdit(currentSelectedStudentForGrades)) { showToast('هذا الطالب ليس ضمن صفك وفصلك المسندين لك', '⛔'); editBox.style.display = 'none'; return; }
 
             document.getElementById('editingStudentNameTitle').textContent = `رصد الدرجات للطالب: ${currentSelectedStudentForGrades.fullName}`;
             document.getElementById('editingStudentGradeBadge').textContent = `الصف الدراسي: ${currentSelectedStudentForGrades.grade} | الفصل: ${shortClass(currentSelectedStudentForGrades.classRoom)}}`;
@@ -1016,6 +1277,7 @@
 
             Promise.all([loadCurriculum(gradeName), db.ref('grades/' + studentKey).once('value')]).then(([subjects, snap]) => {
                 const userGrades = snap.val() || {};
+                if (isTeacherMode()) subjects = subjects.filter(s => loggedInTeacher && s.id === loggedInTeacher.subjectId);
                 currentGradeSubjects = subjects;
                 tbody.innerHTML = '';
 
@@ -1066,7 +1328,10 @@
                 return;
             }
 
-            db.ref('grades/' + studentKey).set(gradesObj).then(() => {
+            if (!teacherMayEdit(currentSelectedStudentForGrades)) { showToast('ليس لديك صلاحية رصد درجات هذا الطالب', '⛔'); return; }
+            // المدرس يحدّث مادته فقط ولا يلمس باقي المواد
+            const saveOp = isTeacherMode() ? db.ref('grades/' + studentKey + '/' + loggedInTeacher.subjectId).set(gradesObj[loggedInTeacher.subjectId]) : db.ref('grades/' + studentKey).set(gradesObj);
+            saveOp.then(() => {
                 auditLog("حفظ درجات طالب", (currentSelectedStudentForGrades && currentSelectedStudentForGrades.fullName) || studentKey);
                 showToast("تم حفظ وتثبيت درجات الطالب بنجاح 🏆", "✅");
             }).catch(() => {
@@ -1251,18 +1516,33 @@
             const password = document.getElementById('teacherPassword').value.trim();
             if (!validateAll([VAL.len(fullName, 3, 80, 'اسم المدرس'), VAL.len(subject, 2, 60, 'المادة'), VAL.len(subjectId, 3, 20, 'كود المدرس'), VAL.pass(password)])) return;
 
-            db.ref('users').push({
-                role: 'teacher', fullName, subject, subjectId, grade: classes, classRoom: classRoomV, password, phone: '---', nationalId: subjectId
-            }).then(() => {
+            const authMode = AUTH_READY;
+            let loginCode = subjectId;
+            const finishOk = () => {
                 auditLog("إضافة مدرس", fullName + " - " + subject);
-                showToast("تم إضافة حساب المدرس بنجاح 👨‍🏫", "✅");
+                showToast("تم إضافة حساب المدرس بنجاح 👨‍🏫" + (authMode ? " — كود دخوله: " + loginCode : ""), "✅");
                 document.getElementById('teacherName').value = '';
                 document.getElementById('teacherSubject').value = '';
                 document.getElementById('teacherGradeSel').value = '';
                 fillTeacherClassOptions();
                 document.getElementById('teacherPassword').value = '';
                 loadAdminTeachers();
-            });
+            };
+            if (!authMode) {
+                db.ref('users').push({
+                    role: 'teacher', fullName, subject, subjectId, grade: classes, classRoom: classRoomV, password, phone: '---', nationalId: subjectId
+                }).then(finishOk);
+                return;
+            }
+            // دخول آمن: كود دخول فريد للمدرس + حساب Authentication، وكلمة المرور مش بتتخزن في القاعدة
+            db.ref('loginMap').once('value').then(lm => {
+                const used = lm.val() || {};
+                do { loginCode = randomCode('t'); } while (used[loginCode]);
+                const key = db.ref('users').push().key;
+                return db.ref('users/' + key).set({
+                    role: 'teacher', fullName, subject, subjectId, grade: classes, classRoom: classRoomV, phone: '---', nationalId: loginCode
+                }).then(() => registerAccount(key, 'teacher', loginCode, password, 0)).then(finishOk);
+            }).catch(err => showToast('تعذر إضافة المدرس: ' + ((err && (err.code || err.message)) || ''), '❌'));
         }
 
         function loadAdminTeachers() {
@@ -1282,7 +1562,7 @@
                             <td>${esc(t.subject || '')}</td>
                             <td>${esc(t.subjectId || '')}</td>
                             <td>${esc(t.classRoom || t.grade || '')}</td>
-                            <td>${esc(t.password || '')}</td>
+                            <td>${pwCell(k, t)}</td>
                             <td><button onclick="deleteUser('${k}')" class="btn btn-danger" style="padding:4px 10px; font-size:11.5px;">حذف</button></td>
                         </tr>
                     `;
@@ -1336,7 +1616,7 @@
                             <td>${esc(shortClass(u.classRoom) || '---')}</td>
                             <td>${esc(u.nationalId || u.linkedStudentCode || '---')}</td>
                             <td>${esc(u.phone || '---')}</td>
-                            <td>${esc(u.password || '')}</td>
+                            <td>${pwCell(k, u)}</td>
                             <td><span style="color:var(--success); font-weight:800;">${esc(u.attendanceStatus || 'منتظم')}</span></td>
                             <td><strong>${esc(u.absenceCount || 0)} مرة</strong></td>
                             <td><button onclick="deleteUser('${esc(k)}')" class="btn btn-danger" style="padding:4px 10px; font-size:11.5px;">حذف 🗑️</button></td>
@@ -1547,7 +1827,8 @@
                 if (!ok) return;
                 const _du = (adminUsersCache.find(x => x.k === key) || {}).u || (allStudentsCache.find(x => x.key === key)) || {};
                 const deletedLabel = (_du.fullName || key) + (_du.role ? ' (' + _du.role + ')' : '');
-                db.ref('users/' + key).remove().then(() => {
+                const delW = {}; delW['users/' + key] = null; if (_du.authUid) delW['uidIndex/' + _du.authUid] = null; if (_du.loginId) delW['loginMap/' + _du.loginId] = null;
+                db.ref().update(delW).then(() => {
                     auditLog("حذف حساب", deletedLabel);
                     showToast("تم حذف الحساب بنجاح", "✅");
                     loadAdminUsers();
@@ -1780,12 +2061,13 @@
             el.type = t; el.setSelectionRange(0, 0);
         }
 
+        let staffSecured = {};
         function loadSystemPasswords() {
-            db.ref('adminConfig').once('value').then(snap => {
+            Promise.all([db.ref('adminConfig').once('value'), db.ref('loginMap').once('value')]).then(([snap, lm]) => {
                 const config = snap.val() || { usernameAdmin: 'admin', pass: '1234', usernameControl: 'control', passControl: '1234', usernameAttendance: 'attendance', passAttendance: '1234' };
-                document.getElementById('passAdmin').value = config.pass || '1234';
-                document.getElementById('passControl').value = config.passControl || '1234';
-                document.getElementById('passAttendance').value = config.passAttendance || '1234';
+                staffSecured = {}; lm.forEach(c => { const v = c.val(); if (!v.key) staffSecured[v.role] = c.key; });
+                const f = (id, role, v) => { const el = document.getElementById(id); el.value = staffSecured[role] ? '' : (v || '1234'); el.placeholder = staffSecured[role] ? 'اكتب كلمة مرور جديدة لو عايز تغيّرها' : ''; };
+                f('passAdmin', 'admin', config.pass); f('passControl', 'control', config.passControl); f('passAttendance', 'attendance', config.passAttendance);
                 ['passAdmin', 'passControl', 'passAttendance'].forEach(pwStrength);
                 const u = (v, d) => String(v === undefined || v === null || String(v).trim() === '' ? d : v).trim();
                 document.getElementById('userAdminLbl').textContent = u(config.usernameAdmin, 'admin');
@@ -1796,15 +2078,26 @@
 
         function saveSystemPasswords(e) {
             e.preventDefault();
-            const pass = document.getElementById('passAdmin').value.trim();
-            const passControl = document.getElementById('passControl').value.trim();
-            const passAttendance = document.getElementById('passAttendance').value.trim();
-            if (!validateAll([VAL.pass(pass, 'كلمة مرور الإدارة'), VAL.pass(passControl, 'كلمة مرور الكنترول'), VAL.pass(passAttendance, 'كلمة مرور شؤون الطلاب')])) return;
+            if (!adminCan(['admin'])) { showToast('متاح للإدارة فقط', '⚠️'); return; }
+            const vals = { admin: document.getElementById('passAdmin').value.trim(), control: document.getElementById('passControl').value.trim(), attendance: document.getElementById('passAttendance').value.trim() };
+            const names = { admin: 'كلمة مرور الإدارة', control: 'كلمة مرور الكنترول', attendance: 'كلمة مرور شؤون الطلاب' };
+            const checks = ['admin', 'control', 'attendance'].filter(r => !staffSecured[r] || vals[r]).map(r => VAL.pass(vals[r], names[r]));
+            if (!validateAll(checks)) return;
 
-            db.ref('adminConfig').update({ pass, passControl, passAttendance }).then(() => {
+            const secured = ['admin', 'control', 'attendance'].filter(r => staffSecured[r] && vals[r]);
+            const legacy = {};
+            if (!staffSecured.admin) legacy.pass = vals.admin;
+            if (!staffSecured.control) legacy.passControl = vals.control;
+            if (!staffSecured.attendance) legacy.passAttendance = vals.attendance;
+            const me = localStorage.getItem('adminPermission');
+            // الحساب اللي أنا داخل بيه يتغيّر في الآخر عشان جلستي ما تتقفلش في النص
+            secured.sort((x, y) => (x === me) - (y === me));
+            const work = Object.keys(legacy).length ? db.ref('adminConfig').update(legacy) : Promise.resolve();
+            work.then(() => secured.reduce((p, r) => p.then(() => rotatePassword(staffSecured[r], vals[r])), Promise.resolve())).then(() => {
                 auditLog("تغيير كلمات مرور الأقسام", "بدون عرض القيم");
-                showToast("تم تحديث كلمات المرور بنجاح 🔑", "✅");
-            });
+                if (secured.indexOf(me) > -1) { showToast("اتغيّرت كلمة مرورك، سجّل دخولك من جديد 🔑", "✅"); setTimeout(adminLogout, 1500); return; }
+                showToast("تم تحديث كلمات المرور بنجاح 🔑", "✅"); loadSystemPasswords();
+            }).catch(() => showToast("تعذر تحديث كلمات المرور", "❌"));
         }
 
         function fetchAllStudents() {
@@ -1954,12 +2247,13 @@
             loadAdminStats();
             loadTermStatus();
             fetchAllStudents();
+            verifyAuthSession();
             initTeacherForm();
             loadAdminNews();
             try { if (localStorage.getItem('adminPermission') === 'admin') migrateNewsMedia(true); } catch (e) {}
 
             const permission = localStorage.getItem('adminPermission');
-            if (permission !== 'admin') { const ma = document.getElementById('menuAudit'); if (ma) ma.style.display = 'none'; const mc = document.getElementById('menuCurriculum'); if (mc) mc.style.display = 'none'; }
+            if (permission !== 'admin') { const ma = document.getElementById('menuAudit'); if (ma) ma.style.display = 'none'; const mc = document.getElementById('menuCurriculum'); if (mc) mc.style.display = 'none'; const msx = document.getElementById('menuSecurity'); if (msx) msx.style.display = 'none'; }
             if (permission === 'teacher' || permission === 'attendance') { document.getElementById('menuTermUpload').style.display = 'none'; }
             if (permission === 'teacher') {
                 loggedInTeacher = JSON.parse(localStorage.getItem('teacherData') || 'null');
@@ -1967,8 +2261,7 @@
                     document.getElementById('sidebarTitleText').textContent = `👨‍🏫 ${loggedInTeacher.fullName}`;
                     document.getElementById('gradesMenuLabel').textContent = `رصد درجات مادة: ${loggedInTeacher.subject}`;
                     document.getElementById('gradesSectionTitle').textContent = `📊 رصد درجات ${loggedInTeacher.subject} للفصل الدراسي`;
-                    document.getElementById('adminGradeSelect').value = loggedInTeacher.grade || '';
-                    onAdminGradeChange();
+                    applyTeacherScope();
                     
                     // إخفاء الأقسام غير المتاحة للمدرس
                     document.getElementById('menuNews').style.display = 'none';
