@@ -893,13 +893,22 @@
             });
         }
         // تغيير كلمة مرور حساب: بننشئ حساب جديد بنسخة أعلى ونقفل القديم (مفيش سيرفر عشان نغيّرها مباشرة)
-        function rotatePassword(id, password) {
+        function rotatePassword(id, password, uRec, ukey) {
             return db.ref('loginMap/' + id).once('value').then(s => {
-                const lm = s.val(); if (!lm) return Promise.reject(new Error('no-map'));
-                const ver = (lm.ver || 0) + 1;
-                return createAuthAccount(id, ver, password).then(uid => {
+                const lm = s.val();
+                if (lm) return lm;
+                // حسابات التسجيل الذاتي مالهاش loginMap: بنبنيه من سجل المستخدم نفسه
+                return db.ref('authVer/' + id).once('value').then(v => {
+                    if (!uRec) return Promise.reject(new Error('no-map'));
+                    return { uid: uRec.authUid || '', key: ukey || '', role: uRec.role || 'student', ver: Number(v.val()) || 0 };
+                });
+            }).then(lm => {
+                // لو محاولة سابقة فشلت في النص وسابت حساب يتيم، بنجرّب النسخة اللي بعدها
+                const tryVer = (ver, n) => createAuthAccount(id, ver, password).then(uid => ({ uid, ver }))
+                    .catch(e => { if (e && e.code === 'auth/email-already-in-use' && n < 10) return tryVer(ver + 1, n + 1); throw e; });
+                return tryVer((lm.ver || 0) + 1, 0).then(({ uid, ver }) => {
                     const w = {};
-                    w['uidIndex/' + lm.uid] = null;
+                    if (lm.uid) w['uidIndex/' + lm.uid] = null;
                     w['uidIndex/' + uid] = { key: lm.key || '', role: lm.role };
                     w['loginMap/' + id] = { uid, key: lm.key || '', role: lm.role, ver };
                     w['authVer/' + id] = ver;
@@ -934,9 +943,9 @@
                 const u = s.val(); if (!u) { showToast('الحساب غير موجود', '⚠️'); return false; }
                 return promptPassword('كلمة مرور جديدة لـ ' + (u.fullName || '')).then(pw => {
                     if (!pw) return false;
-                    const op = (AUTH_READY && u.loginId) ? rotatePassword(u.loginId, pw) : db.ref('users/' + key).update({ password: pw });
+                    const op = (AUTH_READY && u.loginId) ? rotatePassword(u.loginId, pw, u, key) : db.ref('users/' + key).update({ password: pw });
                     return op.then(() => { auditLog('تعيين كلمة مرور جديدة', u.fullName || key); showToast('تم تعيين كلمة المرور الجديدة 🔑', '✅'); return true; })
-                        .catch(() => { showToast('تعذر تعيين كلمة المرور', '❌'); return false; });
+                        .catch(e => { console.error('reset password failed', e); const c = (e && (e.code || e.message)) || ''; const hint = /permission|PERMISSION/.test(c) ? ' (صلاحيات الـRules)' : /weak-password/.test(c) ? ' (كلمة المرور ضعيفة)' : /network/.test(c) ? ' (مشكلة اتصال)' : (c ? ' (' + String(c).slice(0, 40) + ')' : ''); showToast('تعذر تعيين كلمة المرور' + hint, '❌'); return false; });
                 });
             });
         }
@@ -2472,7 +2481,8 @@
 .gbar-row { cursor: pointer; position: relative; }
 .gbar-track { height: 16px; position: relative; overflow: visible !important; background: linear-gradient(180deg,#E2E8F0,#EEF2F7); box-shadow: inset 0 1px 3px rgba(15,23,42,.12); }
 .gbar-fill { position: relative; }
-.gbar-fill::after { content: ''; position: absolute; left: -2px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: #fff; border: 4px solid currentColor; box-shadow: 0 3px 8px rgba(15,23,42,.25); transition: transform .2s; }
+.gbar-fill.zero::after { display: none; }
+.gbar-fill::after { content: ''; position: absolute; left: -2px; top: 50%; width: 20px; height: 20px; margin-top: -10px; border-radius: 50%; background: #fff; border: 4px solid currentColor; box-shadow: 0 3px 8px rgba(15,23,42,.25); transition: transform .2s; }
 .gbar-fill.g { color: #059669; background: linear-gradient(270deg,#34D399,#059669); } .gbar-fill.y { color: #D97706; background: linear-gradient(270deg,#FDE68A,#F59E0B); } .gbar-fill.r { color: #DC2626; background: linear-gradient(270deg,#FCA5A5,#DC2626); }
 .gbar-row:hover .gbar-fill::after, .gbar-row.sel .gbar-fill::after { transform: scale(1.18); }
 .gbar-tip { position: absolute; bottom: calc(100% + 4px); background: #0F172A; color: #fff; font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 10px; white-space: nowrap; pointer-events: none; opacity: 0; transform: translateY(4px); transition: all .2s; z-index: 5; left: 50%; translate: -50% 0; }
@@ -2662,7 +2672,7 @@ td .empty-state { padding: 14px 10px; }
       const lg = mk('div', 'gchart-legend');
       [['#10B981', '85 فأكثر'], ['#F59E0B', '50 - 84'], ['#DC2626', 'أقل من 50']].forEach(([c, t]) => { const sp = mk('span'); const i = mk('i'); i.style.background = c; sp.appendChild(i); sp.appendChild(document.createTextNode(' ' + t)); lg.appendChild(sp); });
       box.appendChild(lg); box.style.display = 'block';
-      requestAnimationFrame(() => requestAnimationFrame(() => fills.forEach(([f, t]) => { f.style.width = Math.max(t, 4) + '%'; })));
+      requestAnimationFrame(() => requestAnimationFrame(() => fills.forEach(([f, t]) => { if (!t) f.classList.add('zero'); f.style.width = (t ? Math.max(t, 6) : 0) + '%'; })));
     };
   }
 
