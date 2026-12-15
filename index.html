@@ -334,7 +334,27 @@
         .news-group::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,.28); }
         .news-date { display: inline-flex; align-items: center; gap: 5px; background: #F1F5F9; color: #475569; border-radius: 999px; padding: 3px 11px; font-size: 12px; font-weight: 800; margin-bottom: 10px; }
         .news-card.is-old { opacity: .94; }
-        .news-card .news-media-slot img { aspect-ratio: 16 / 9; height: auto; max-height: 480px; }
+        /* ===== بطاقة الخبر الاحترافية ===== */
+        .news-card { position: relative; overflow: hidden; padding-top: 26px !important; }
+        .news-card::before { content: ''; position: absolute; top: 0; right: 0; left: 0; height: 5px; background: linear-gradient(90deg, #F59E0B, #0EA5E9 55%, #0C4A6E); }
+        .news-card.has-new::before { height: 6px; }
+        .nc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+        .nc-head .news-date { margin: 0; }
+        .nc-head .news-date svg { width: 14px; height: 14px; flex: none; }
+        .nc-title { color: var(--primary-dark); font-weight: 900; font-size: 20px; line-height: 1.45; margin: 0 0 8px; text-wrap: balance; }
+        .nc-body { color: var(--text-dark); font-size: 15px; line-height: 1.85; white-space: pre-wrap; margin: 0 0 14px; }
+        .nc-media-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: #0369A1; background: #E0F2FE; border-radius: 999px; padding: 4px 12px; margin: 4px 0 -4px; }
+        .nc-frame { margin-top: 14px; border-radius: 18px; overflow: hidden; background: #0B1220; box-shadow: 0 12px 30px rgba(8,47,73,.28), 0 0 0 1px rgba(14,165,233,.25); position: relative; }
+        .nc-frame video { width: 100%; aspect-ratio: 16 / 9; max-height: 480px; display: block; background: #0B1220; object-fit: contain; }
+        .nc-frame.vid::after { content: '🎬 فيديو'; position: absolute; top: 12px; right: 12px; background: rgba(8,47,73,.78); color: #fff; font-size: 12px; font-weight: 800; padding: 4px 11px; border-radius: 999px; pointer-events: none; backdrop-filter: blur(6px); }
+        .nc-frame.vid.playing::after { opacity: 0; transition: opacity .3s; }
+        .nc-frame img { width: 100%; aspect-ratio: 16 / 9; max-height: 480px; object-fit: cover; display: block; }
+        .nc-frame.skeleton { aspect-ratio: 16 / 9; background: linear-gradient(110deg, #E2E8F0 30%, #F1F5F9 50%, #E2E8F0 70%); background-size: 200% 100%; animation: ncSh 1.3s linear infinite; }
+        @keyframes ncSh { to { background-position: -200% 0; } }
+        .news-card .new-tag { margin-right: 0; }
+        @media (max-width: 480px) { .nc-title { font-size: 18px; } .nc-frame { border-radius: 14px; } }
+
+        
 
         .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
         @media (max-width: 520px) {
@@ -1112,11 +1132,16 @@
                             mediaHtml = `<div class="news-media-slot" data-k="${esc(n.__k)}"></div>`;
                         }
                     }
+                    const isNewItem = !!(lastSeenNews && n.__k > lastSeenNews);
+                    const calIco = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/></svg>';
                     feed.innerHTML += `
-                        <div class="news-card${idx >= 3 ? ' is-old' : ''}" data-nk="${esc(n.__k)}">
-                            <h3 style="color: var(--primary-dark); font-weight: 900; margin-bottom: 8px;">${esc(n.title || 'إعلان هام')}${(lastSeenNews && n.__k > lastSeenNews) ? '<span class="new-tag">جديد</span>' : ''}</h3>
-                            <span class="news-date">📅 ${esc(n.date || '')}</span>
-                            <p style="color: var(--text-dark); font-size: 14.5px; line-height: 1.6; white-space: pre-wrap; margin-bottom: 10px;">${esc(n.content || '')}</p>
+                        <div class="news-card${idx >= 3 ? ' is-old' : ''}${isNewItem ? ' has-new' : ''}" data-nk="${esc(n.__k)}">
+                            <div class="nc-head">
+                                ${n.date ? `<span class="news-date">${calIco}${esc(n.date)}</span>` : '<span></span>'}
+                                ${isNewItem ? '<span class="new-tag">جديد</span>' : ''}
+                            </div>
+                            <h3 class="nc-title">${esc(n.title || 'إعلان هام')}</h3>
+                            ${n.content ? `<p class="nc-body">${esc(n.content)}</p>` : ''}
                             ${mediaHtml}
                         </div>
                     `;
@@ -1137,14 +1162,16 @@
             const imgSrc = safeMediaUrl(m.imageUrl, 'image');
             const vidSrc = safeMediaUrl(m.videoUrl, 'video');
             if (imgSrc) {
-                const img = document.createElement('img'); img.src = imgSrc; img.alt = '';
-                img.style.cssText = 'margin-top:12px;width:100%;object-fit:cover;border-radius:14px;display:block;box-shadow:0 8px 22px rgba(15,23,42,.18);';
-                slot.appendChild(img);
+                const fr = document.createElement('div'); fr.className = 'nc-frame';
+                const img = document.createElement('img'); img.src = imgSrc; img.alt = ''; img.loading = 'lazy';
+                fr.appendChild(img); slot.appendChild(fr);
             }
             if (vidSrc) {
-                const wrap = document.createElement('div'); wrap.style.cssText = 'margin-top:15px;width:100%;border-radius:12px;overflow:hidden;background:#000;';
+                const fr = document.createElement('div'); fr.className = 'nc-frame vid';
                 const v = document.createElement('video'); v.controls = true; v.setAttribute('playsinline', ''); v.preload = 'metadata'; v.src = vidSrc;
-                v.style.cssText = 'width:100%;max-height:400px;display:block;'; wrap.appendChild(v); slot.appendChild(wrap);
+                v.addEventListener('play', () => fr.classList.add('playing'));
+                v.addEventListener('pause', () => { if (v.currentTime === 0) fr.classList.remove('playing'); });
+                fr.appendChild(v); slot.appendChild(fr);
             }
         }
 
