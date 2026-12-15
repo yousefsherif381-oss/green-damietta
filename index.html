@@ -530,8 +530,8 @@
     <div id="authBackdrop" aria-hidden="true"><span class="blob" style="top:-90px;right:-80px"></span><span class="blob" style="bottom:-120px;left:-100px;animation-delay:2s"></span><span style="top:12%;left:8%">📚</span><span style="top:28%;right:10%;animation-delay:1.5s">✏️</span><span style="top:62%;left:14%;animation-delay:3s">🎓</span><span style="top:74%;right:16%;animation-delay:4.5s">🔬</span><span style="top:46%;left:46%;animation-delay:2.2s">📐</span></div>
     <nav class="bottom-nav" id="bottomNav" aria-label="التنقل السريع">
         <button type="button" class="bn-btn active" id="bn_home" onclick="showHomePage()"><span class="ic">🏠</span>الرئيسية</button>
-        <button type="button" class="bn-btn" id="bn_grades" onclick="navigateToSection('gradesSection')"><span class="ic">📊</span>الدرجات</button>
-        <button type="button" class="bn-btn" id="bn_attendance" onclick="navigateToSection('attendanceSection')"><span class="ic">📅</span>الحضور</button>
+        <button type="button" class="bn-btn" id="bn_grades" onclick="navigateToSection('gradesSection')"><span class="nav-dot" id="bnDotGr" style="display:none;"></span><span class="ic">📊</span>الدرجات</button>
+        <button type="button" class="bn-btn" id="bn_attendance" onclick="navigateToSection('attendanceSection')"><span class="nav-dot" id="bnDotAt" style="display:none;"></span><span class="ic">📅</span>الحضور</button>
         <button type="button" class="bn-btn" id="bn_tickets" onclick="navigateToSection('ticketsSection')"><span class="ic">📨</span>الشكاوى</button>
         <button type="button" class="bn-btn" id="bn_profile" onclick="navigateToSection('profileSection')"><span class="ic">👤</span>حسابي</button>
     </nav>
@@ -566,7 +566,7 @@
             </div>
             <div class="sidebar-item" onclick="closeSidebar(); checkAuthAndNavigate('gradesSection');">
                 <span class="sidebar-icon">📊</span>
-                <span class="sidebar-label">الدرجات والنتائج</span>
+                <span class="sidebar-label">الدرجات والنتائج</span><span class="nav-dot" id="navDotGr" style="display:none;"></span>
             </div>
             <div class="sidebar-item off" id="termBtn_term1" onclick="openTermFromMenu('term1')">
                 <span class="sidebar-icon">🏆</span>
@@ -578,7 +578,7 @@
             </div>
             <div class="sidebar-item" onclick="closeSidebar(); checkAuthAndNavigate('attendanceSection');">
                 <span class="sidebar-icon">📅</span>
-                <span class="sidebar-label">الحضور والغياب</span>
+                <span class="sidebar-label">الحضور والغياب</span><span class="nav-dot" id="navDotAt" style="display:none;"></span>
             </div>
             <div class="sidebar-item" onclick="closeSidebar(); navigateToSection('ticketsSection');">
                 <span class="sidebar-icon">📨</span>
@@ -638,6 +638,7 @@
                 </div>
             </div>
             <div class="dash-wrap" id="dashWrap">
+                <div class="child-bar"></div>
                 <div class="dash-top"><div class="avatar" id="dashAvatar">🎓</div><div class="dash-hello" id="dashHello"></div></div>
                 <div class="dash-grid">
                     <div class="dash-card" id="dashAtt" onclick="checkAuthAndNavigate('attendanceSection')">
@@ -735,6 +736,7 @@
 
         <div class="view-section" id="gradesSection">
             <button onclick="showHomePage()" class="btn-back-home">➡️ العودة للرئيسية</button>
+            <div class="child-bar"></div>
             <div class="grades-card-box">
                 <h2 style="font-size: 20px; font-weight: 900; color: var(--primary-dark); margin-bottom: 16px; text-align: center; margin-top: 10px;">📊 كشف درجات وتقييم الطالب</h2>
 
@@ -782,6 +784,7 @@
 
         <div class="view-section" id="attendanceSection">
             <button onclick="showHomePage()" class="btn-back-home">➡️ العودة للرئيسية</button>
+            <div class="child-bar"></div>
             <h2 style="font-size: 19px; font-weight: 900; color: var(--primary-dark); margin-bottom: 20px; margin-top: 10px;">📅 سجل وحالة الانضباط والحضور</h2>
             
             <div style="background: rgba(248, 250, 252, 0.9); padding: 25px; border-radius: 20px; text-align: center; border: 1.5px solid var(--border); box-shadow: 0 10px 25px rgba(0,0,0,0.05);">
@@ -1421,7 +1424,7 @@
         (function () {
             const t0 = Date.now();
             const hide = () => { const s = document.getElementById('splash'); if (s) { s.classList.add('hide'); setTimeout(() => s.remove(), 700); } };
-            window.addEventListener('load', () => setTimeout(hide, Math.max(0, 650 - (Date.now() - t0))));
+            window.addEventListener('load', () => setTimeout(hide, Math.max(0, 2200 - (Date.now() - t0))));
             setTimeout(hide, 4000);
             document.addEventListener('submit', e => {
                 const b = e.target && e.target.querySelector && e.target.querySelector('button[type=submit], .btn-submit, .pw-save');
@@ -1491,7 +1494,7 @@
         }
 
         function navigateToSection(sectionId) {
-            if (!currentUser && sectionId !== 'newsHomeContainer' && sectionId !== 'ticketsSection') {
+            if (!currentUser && sectionId !== 'newsHomeContainer') {
                 showToast("يرجى تسجيل الدخول أولاً 🔒", "⚠️");
                 openSignInPage();
                 return;
@@ -1530,6 +1533,7 @@
 
         function submitTicket(e) {
             e.preventDefault();
+            if (!currentUser || !currentUserKey) { showToast('سجّل دخولك الأول عشان تقدر تبعت شكوى 🔒', '⚠️'); openSignInPage(); return; }
             const studentName = document.getElementById('ticketStudentName').value.trim();
             const studentCode = document.getElementById('ticketStudentCode').value.trim();
             const subject = document.getElementById('ticketSubjectValue').value;
@@ -1724,8 +1728,10 @@
                 if (!id) { showToast("الرقم القومي أو الكود لازم يكون أرقام أو حروف إنجليزي", "⚠️"); return; }
                 firebase.auth().createUserWithEmailAndPassword(authEmail(id, 0), password).then(cred => {
                     const uid = cred.user.uid, key = db.ref('users').push().key;
-                    const rec = { role, fullName, nationalId, email, phone, grade, classRoom, linkedStudentCode, authUid: uid, loginId: id,
+                    const nidN = normKey(nationalId), linkN = normKey(linkedStudentCode);
+                    const rec = { role, fullName, nationalId: nidN, email, phone, grade, classRoom, linkedStudentCode: linkN, authUid: uid, loginId: id,
                         attendanceStatus: 'منتظم', absenceCount: 0, attendanceNote: '---', absenceDatesLog: 'لا توجد تواريخ غياب مسجلة حتى الآن.' };
+                    if (role === 'parent' && linkN) rec.children = { [linkN]: true };
                     return db.ref('users/' + key).set(rec)
                         .then(() => db.ref('uidIndex/' + uid).set({ key, role }))
                         .then(() => firebase.auth().signOut())
@@ -1783,9 +1789,9 @@
 
         function loadStudentGradesView() {
             const tbody = document.getElementById('gradesTableBody');
-            const gradeName = currentUser.grade;
+            const S = subjectNow(); const gradeName = (S.user && S.user.grade) || currentUser.grade;
             tbody.innerHTML = '<tr><td colspan="5">جاري التحميل...</td></tr>';
-            Promise.all([loadCurriculum(gradeName), db.ref('grades/' + currentUserKey).once('value')]).then(([subjects, snap]) => {
+            Promise.all([loadCurriculum(gradeName), S.key ? db.ref('grades/' + S.key).once('value') : Promise.resolve({ val: () => ({}) })]).then(([subjects, snap]) => {
                 const userGrades = snap.val() || {};
                 tbody.innerHTML = '';
                 let totalSum = 0, maxPossible = 0;
@@ -1805,7 +1811,7 @@
                     const tag = sub.counted ? '' : `<div class="gtag"><span class="st ${got >= mx / 2 ? 'st-ok' : 'st-bad'}">${got >= mx / 2 ? 'ناجح' : 'راسب'}</span> · غير مضافة للمجموع</div>`;
                     tbody.innerHTML += `
                         <tr>
-                            <td>${esc(sub.name)}${tag}</td>
+                            <td>${esc(sub.name)}${(window.__gChanged && window.__gChanged[sub.id]) ? ' <span class="new-tag">جديد</span>' : ''}${tag}</td>
                             <td>${cell(tw, sub.tw)}</td>
                             <td>${cell(wk, sub.wk)}</td>
                             <td>${cell(ex, sub.ex)}</td>
@@ -1891,9 +1897,8 @@
         }
 
         function loadStudentAttendanceView() {
-            db.ref('users/' + currentUserKey).once('value').then(snap => {
-                if(snap.exists()) {
-                    const u = snap.val();
+            fetchSubjectUser().then(u => {
+                if (u) {
                     document.getElementById('lblAttendanceStatusText').textContent = u.attendanceStatus || 'منتظم ✅';
                     { const n = Number(u.absenceCount) || 0, el = document.getElementById('lblAttendanceStatusText'); el.style.color = n >= 5 ? 'var(--bad)' : n >= 3 ? 'var(--warn)' : 'var(--ok)'; }
                     document.getElementById('lblAbsenceCountText').textContent = (u.absenceCount || 0) + ' مرة';
@@ -2079,9 +2084,10 @@
             cert.appendChild(head);
             const meta = mk('div', 'pc-meta');
             const isParent = currentUser.role === 'parent';
-            if (!isParent) meta.appendChild(mk('div', '', 'الاسم: ' + (currentUser.fullName || '')));
-            meta.appendChild(mk('div', '', 'الصف: ' + (currentUser.grade || '---')));
-            meta.appendChild(mk('div', '', 'الفصل: ' + (shortClassIdx(currentUser.classRoom) || '---')));
+            const SB = subjectNow(), SU = (isParent && SB.user) ? SB.user : currentUser;
+            meta.appendChild(mk('div', '', 'الاسم: ' + (SU.fullName || '')));
+            meta.appendChild(mk('div', '', 'الصف: ' + (SU.grade || '---')));
+            meta.appendChild(mk('div', '', 'الفصل: ' + (shortClassIdx(SU.classRoom) || '---')));
             cert.appendChild(meta);
             const table = mk('table'); const tb = mk('tbody');
             document.querySelectorAll('#termResultBody tr').forEach(tr => {
@@ -2110,8 +2116,9 @@
 
             const seenT = seenGet('seenTerms'); if (!seenT.includes(term)) { seenT.push(term); seenSet('seenTerms', seenT); setDot('navDot_' + term, 0); }
             const isParent = currentUser.role === 'parent';
-            const idVal = isParent ? currentUser.linkedStudentCode : currentUser.nationalId;
-            const nameVal = isParent ? currentUser.linkedStudentCode : currentUser.fullName;
+            const SB = subjectNow();
+            const idVal = isParent ? (SB.code || currentUser.linkedStudentCode) : currentUser.nationalId;
+            const nameVal = isParent ? ((SB.user && SB.user.fullName) || SB.code || currentUser.linkedStudentCode) : currentUser.fullName;
             const base = 'termResults/' + term;
 
             Promise.all([
@@ -2164,5 +2171,480 @@
         window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
     }
     </script>
+<style id="polishCss">
+/* ===== أيقونات SVG موحدة ===== */
+.ico { width: 1.15em; height: 1.15em; display: inline-block; vertical-align: -0.2em; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.sidebar-icon .ico { width: 22px; height: 22px; vertical-align: middle; }
+.dash-ic .ico, .s-ic .ico { width: 28px; height: 28px; color: #0284C7; }
+.stat-card.alert .s-ic .ico { color: #DC2626; }
+.bn-btn .ic .ico { width: 23px; height: 23px; }
+.home-shortcuts button .ico { width: 18px; height: 18px; margin-left: 6px; }
+/* ===== انتقالات ناعمة ===== */
+@keyframes viewIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.view-section, .auth-page-view, #newsHomeContainer, .admin-section.active { animation: viewIn .38s cubic-bezier(.2,.8,.2,1) backwards; }
+@media (prefers-reduced-motion: reduce) { .view-section, .auth-page-view, #newsHomeContainer, .admin-section.active { animation: none; } }
+/* ===== أخطاء داخل الحقول ===== */
+.form-group.has-err .form-control, .form-group.has-err input, .form-group.has-err select { border-color: #DC2626 !important; background: #FEF2F2 !important; box-shadow: 0 0 0 4px rgba(220,38,38,.12) !important; }
+.field-err { color: #B91C1C; font-size: 12.5px; font-weight: 800; margin-top: 6px; display: flex; align-items: center; gap: 6px; animation: viewIn .25s backwards; }
+.field-err::before { content: '!'; width: 16px; height: 16px; border-radius: 50%; background: #DC2626; color: #fff; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+@keyframes shakeX { 0%,100% { transform: none; } 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+.form-group.shake { animation: shakeX .4s; }
+/* ===== قوة كلمة المرور ===== */
+.pw-meter { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; margin-top: 8px; }
+.pw-meter .bar { height: 6px; border-radius: 6px; background: #E2E8F0; overflow: hidden; }
+.pw-meter .bar i { display: block; height: 100%; width: 0; border-radius: 6px; transition: width .3s, background .3s; }
+.pw-meter span { font-size: 12px; font-weight: 800; min-width: 52px; text-align: left; color: #64748B; }
+/* ===== علامة النجاح المتحركة ===== */
+.ok-check { width: 26px; height: 26px; display: block; }
+.ok-check circle { fill: none; stroke: #10B981; stroke-width: 3; stroke-dasharray: 76; stroke-dashoffset: 76; animation: okDraw .5s .05s forwards ease-out; transform-origin: center; }
+.ok-check path { fill: none; stroke: #10B981; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 26; stroke-dashoffset: 26; animation: okDraw .35s .4s forwards ease-out; }
+@keyframes okDraw { to { stroke-dashoffset: 0; } }
+/* ===== رسم الدرجات ===== */
+.gbar-row { cursor: pointer; position: relative; }
+.gbar-track { height: 16px; position: relative; overflow: visible !important; background: linear-gradient(180deg,#E2E8F0,#EEF2F7); box-shadow: inset 0 1px 3px rgba(15,23,42,.12); }
+.gbar-fill { position: relative; }
+.gbar-fill.zero::after { display: none; }
+.gbar-fill::after { content: ''; position: absolute; left: -2px; top: 50%; width: 20px; height: 20px; margin-top: -10px; border-radius: 50%; background: #fff; border: 4px solid currentColor; box-shadow: 0 3px 8px rgba(15,23,42,.25); transition: transform .2s; }
+.gbar-fill.g { color: #059669; background: linear-gradient(270deg,#34D399,#059669); } .gbar-fill.y { color: #D97706; background: linear-gradient(270deg,#FDE68A,#F59E0B); } .gbar-fill.r { color: #DC2626; background: linear-gradient(270deg,#FCA5A5,#DC2626); }
+.gbar-row:hover .gbar-fill::after, .gbar-row.sel .gbar-fill::after { transform: scale(1.18); }
+.gbar-tip { position: absolute; bottom: calc(100% + 4px); background: #0F172A; color: #fff; font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 10px; white-space: nowrap; pointer-events: none; opacity: 0; transform: translateY(4px); transition: all .2s; z-index: 5; left: 50%; translate: -50% 0; }
+.gbar-row:hover .gbar-tip, .gbar-row.sel .gbar-tip { opacity: 1; transform: none; }
+.gbar-row { margin-bottom: 14px !important; }
+/* ===== جداول الأدمن ===== */
+.tbl-wrap { max-height: 72vh; overflow: auto !important; border-radius: 12px; }
+table.zebra { overflow: visible; }
+table.zebra thead th { box-shadow: 0 2px 0 rgba(0,0,0,.08); }
+table thead th { position: sticky; top: 0; z-index: 2; }
+table.zebra tbody tr:nth-child(even) td { background: #F1F7FC; }
+table.zebra tbody tr:hover td { background: #E0F2FE; }
+table.zebra th.sortable { cursor: pointer; user-select: none; white-space: nowrap; }
+table.zebra th.sortable::after { content: ' ⇅'; opacity: .45; font-size: .85em; }
+table.zebra th.sortable.asc::after { content: ' ▲'; opacity: 1; } table.zebra th.sortable.desc::after { content: ' ▼'; opacity: 1; }
+/* ===== سحب للتحديث ===== */
+#ptr { opacity: 0; position: fixed; top: 0; left: 50%; z-index: 7000; transform: translate(-50%, -70px); width: 44px; height: 44px; border-radius: 50%; background: #fff; box-shadow: 0 8px 22px rgba(15,23,42,.3); display: flex; align-items: center; justify-content: center; color: #0284C7; font-size: 20px; transition: transform .2s; pointer-events: none; }
+#ptr.spin svg { animation: ptrSpin .8s linear infinite; } @keyframes ptrSpin { to { transform: rotate(360deg); } }
+/* ===== حالات فاضية أوسع ===== */
+.empty-state svg { max-width: 100%; }
+.empty-state { text-align: center; padding: 22px 14px; color: #64748B; font-weight: 700; line-height: 1.9; font-size: 13.5px; }
+.empty-state svg { width: 104px; height: 88px; display: block; margin: 0 auto 6px; }
+td .empty-state { padding: 14px 10px; }
+</style>
+<script id="polishJs">
+(function () {
+  'use strict';
+  const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const haptic = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+
+  /* ===== 3) أيقونات SVG ===== */
+  const P = {
+    home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    cal: '<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><circle cx="17.5" cy="9" r="2.8"/><path d="M17 14c3 0 5 2 5 5"/>',
+    cap: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/>',
+    trophy: '<path d="M8 4h8v6a4 4 0 0 1-8 0z"/><path d="M8 6H4c0 3 1.5 4.5 4 5M16 6h4c0 3-1.5 4.5-4 5M12 14v4M8 21h8M10 18h4"/>',
+    mega: '<path d="M3 10v4a1 1 0 0 0 1 1h3l8 4V5L7 9H4a1 1 0 0 0-1 1z"/><path d="M19 9c1.3 1.3 1.3 4.7 0 6"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    board: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M7 9h5M7 12h8"/>',
+    inbox: '<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>',
+    folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+    doc: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>'
+  };
+  const MAP = { '🏠': 'home', '📊': 'chart', '📅': 'cal', '📨': 'mail', '👤': 'user', '👥': 'users', '👪': 'users', '🎓': 'cap', '🏆': 'trophy', '📢': 'mega', '🔑': 'key', '🌐': 'globe', '👨‍🏫': 'board', '📥': 'inbox', '📁': 'folder', '🛡️': 'shield', '🧾': 'doc' };
+  const svg = n => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + P[n] + '</svg>';
+  window.iconSvg = svg;
+  function swapIcons() {
+    $$('.sidebar-icon, .dash-ic, .s-ic, .bn-btn .ic').forEach(el => {
+      if (el.querySelector('svg')) return;
+      const t = el.textContent.trim(); if (MAP[t]) el.innerHTML = svg(MAP[t]);
+    });
+    $$('.home-shortcuts button').forEach(b => {
+      if (b.querySelector('svg')) return;
+      const m = b.textContent.trim().match(/^(\S+)\s+(.*)$/); if (m && MAP[m[1]]) b.innerHTML = svg(MAP[m[1]]) + m[2];
+    });
+  }
+  swapIcons();
+  new MutationObserver(() => { clearTimeout(swapIcons._t); swapIcons._t = setTimeout(swapIcons, 60); }).observe(document.body, { childList: true, subtree: true });
+
+  /* ===== 1) عدّ الأرقام ===== */
+  const CU = ['summaryTotal', 'summaryPercentage', 'lblAbsenceCountText', 'dashAttVal', 'dashTkVal', 'dashTermVal', 'stStudents', 'stParents', 'stTeachers', 'stTickets', 'stAbsent'];
+  function toLatin(s) { return String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }
+  function countUp(el) {
+    if (el.__cuBusy) return;
+    const txt = el.textContent; if (txt === el.__cuLast) return;
+    const m = toLatin(txt).match(/\d+(?:\.\d+)?/); el.__cuLast = txt;
+    if (!m) return;
+    const target = parseFloat(m[0]); if (!(target > 0) || target > 100000) return;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const dec = (m[0].split('.')[1] || '').length, start = performance.now(), dur = 800;
+    el.__cuBusy = true;
+    const idx = toLatin(txt).indexOf(m[0]);
+    const step = now => {
+      const k = Math.min(1, (now - start) / dur), e = 1 - Math.pow(1 - k, 3), v = target * e;
+      if (k < 1) { el.textContent = txt.slice(0, idx) + v.toFixed(dec) + txt.slice(idx + m[0].length); requestAnimationFrame(step); }
+      else { el.textContent = txt; el.__cuBusy = false; }
+    };
+    requestAnimationFrame(step);
+  }
+  CU.forEach(id => { const el = document.getElementById(id); if (!el) return; new MutationObserver(() => countUp(el)).observe(el, { childList: true, characterData: true, subtree: true }); countUp(el); });
+
+  /* ===== علامة النجاح + اهتزاز ===== */
+  if (typeof window.showToast === 'function') {
+    const _t = window.showToast;
+    window.showToast = function (msg, icon) {
+      _t.apply(this, arguments);
+      const ic = document.getElementById('toastIcon');
+      if (ic && (icon === undefined || icon === '✅')) { ic.innerHTML = '<svg class="ok-check" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12"/><path d="M8.5 14.5l4 4 7-8"/></svg>'; haptic(18); }
+      else if (icon === '❌' || icon === '⚠️') haptic([30, 40, 30]);
+    };
+  }
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.btn-submit, .bn-btn, .gb-btn, .btn-header-primary')) haptic(10); }, true);
+
+  /* ===== 6) أخطاء داخل الحقول ===== */
+  document.addEventListener('submit', e => { window.__lastForm = e.target; }, true);
+  function clearErr(root) { $$('.has-err', root || document).forEach(g => g.classList.remove('has-err', 'shake')); $$('.field-err', root || document).forEach(x => x.remove()); }
+  const norm = t => String(t || '').replace(/\(.*?\)/g, '').replace(/[:：*]/g, '').replace(/\s+/g, ' ').trim();
+  function findGroup(form, msg) {
+    const groups = $$('.form-group', form).filter(g => g.offsetParent !== null && g.querySelector('input,select,textarea'));
+    const hints = [];
+    if (/تليفون|هاتف|محمول/.test(msg)) hints.push('المحمول', 'الهاتف', 'التليفون');
+    if (/إيميل|بريد/.test(msg)) hints.push('البريد', 'الإيميل');
+    for (const g of groups) {
+      const l = g.querySelector('label'); if (!l) continue; const t = norm(l.textContent); if (!t) continue;
+      if (msg.indexOf(t) > -1 || hints.some(h => t.indexOf(h) > -1)) return g;
+    }
+    return null;
+  }
+  if (typeof window.validateAll === 'function') {
+    window.validateAll = function (list) {
+      const bad = list.find(x => x); const form = window.__lastForm && document.contains(window.__lastForm) ? window.__lastForm : (document.activeElement && document.activeElement.closest ? document.activeElement.closest('form') : null);
+      if (form) clearErr(form);
+      if (!bad) return true;
+      const g = form ? findGroup(form, bad) : null;
+      if (!g) { window.showToast(bad, '⚠️'); return false; }
+      g.classList.add('has-err'); const d = document.createElement('div'); d.className = 'field-err'; d.textContent = bad; g.appendChild(d);
+      g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake');
+      const inp = g.querySelector('input,select,textarea'); if (inp) { try { inp.focus({ preventScroll: true }); } catch (x) {} g.scrollIntoView({ behavior: 'smooth', block: 'center' }); const clr = () => { clearErr(g.parentNode); inp.removeEventListener('input', clr); }; inp.addEventListener('input', clr); }
+      haptic([30, 40, 30]); return false;
+    };
+  }
+
+  /* ===== 7) قوة كلمة المرور ===== */
+  function attachMeter(id) {
+    const inp = document.getElementById(id); if (!inp || inp.__pm) return; inp.__pm = 1;
+    const host = inp.closest('.login-field') || inp; const box = document.createElement('div'); box.className = 'pw-meter'; box.innerHTML = '<div class="bar"><i></i></div><span></span>';
+    host.parentNode.insertBefore(box, host.nextSibling);
+    const bar = box.querySelector('i'), lab = box.querySelector('span');
+    inp.addEventListener('input', () => {
+      const v = inp.value; let s = 0; if (v.length >= 6) s++; if (v.length >= 9) s++; if (/[A-Za-z]/.test(v) && /\d/.test(v)) s++; if (/[^A-Za-z0-9]/.test(v) || (/[A-Z]/.test(v) && /[a-z]/.test(v))) s++;
+      if (!v) s = -1;
+      const cfg = s < 0 ? [0, '#E2E8F0', ''] : s <= 1 ? [30, '#DC2626', 'ضعيفة'] : s === 2 ? [60, '#F59E0B', 'متوسطة'] : s === 3 ? [85, '#10B981', 'قوية'] : [100, '#059669', 'ممتازة'];
+      bar.style.width = cfg[0] + '%'; bar.style.background = cfg[1]; lab.textContent = cfg[2]; lab.style.color = cfg[1];
+    });
+  }
+  ['signUpPassword', 'newPasswordInput', 'profileNewPassword'].forEach(attachMeter);
+
+  /* ===== 8) جداول الأدمن: تلوين + ترتيب ===== */
+  function prepTables() {
+    $$('table').forEach(t => {
+      if (t.closest('.cur-table') || t.classList.contains('cur-table') || t.__zb) return; t.__zb = 1;
+      const hasInputs = !!t.querySelector('tbody input, tbody select');
+      t.classList.add('zebra'); const w = t.parentNode; if (w && /overflow-x:\s*auto/.test(w.getAttribute('style') || '')) w.classList.add('tbl-wrap');
+      if (!hasInputs) $$('thead th', t).forEach(th => th.classList.add('sortable'));
+    });
+  }
+  document.addEventListener('click', e => {
+    const th = e.target.closest && e.target.closest('table.zebra th.sortable'); if (!th) return;
+    const table = th.closest('table'), idx = Array.from(th.parentNode.children).indexOf(th), tb = table.tBodies[0]; if (!tb) return;
+    const dir = th.classList.contains('asc') ? -1 : 1; $$('th', table).forEach(x => x.classList.remove('asc', 'desc')); th.classList.add(dir === 1 ? 'asc' : 'desc');
+    const rows = Array.from(tb.rows).filter(r => r.cells.length > idx && r.cells.length === table.tHead.rows[0].cells.length);
+    const val = r => r.cells[idx].textContent.trim();
+    rows.sort((a, b) => { const x = val(a), y = val(b), nx = parseFloat(toLatin(x)), ny = parseFloat(toLatin(y)); return (!isNaN(nx) && !isNaN(ny) ? nx - ny : x.localeCompare(y, 'ar')) * dir; });
+    rows.forEach(r => tb.appendChild(r));
+  });
+  prepTables(); new MutationObserver(() => { clearTimeout(prepTables._t); prepTables._t = setTimeout(prepTables, 120); }).observe(document.body, { childList: true, subtree: true });
+
+  /* ===== 2) رسم الدرجات ===== */
+  if (typeof window.renderGradesChart === 'function' && typeof window.subMax === 'function') {
+    window.renderGradesChart = function (subjects, userGrades) {
+      const box = document.getElementById('gradesChart');
+      if (!box || !subjects.length) { if (box) box.style.display = 'none'; return; }
+      box.textContent = '';
+      const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+      const tt = mk('div', 'gchart-title'); tt.innerHTML = svg('chart') + ' مستواك في كل مادة'; box.appendChild(tt);
+      const fills = [];
+      subjects.forEach(sub => {
+        const d = userGrades[sub.id] || {}, mx = window.subMax(sub) || 100;
+        const raw = (Number(d.termWork) || 0) + (Number(d.weekly) || 0) + (Number(d.exam) || 0);
+        const pct = Math.max(0, Math.min(100, Math.round((raw / mx) * 100)));
+        const lvl = pct >= 85 ? 'ممتاز' : pct >= 75 ? 'جيد جداً' : pct >= 65 ? 'جيد' : pct >= 50 ? 'مقبول' : 'يحتاج مجهود';
+        const row = mk('div', 'gbar-row'); row.setAttribute('tabindex', '0');
+        row.appendChild(mk('div', 'gbar-name', sub.name));
+        const track = mk('div', 'gbar-track'), fill = mk('div', 'gbar-fill ' + (pct >= 85 ? 'g' : pct >= 50 ? 'y' : 'r'));
+        track.appendChild(fill); row.appendChild(track); row.appendChild(mk('div', 'gbar-val', raw + '/' + mx));
+        const tip = mk('div', 'gbar-tip', sub.name + ': ' + raw + ' من ' + mx + ' (' + pct + '%) — ' + lvl); row.appendChild(tip);
+        row.addEventListener('click', () => { const was = row.classList.contains('sel'); $$('.gbar-row.sel', box).forEach(r => r.classList.remove('sel')); if (!was) row.classList.add('sel'); });
+        box.appendChild(row); fills.push([fill, pct]);
+      });
+      const lg = mk('div', 'gchart-legend');
+      [['#10B981', '85 فأكثر'], ['#F59E0B', '50 - 84'], ['#DC2626', 'أقل من 50']].forEach(([c, t]) => { const sp = mk('span'); const i = mk('i'); i.style.background = c; sp.appendChild(i); sp.appendChild(document.createTextNode(' ' + t)); lg.appendChild(sp); });
+      box.appendChild(lg); box.style.display = 'block';
+      requestAnimationFrame(() => requestAnimationFrame(() => fills.forEach(([f, t]) => { if (!t) f.classList.add('zero'); f.style.width = (t ? Math.max(t, 6) : 0) + '%'; })));
+    };
+  }
+
+  /* ===== 9) حالات فاضية ===== */
+  const ART = {
+    calendar: '<svg viewBox="0 0 120 100"><rect x="20" y="18" width="80" height="70" rx="12" fill="#E0F2FE" stroke="#0284C7" stroke-width="3"/><path d="M20 38h80" stroke="#0284C7" stroke-width="3"/><path d="M42 10v14M78 10v14" stroke="#0284C7" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="63" r="12" fill="#7DD3FC"/><path d="M54 63l4 4 8-8" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    users: '<svg viewBox="0 0 120 100"><circle cx="48" cy="38" r="14" fill="#7DD3FC" stroke="#0284C7" stroke-width="3"/><path d="M20 84c0-16 12-26 28-26s28 10 28 26z" fill="#E0F2FE" stroke="#0284C7" stroke-width="3"/><circle cx="84" cy="44" r="10" fill="#BAE6FD" stroke="#0284C7" stroke-width="3"/><path d="M80 62c14 0 22 8 22 22H84" fill="none" stroke="#0284C7" stroke-width="3" stroke-linecap="round"/></svg>',
+    search: '<svg viewBox="0 0 120 100"><circle cx="52" cy="44" r="26" fill="#E0F2FE" stroke="#0284C7" stroke-width="4"/><path d="M72 64l24 24" stroke="#0284C7" stroke-width="7" stroke-linecap="round"/><path d="M42 44h20" stroke="#0284C7" stroke-width="4" stroke-linecap="round"/></svg>',
+    done: '<svg viewBox="0 0 120 100"><circle cx="60" cy="50" r="34" fill="#D1FAE5" stroke="#10B981" stroke-width="4"/><path d="M44 51l12 12 22-26" fill="none" stroke="#059669" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+  window.emptyArt = (kind, text) => '<div class="empty-state">' + (ART[kind] || '') + text + '</div>';
+  // نحوّل رسائل "لا توجد ..." داخل جداول الأدمن لحالات مرسومة
+  function upgradeEmpty() {
+    $$('td[colspan], .tk-empty, .hm-empty').forEach(el => {
+      if (el.__em || el.querySelector('svg') || el.querySelector('input,button,select')) return;
+      const t = el.textContent.trim(); if (t.length > 90 || !/^(لا توجد|لا يوجد|مفيش)/.test(t)) return;
+      el.__em = 1;
+      const kind = /شكاو|طلبات|👍/.test(t) ? 'done' : /نتائج مطابقة/.test(t) ? 'search' : /حسابات|مدرسين|طلاب/.test(t) ? 'users' : 'calendar';
+      el.innerHTML = '<div class="empty-state">' + ART[kind] + t.replace(/👍/g, '') + '</div>';
+    });
+  }
+  upgradeEmpty(); new MutationObserver(() => { clearTimeout(upgradeEmpty._t); upgradeEmpty._t = setTimeout(upgradeEmpty, 150); }).observe(document.body, { childList: true, subtree: true });
+
+  /* ===== لمسات الموبايل: سحب للتحديث ===== */
+  if ('ontouchstart' in window && !/admin\.html/.test(location.pathname)) {
+    let y0 = 0, pull = 0, active = false;
+    const el = document.createElement('div'); el.id = 'ptr'; el.innerHTML = '<svg class="ico" viewBox="0 0 24 24" style="width:22px;height:22px"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v5h-5"/></svg>'; document.body.appendChild(el);
+    document.addEventListener('touchstart', e => { const sb = document.getElementById('sidebar'); if (window.scrollY <= 0 && !(sb && sb.classList.contains('open')) && e.touches.length === 1) { y0 = e.touches[0].clientY; active = true; pull = 0; } }, { passive: true });
+    document.addEventListener('touchmove', e => { if (!active) return; pull = e.touches[0].clientY - y0; if (pull > 0 && window.scrollY <= 0) { const p = Math.min(pull, 140); el.style.opacity = '1'; el.style.transform = 'translate(-50%,' + (p * .6 - 60) + 'px) rotate(' + p * 3 + 'deg)'; } else { el.style.transform = ''; el.style.opacity = '0'; } }, { passive: true });
+    document.addEventListener('touchend', () => { if (!active) return; active = false; if (pull > 110 && window.scrollY <= 0) { el.classList.add('spin'); el.style.transform = 'translate(-50%,40px)'; haptic(15); setTimeout(() => location.reload(), 450); } else { el.style.transform = ''; el.style.opacity = '0'; } });
+  }
+})();
+</script>
+<style id="familyCss">
+.child-bar { display: none; margin: 0 0 14px; }
+.child-bar.on { display: block; }
+.cb-title { font-size: 12.5px; font-weight: 800; color: #64748B; margin-bottom: 8px; }
+#dashWrap .cb-title { color: #E0F2FE; }
+.cb-row { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; }
+.cb-row::-webkit-scrollbar { display: none; }
+.cb-chip { flex: none; display: inline-flex; align-items: center; gap: 8px; border: 2px solid #BAE6FD; background: #fff; color: #0C4A6E; border-radius: 999px; padding: 7px 14px 7px 8px; font: inherit; font-weight: 800; font-size: 13.5px; cursor: pointer; transition: all .2s; }
+.cb-chip .av { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg,#38BDF8,#0369A1); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; overflow: hidden; }
+.cb-chip .av img { width: 100%; height: 100%; object-fit: cover; }
+.cb-chip small { font-size: 11px; font-weight: 700; color: #64748B; }
+.cb-chip.on { background: linear-gradient(135deg,#0EA5E9,#0369A1); border-color: transparent; color: #fff; box-shadow: 0 8px 18px rgba(2,132,199,.35); }
+.cb-chip.on small { color: #E0F2FE; }
+.cb-chip .cb-dot { width: 11px; height: 11px; border-radius: 50%; background: #EF4444; border: 2px solid #fff; animation: dotPulse 1.8s ease-in-out infinite; flex: none; }
+.cb-chip.add { border-style: dashed; color: #0369A1; background: rgba(255,255,255,.85); padding: 7px 14px; }
+.cb-msg { font-size: 13px; color: #B45309; background: #FEF3C7; border-radius: 12px; padding: 10px 14px; font-weight: 700; margin-bottom: 8px; }
+.bn-btn { position: relative; }
+.bn-btn .nav-dot { position: absolute; top: 0; left: calc(50% + 6px); margin: 0; min-width: 18px; height: 18px; font-size: 10px; padding: 0 4px; }
+#addKidOverlay { position: fixed; inset: 0; z-index: 5500; background: rgba(8,22,40,.62); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 16px; }
+#addKidOverlay.show { display: flex; }
+#addKidOverlay .box { background: #fff; border-radius: 22px; padding: 24px 20px; width: 100%; max-width: 400px; box-shadow: 0 30px 60px rgba(0,0,0,.4); animation: viewIn .3s backwards; }
+#addKidOverlay h3 { margin: 0 0 6px; color: #0C4A6E; font-weight: 900; font-size: 18px; text-align: center; }
+#addKidOverlay p { margin: 0 0 14px; font-size: 13px; color: #64748B; text-align: center; line-height: 1.7; }
+#addKidOverlay .row { display: flex; gap: 8px; margin-top: 14px; }
+#addKidOverlay .row button { flex: 1; height: 48px; border: none; border-radius: 14px; font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; }
+#addKidOverlay .ok { background: linear-gradient(135deg,#0EA5E9,#0369A1); color: #fff; }
+#addKidOverlay .no { background: #E2E8F0; color: #334155; }
+</style>
+<div id="addKidOverlay" role="dialog" aria-modal="true"><div class="box">
+  <h3>إضافة ابن / ابنة</h3>
+  <p>اكتب الرقم القومي (14 رقم) للطالب اللي عايز تضيفه لحسابك، وبعدها تقدر تتنقل بين أولادك بضغطة واحدة.</p>
+  <div class="form-group" style="margin:0"><input type="text" id="addKidInput" class="form-control" inputmode="numeric" maxlength="14" placeholder="الرقم القومي للطالب" autocomplete="off"></div>
+  <div class="row"><button type="button" class="no" onclick="closeAddKid()">إلغاء</button><button type="button" class="ok" id="addKidOk" onclick="submitAddKid()">إضافة</button></div>
+</div></div>
+<script id="familyJs">
+(function () {
+  'use strict';
+  let famFor = null, famP = null, kids = [], activeCode = null, offs = [], watchTag = '', kidOffs = [], kidDirty = {};
+  const $ = id => document.getElementById(id);
+  const isParent = () => !!(currentUser && currentUser.role === 'parent');
+  const kidsQuery = code => db.ref('users').orderByChild('nationalId').equalTo(code);
+  function pickKid(snap, code) { let out = null; snap.forEach(c => { const u = c.val(); if (u && u.role !== 'parent' && !out) out = { key: c.key, user: u, code }; }); return out; }
+
+  window.subjectNow = function () {
+    if (!currentUser) return { key: null, user: null, code: null };
+    if (!isParent()) return { key: currentUserKey, user: currentUser, code: currentUser.nationalId };
+    const k = kids.find(x => x.code === activeCode) || kids[0];
+    return k ? { key: k.key, user: k.user, code: k.code } : { key: null, user: null, code: normKey(currentUser.linkedStudentCode) };
+  };
+
+  function ensureFamily() {
+    if (!currentUser) return Promise.resolve();
+    if (!isParent()) return Promise.resolve();
+    if (famFor === currentUserKey && famP) return famP;
+    famFor = currentUserKey;
+    const codes = Object.keys(currentUser.children || {}).filter(Boolean), prim = normKey(currentUser.linkedStudentCode);
+    const pre = (prim && codes.indexOf(prim) < 0) ? db.ref('users/' + currentUserKey + '/children/' + prim).set(true).then(() => { currentUser.children = Object.assign({}, currentUser.children, { [prim]: true }); codes.push(prim); }).catch(() => {}) : Promise.resolve();
+    famP = pre.then(() => Promise.all(codes.map(c => kidsQuery(c).once('value').then(s => pickKid(s, c)).catch(() => null)))).then(list => {
+      kids = list.filter(Boolean);
+      const saved = lsGet('activeChild_' + currentUserKey);
+      activeCode = kids.some(k => k.code === saved) ? saved : (kids[0] ? kids[0].code : null);
+      renderChildBar();
+    });
+    return famP;
+  }
+  window.ensureFamily = ensureFamily;
+
+  window.fetchSubjectUser = function () {
+    if (!isParent()) return db.ref('users/' + currentUserKey).once('value').then(s => s.exists() ? s.val() : null);
+    return ensureFamily().then(() => { const S = subjectNow(); if (!S.code) return null; return kidsQuery(S.code).once('value').then(s => { const k = pickKid(s, S.code); if (k) { const i = kids.findIndex(x => x.code === S.code); if (i > -1) kids[i] = k; return k.user; } return null; }); });
+  };
+
+  /* ===== شريط الأبناء ===== */
+  function renderChildBar() {
+    document.querySelectorAll('.child-bar').forEach(bar => {
+      bar.textContent = '';
+      if (!isParent()) { bar.classList.remove('on'); return; }
+      bar.classList.add('on');
+      const t = document.createElement('div'); t.className = 'cb-title'; t.textContent = kids.length > 1 ? 'بتتابع مين؟ اضغط على اسم الطالب للتبديل' : 'الطالب اللي بتتابعه'; bar.appendChild(t);
+      if (!kids.length) { const m = document.createElement('div'); m.className = 'cb-msg'; m.textContent = 'لسه مفيش طالب مسجّل بالرقم القومي اللي ربطته. لما الطالب يسجّل حسابه هتظهر بياناته هنا.'; bar.appendChild(m); }
+      const row = document.createElement('div'); row.className = 'cb-row';
+      kids.forEach(k => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'cb-chip' + (k.code === activeCode ? ' on' : '');
+        const av = document.createElement('span'); av.className = 'av'; if (typeof fillAvatar === 'function' && k.user.photo) fillAvatar(av, k.user, ''); else av.textContent = String(k.user.fullName || '؟').trim().charAt(0);
+        const nm = document.createElement('span'); nm.textContent = String(k.user.fullName || '').split(' ').slice(0, 2).join(' ');
+        const sm = document.createElement('small'); sm.textContent = typeof shortClass === 'function' ? (shortClass(k.user.classRoom) || '') : '';
+        b.append(av, nm, sm); if (kidDirty[k.code] && k.code !== activeCode) { const dd = document.createElement('i'); dd.className = 'cb-dot'; b.appendChild(dd); } b.onclick = () => setActiveKid(k.code); row.appendChild(b);
+      });
+      const add = document.createElement('button'); add.type = 'button'; add.className = 'cb-chip add'; add.textContent = '➕ إضافة ابن / ابنة'; add.onclick = openAddKid; row.appendChild(add);
+      bar.appendChild(row);
+    });
+  }
+  function setActiveKid(code) {
+    if (code === activeCode) return;
+    activeCode = code; lsSet('activeChild_' + currentUserKey, code); renderChildBar();
+    const p = $('termResultPanel'); if (p) { p.style.display = 'none'; p.dataset.hasData = '0'; }
+    startWatch(true);
+    const vis = id => { const e = $(id); return e && e.style.display !== 'none' && getComputedStyle(e).display !== 'none'; };
+    if (vis('gradesSection')) loadStudentGradesView();
+    if (vis('attendanceSection')) loadStudentAttendanceView();
+    if (vis('newsHomeContainer')) refreshDashboard();
+    showToast('بتتابع دلوقتي: ' + String((subjectNow().user || {}).fullName || '').split(' ').slice(0, 2).join(' '), '✅');
+  }
+  window.openAddKid = function () { $('addKidInput').value = ''; $('addKidOverlay').classList.add('show'); setTimeout(() => $('addKidInput').focus(), 80); };
+  window.closeAddKid = function () { $('addKidOverlay').classList.remove('show'); };
+  window.submitAddKid = function () {
+    const code = normKey($('addKidInput').value);
+    if (!/^\d{14}$/.test(code)) { showToast('الرقم القومي لازم يكون 14 رقم', '⚠️'); return; }
+    if (kids.some(k => k.code === code)) { showToast('الطالب ده مضاف عندك بالفعل', '⚠️'); return; }
+    const btn = $('addKidOk'); btn.disabled = true;
+    db.ref('users/' + currentUserKey + '/children/' + code).set(true).then(() => kidsQuery(code).once('value')).then(s => {
+      const k = pickKid(s, code);
+      if (!k) { db.ref('users/' + currentUserKey + '/children/' + code).remove().catch(() => {}); showToast('مفيش طالب مسجّل بالرقم ده، اتأكد من الرقم', '❌'); return; }
+      currentUser.children = Object.assign({}, currentUser.children, { [code]: true });
+      kids.push(k); closeAddKid(); setActiveKid(code); showToast('تمت إضافة ' + String(k.user.fullName || '').split(' ')[0], '✅');
+    }).catch(() => showToast('تعذّرت الإضافة، جرّب تاني', '❌')).then(() => { btn.disabled = false; });
+  };
+
+  /* ===== إشعارات الدرجات والغياب ===== */
+  const dots = (ids, v) => ids.forEach(id => setDot(id, v));
+  const jget = k => { try { const v = lsGet(k); return v === null ? null : JSON.parse(v); } catch (e) { return null; } };
+  let gFirst = true, aFirst = true, gData = {}, aUser = null;
+  const gSigs = d => { const o = {}; Object.keys(d || {}).forEach(id => { const x = d[id] || {}; const sg = (Number(x.termWork) || 0) + '|' + (Number(x.weekly) || 0) + '|' + (Number(x.exam) || 0); if (sg !== '0|0|0') o[id] = sg; }); return o; };
+  const gKey = () => 'gseen_' + currentUserKey + '_' + (subjectNow().key || '');
+  const aKey = () => 'aseen_' + currentUserKey + '_' + (subjectNow().key || '');
+  const aSig = u => u ? ((Number(u.absenceCount) || 0) + '|' + (u.attendanceStatus || '') + '|' + (u.absenceDatesLog || '')) : '';
+  function gChanged() { const cur = gSigs(gData), seen = jget(gKey()); if (seen === null) return {}; const ch = {}; Object.keys(cur).forEach(id => { if (cur[id] !== seen[id]) ch[id] = true; }); return ch; }
+  function aChanged() { const seen = lsGet(aKey()); return seen !== null && aSig(aUser) !== seen; }
+  function updateDots() {
+    const n = Object.keys(gChanged()).length; dots(['navDotGr', 'bnDotGr'], n || 0);
+    const a = aChanged(); dots(['navDotAt', 'bnDotAt'], a ? '!' : 0);
+    const dc = $('dashAtt'); if (dc) { const old = dc.querySelector('.nav-dot.att'); if (old) old.remove(); if (a) { const d = document.createElement('span'); d.className = 'nav-dot att'; d.textContent = 'جديد'; dc.appendChild(d); } }
+  }
+  function onGrades(d) {
+    const before = Object.keys(gChanged()).length; gData = d || {};
+    if (jget(gKey()) === null) lsSet(gKey(), JSON.stringify(gSigs(gData)));   // أول مرة: نعتبر الموجود متشاف
+    const n = Object.keys(gChanged()).length;
+    const gs = $('gradesSection'); const open = gs && gs.style.display !== 'none' && getComputedStyle(gs).display !== 'none';
+    if (open && !gFirst && n > 0) { loadStudentGradesView(); }
+    else { updateDots(); if (!gFirst && n > before) showToast('اترصدت درجة جديدة 📊', '✅'); }
+    gFirst = false;
+  }
+  function onAtt(u) {
+    const before = aChanged(); aUser = u;
+    const k = kids.findIndex(x => x.code === subjectNow().code); if (k > -1 && u) kids[k].user = u;
+    if (lsGet(aKey()) === null && u) lsSet(aKey(), aSig(u));
+    const as = $('attendanceSection'); const open = as && as.style.display !== 'none' && getComputedStyle(as).display !== 'none';
+    if (open && !aFirst && aChanged()) { loadStudentAttendanceView(); }
+    else { updateDots(); if (!aFirst && aChanged() && !before) showToast('فيه تحديث جديد في الحضور والغياب 📅', '✅'); }
+    aFirst = false;
+    if (isParent()) fillAttCard();
+    else if (!aFirst) { const nh = $('newsHomeContainer'); if (nh && nh.style.display !== 'none') { const c = $('dashAttVal'); if (c && u) { /* بطاقة الحضور بتتحدّث من refreshDashboard */ } } }
+  }
+  function fillAttCard() {
+    const u = aUser || (subjectNow().user); if (!u || !$('dashAtt')) return;
+    const absent = Number(u.absenceCount) || 0, c = $('dashAtt'); c.classList.remove('good', 'warn', 'bad'); c.classList.add(absent === 0 ? 'good' : (absent < 5 ? 'warn' : 'bad'));
+    $('dashAttVal').textContent = u.attendanceStatus || 'منتظم'; $('dashAttSub').textContent = 'أيام الغياب: ' + absent;
+  }
+  function stopWatch() { offs.forEach(f => { try { f(); } catch (e) {} }); offs = []; kidOffs.forEach(f => { try { f(); } catch (e) {} }); kidOffs = []; kidDirty = {}; watchTag = ''; }
+  // متابعة باقي الأبناء (غير المختار): نقطة حمراء على اسمه + تنبيه
+  function watchOthers() {
+    kidOffs.forEach(f => { try { f(); } catch (e) {} }); kidOffs = []; kidDirty = {};
+    if (!isParent()) return;
+    kids.forEach(k => {
+      if (k.code === activeCode) return;
+      let gd = {}, au = k.user, init = 2;
+      const gk = 'gseen_' + currentUserKey + '_' + k.key, ak = 'aseen_' + currentUserKey + '_' + k.key;
+      const check = () => {
+        const cur = gSigs(gd); if (jget(gk) === null) lsSet(gk, JSON.stringify(cur)); if (lsGet(ak) === null && au) lsSet(ak, aSig(au));
+        const seen = jget(gk) || {}, dirty = Object.keys(cur).some(id => cur[id] !== seen[id]) || (au && lsGet(ak) !== null && aSig(au) !== lsGet(ak));
+        const was = !!kidDirty[k.code]; kidDirty[k.code] = !!dirty; renderChildBar();
+        if (init <= 0 && dirty && !was) showToast('فيه جديد عند ' + String(k.user.fullName || '').split(' ')[0] + ' 🔔', '✅');
+      };
+      const gRef = db.ref('grades/' + k.key), h1 = gRef.on('value', s => { gd = s.val() || {}; if (init > 0) init--; check(); }, () => {});
+      const q = kidsQuery(k.code), h2 = q.on('value', s => { const kk = pickKid(s, k.code); au = kk ? kk.user : au; if (init > 0) init--; check(); }, () => {});
+      kidOffs.push(() => gRef.off('value', h1), () => q.off('value', h2));
+    });
+  }
+  function startWatch(force) {
+    if (!currentUser || currentUser.role === 'teacher') { stopWatch(); return; }
+    const S = subjectNow(); if (!S.key) { stopWatch(); return; }
+    const tag = currentUserKey + '|' + S.key; if (!force && tag === watchTag) return;
+    stopWatch(); watchTag = tag; gFirst = true; aFirst = true; gData = {}; aUser = null; window.__gChanged = null;
+    const gRef = db.ref('grades/' + S.key), h1 = gRef.on('value', s => onGrades(s.val() || {}), () => {}); offs.push(() => gRef.off('value', h1));
+    watchOthers();
+    const q = isParent() ? kidsQuery(S.code) : db.ref('users/' + S.key);
+    const h2 = q.on('value', s => { let u = null; if (isParent()) { const k = pickKid(s, S.code); u = k ? k.user : null; } else u = s.val(); onAtt(u); }, () => {}); offs.push(() => q.off('value', h2));
+  }
+
+  /* ===== ربط بالصفحات الموجودة ===== */
+  const _rd = window.refreshDashboard;
+  window.refreshDashboard = function () {
+    _rd.apply(this, arguments);
+    if (!currentUser) { stopWatch(); renderChildBar(); return; }
+    ensureFamily().then(() => { renderChildBar(); startWatch(); if (isParent()) fillAttCard(); updateDots(); });
+  };
+  const _lg = window.loadStudentGradesView;
+  window.loadStudentGradesView = function () {
+    ensureFamily().then(() => {
+      const cur = gSigs(gData), seen = jget(gKey()); const ch = {};
+      if (seen !== null) Object.keys(cur).forEach(id => { if (cur[id] !== seen[id]) ch[id] = true; });
+      window.__gChanged = ch; lsSet(gKey(), JSON.stringify(cur)); updateDots();
+      _lg();
+    });
+  };
+  const _la = window.loadStudentAttendanceView;
+  window.loadStudentAttendanceView = function () {
+    ensureFamily().then(() => {
+      const was = aChanged(); if (aUser) lsSet(aKey(), aSig(aUser)); updateDots();
+      _la();
+      if (was) setTimeout(() => { const l = $('lblAttendanceStatusText'); if (l && !l.parentNode.querySelector('.new-tag')) { const t = document.createElement('span'); t.className = 'new-tag'; t.textContent = 'تحديث جديد'; l.parentNode.appendChild(t); } }, 400);
+    });
+  };
+  const _lo = window.logoutUser;
+  window.logoutUser = function () { stopWatch(); kids = []; famFor = null; famP = null; activeCode = null; dots(['navDotGr', 'bnDotGr', 'navDotAt', 'bnDotAt'], 0); renderChildBar(); return _lo.apply(this, arguments); };
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && $('addKidOverlay').classList.contains('show')) { e.preventDefault(); submitAddKid(); } else if (e.key === 'Escape') closeAddKid(); });
+})();
+</script>
 </body>
 </html>
