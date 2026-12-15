@@ -262,6 +262,29 @@
         .login-links { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; font-size: 13px; font-weight: 700; color: var(--text-muted); gap: 8px; flex-wrap: wrap; }
         .login-links button { background: none; border: none; color: var(--primary); font-weight: 800; font-size: 13px; cursor: pointer; font-family: inherit; }
         .login-links button:hover { text-decoration: underline; }
+        /* ===== صفحات إنشاء الحساب واستعادة كلمة المرور ===== */
+        #signUpView, #forgotPasswordView { max-width: 760px; margin-left: auto; margin-right: auto; }
+        #forgotPasswordView { max-width: 520px; }
+        #signUpView .btn-back-home, #forgotPasswordView .btn-back-home { position: static; display: inline-block; margin: 0 0 6px; }
+        .au-head { text-align: center; margin-bottom: 20px; }
+        .au-head h2 { font-size: 22px; font-weight: 900; margin: 0 0 6px !important; color: var(--primary-dark); }
+        .au-head p { font-size: 13px; color: var(--text-muted); margin: 0 !important; line-height: 1.7; }
+        .au-badge { width: 70px; height: 70px; margin: 4px auto 12px; border-radius: 22px; display: flex; align-items: center; justify-content: center; font-size: 32px; background: linear-gradient(135deg, #0EA5E9, #0369A1); box-shadow: 0 12px 26px rgba(2,132,199,.33); }
+        .au-badge.gold { background: linear-gradient(135deg, #FBBF24, #D97706); box-shadow: 0 12px 26px rgba(217,119,6,.33); }
+        .role-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #E2E8F0; padding: 5px; border-radius: 16px; margin-bottom: 18px; }
+        .role-seg button { border: none; background: transparent; font: inherit; font-weight: 800; font-size: 14px; color: #475569; padding: 12px 8px; border-radius: 12px; cursor: pointer; transition: all .25s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .role-seg button.on { background: #fff; color: #0369A1; box-shadow: 0 4px 12px rgba(15,23,42,.12); }
+        .au-sec { font-size: 12px; font-weight: 900; color: #0369A1; letter-spacing: .3px; margin: 6px 0 12px; display: flex; align-items: center; gap: 8px; }
+        .au-sec::after { content: ''; flex: 1; height: 1px; background: #CBD5E1; }
+        #signUpView .form-control, #forgotPasswordView .form-control { height: 52px; border-radius: 14px; border: 2px solid #E2E8F0; }
+        #signUpView .form-control:focus, #forgotPasswordView .form-control:focus { border-color: #0284C7; box-shadow: 0 0 0 4px rgba(2,132,199,.15); }
+        #signUpView select.form-control { appearance: none; -webkit-appearance: none; padding-left: 38px; cursor: pointer; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat left 16px center; }
+        #signUpView .form-group label, #forgotPasswordView .form-group label { font-size: 13px; font-weight: 800; color: #334155; margin-bottom: 7px; display: block; }
+        #signUpView .login-field .form-control, #forgotPasswordView .login-field .form-control { padding-right: 44px; }
+        #signUpView .btn-submit, #forgotPasswordView .btn-submit { height: 54px; border-radius: 14px; font-size: 16px; background: linear-gradient(135deg, #FBBF24, #D97706) !important; box-shadow: 0 10px 22px rgba(217,119,6,.32); margin-top: 16px; }
+        .au-note { text-align: center; font-size: 12.5px; color: var(--text-muted); margin-top: 14px; }
+        .au-note button { background: none; border: none; color: var(--primary); font-weight: 800; font-family: inherit; font-size: 12.5px; cursor: pointer; }
+
 
 
         /* ===== تحسينات الشكل: صورة، تحية، حركة، حالات فاضية، رسم الحضور ===== */
@@ -588,7 +611,7 @@
             </div>
 
             <div class="header-actions" id="headerAuthActions">
-                <button onclick="openSignInPage()" class="btn-header btn-header-outline">دخول 🔑</button>
+                <button onclick="openSignInPage()" class="btn-header btn-header-outline">تسجيل الدخول 🔑</button>
                 <button onclick="openSignUpPage()" class="btn-header btn-header-primary">حساب جديد ✨</button>
             </div>
             <div class="header-actions" id="headerUserActions" style="display: none;">
@@ -810,43 +833,53 @@
 
         <div class="auth-page-view" id="forgotPasswordView" style="display: none;">
             <button onclick="openSignInPage()" class="btn-back-home">➡️ العودة لتسجيل الدخول</button>
-            <h2 style="text-align: center; font-size: 20px; font-weight: 900; margin-bottom: 6px; margin-top: 10px;">إعادة تعيين كلمة المرور 🔄</h2>
-            <p style="text-align: center; font-size: 13px; color: var(--text-muted); margin-bottom: 24px;">أدخل الكود أو الرقم القومي ورقم الهاتف المسجل لتعيين كلمة مرور جديدة</p>
+            <div class="au-head">
+                <div class="au-badge gold">🔑</div>
+                <h2>إعادة تعيين كلمة المرور</h2>
+                <p>أدخل الكود أو الرقم القومي ورقم الهاتف المسجل لتعيين كلمة مرور جديدة</p>
+            </div>
 
             <form onsubmit="handleResetPassword(event)">
                 <div class="form-group">
                     <label>الكود أو الرقم القومي</label>
-                    <input type="text" id="resetIdentifierInput" class="form-control" placeholder="أدخل الكود أو الرقم القومي" required>
+                    <div class="login-field"><span class="li">👤</span><input type="text" id="resetIdentifierInput" class="form-control" placeholder="أدخل الكود أو الرقم القومي" required></div>
                 </div>
                 <div class="form-group">
                     <label>رقم المحمول المسجل</label>
-                    <input type="tel" id="resetPhoneInput" class="form-control" placeholder="أدخل رقم الهاتف المسجل بالحساب" required>
+                    <div class="login-field"><span class="li">📱</span><input type="tel" id="resetPhoneInput" class="form-control" placeholder="أدخل رقم الهاتف المسجل بالحساب" required></div>
                 </div>
                 <div class="form-group">
                     <label>كلمة المرور الجديدة</label>
-                    <input type="password" id="newPasswordInput" class="form-control" placeholder="أدخل كلمة المرور الجديدة" required>
+                    <div class="login-field"><span class="li">🔒</span><input type="password" id="newPasswordInput" class="form-control" placeholder="أدخل كلمة المرور الجديدة" required></div>
                 </div>
-                <button type="submit" class="btn-submit" style="background: var(--accent);">تحديث كلمة المرور 💾</button>
+                <button type="submit" class="btn-submit">تحديث كلمة المرور 💾</button>
+                <div class="au-note">تذكرت كلمة المرور؟ <button type="button" onclick="openSignInPage()">تسجيل الدخول</button></div>
             </form>
         </div>
 
         <div class="auth-page-view" id="signUpView">
             <button onclick="showHomePage()" class="btn-back-home">➡️ العودة للرئيسية</button>
-            <h2 style="text-align: center; font-size: 20px; font-weight: 900; margin-bottom: 6px; margin-top: 10px;">إنشاء حساب جديد ✨</h2>
+            <div class="au-head">
+                <div class="au-badge">✨</div>
+                <h2>إنشاء حساب جديد</h2>
+                <p>سجّل بياناتك مرة واحدة وتابع درجاتك وحضورك من أي مكان</p>
+            </div>
 
             <form onsubmit="handleSignUp(event)">
-                <div class="form-group">
-                    <label>اختر نوع الحساب:</label>
-                    <select id="signUpRole" class="form-control" onchange="toggleRoleFields()">
-                        <option value="student">🎓 حساب طالب</option>
-                        <option value="parent">👨‍👩‍👦 حساب ولي أمر (مربوط بالطالب)</option>
-                    </select>
+                <div class="role-seg" role="tablist">
+                    <button type="button" id="roleBtnStudent" class="on" onclick="pickRole('student')">🎓 حساب طالب</button>
+                    <button type="button" id="roleBtnParent" onclick="pickRole('parent')">👨‍👩‍👦 ولي أمر</button>
                 </div>
+                <select id="signUpRole" class="form-control" onchange="toggleRoleFields()" style="display:none">
+                    <option value="student">🎓 حساب طالب</option>
+                    <option value="parent">👨‍👩‍👦 حساب ولي أمر (مربوط بالطالب)</option>
+                </select>
+                <div class="au-sec">البيانات الأساسية</div>
 
                 <div class="form-grid">
                     <div class="form-group" id="groupName"><label>الاسم الرباعي</label><input type="text" id="signUpName" class="form-control" required></div>
                     <div class="form-group" id="groupNationalId"><label>الرقم القومي / الكود</label><input type="text" id="signUpNationalId" class="form-control" required></div>
-                    <div class="form-group"><label>البريد الإلكتروني (Email)</label><input type="email" id="signUpEmail" class="form-control" placeholder="example@mail.com (اختياري)"></div>
+                    <div class="form-group"><label>البريد الإلكتروني <small style="color:#94A3B8;font-weight:700">(اختياري)</small></label><input type="email" id="signUpEmail" class="form-control" placeholder="example@mail.com"></div>
                     
                     <div class="form-group" id="groupGrade"><label>الصف الدراسي</label>
                         <select id="signUpGrade" class="form-control" onchange="updateClassRoomsList()">
@@ -869,10 +902,11 @@
 
                     <div class="form-group" id="groupStudentCodeLink" style="display: none;"><label>كود الطالب المراد ربطه</label><input type="text" id="signUpLinkedStudentCode" class="form-control" placeholder="أدخل كود الطالب أو رقمه القومي"></div>
 
-                    <div class="form-group"><label>رقم المحمول</label><input type="tel" id="signUpPhone" class="form-control" required></div>
-                    <div class="form-group"><label>كلمة المرور</label><input type="password" id="signUpPassword" class="form-control" required></div>
+                    <div class="form-group"><label>رقم المحمول</label><input type="tel" id="signUpPhone" class="form-control" placeholder="01xxxxxxxxx" required></div>
+                    <div class="form-group"><label>كلمة المرور</label><div class="login-field" style="position:relative"><input type="password" id="signUpPassword" class="form-control" placeholder="6 أحرف أو أرقام على الأقل" required style="padding-right:14px;padding-left:44px"><button type="button" class="eye" aria-label="إظهار كلمة المرور" onclick="const i=document.getElementById('signUpPassword');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'👁️':'🙈'">👁️</button></div></div>
                 </div>
-                <button type="submit" class="btn-submit" style="background: var(--accent);">إنشاء الحساب ✨</button>
+                <button type="submit" class="btn-submit">إنشاء الحساب ✨</button>
+                <div class="au-note">عندك حساب بالفعل؟ <button type="button" onclick="openSignInPage()">تسجيل الدخول</button></div>
             </form>
         </div>
 
@@ -1079,6 +1113,12 @@
             });
         }
 
+        function pickRole(r) {
+            document.getElementById('signUpRole').value = r;
+            document.getElementById('roleBtnStudent').classList.toggle('on', r === 'student');
+            document.getElementById('roleBtnParent').classList.toggle('on', r === 'parent');
+            toggleRoleFields();
+        }
         function toggleRoleFields() {
             const role = document.getElementById('signUpRole').value;
             const linkGroup = document.getElementById('groupStudentCodeLink');
@@ -1442,8 +1482,8 @@
                 const np = document.getElementById('newPasswordInput');
                 if (np) { np.required = false; const g = np.closest('.form-group'); if (g) g.style.display = 'none'; }
                 const v = document.getElementById('forgotPasswordView');
-                const h = v.querySelector('h2'); if (h) h.textContent = 'طلب استعادة كلمة المرور 🔄';
-                const p = v.querySelector('p'); if (p) p.textContent = 'اكتب الكود أو الرقم القومي ورقم المحمول المسجل، وهنبعت طلبك للإدارة لتعيين كلمة مرور جديدة ليك.';
+                const h = v.querySelector('h2'); if (h) h.textContent = 'طلب استعادة كلمة المرور';
+                const p = v.querySelector('.au-head p'); if (p) p.textContent = 'اكتب الكود أو الرقم القومي ورقم المحمول المسجل، وهنبعت طلبك للإدارة لتعيين كلمة مرور جديدة ليك.';
                 const b = v.querySelector('button[type=submit]'); if (b) b.textContent = 'إرسال الطلب 📩';
             }
             document.querySelectorAll('.view-section, .auth-page-view, #newsHomeContainer').forEach(el => el.style.display = 'none');
