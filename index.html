@@ -642,16 +642,16 @@
                 <div class="dash-top"><div class="avatar" id="dashAvatar">🎓</div><div class="dash-hello" id="dashHello"></div></div>
                 <div class="dash-grid">
                     <div class="dash-card" id="dashAtt" onclick="checkAuthAndNavigate('attendanceSection')">
-                        <span class="dash-ic">📅</span><div class="dash-lbl">الحضور والغياب</div><div class="dash-val" id="dashAttVal">...</div><div class="dash-sub" id="dashAttSub"></div>
+                        <span class="dash-ic">📅</span><div class="dash-lbl">الحضور والغياب</div><div class="dash-val" id="dashAttVal"><span class="skx h18"></span></div><div class="dash-sub" id="dashAttSub"></div>
                     </div>
                     <div class="dash-card" id="dashTerm" onclick="dashOpenTerm()">
-                        <span class="dash-ic">🏆</span><div class="dash-lbl">نتيجة الترم</div><div class="dash-val" id="dashTermVal">...</div><div class="dash-sub" id="dashTermSub"></div>
+                        <span class="dash-ic">🏆</span><div class="dash-lbl">نتيجة الترم</div><div class="dash-val" id="dashTermVal"><span class="skx h18"></span></div><div class="dash-sub" id="dashTermSub"></div>
                     </div>
                     <div class="dash-card" id="dashTk" onclick="navigateToSection('ticketsSection')">
-                        <span class="dash-ic">📨</span><div class="dash-lbl">الشكاوى</div><div class="dash-val" id="dashTkVal">...</div><div class="dash-sub" id="dashTkSub"></div>
+                        <span class="dash-ic">📨</span><div class="dash-lbl">الشكاوى</div><div class="dash-val" id="dashTkVal"><span class="skx h18"></span></div><div class="dash-sub" id="dashTkSub"></div>
                     </div>
                     <div class="dash-card" id="dashNews" onclick="document.getElementById('newsFeedList').scrollIntoView({behavior:'smooth'})">
-                        <span class="dash-ic">📢</span><div class="dash-lbl">آخر خبر</div><div class="dash-val" id="dashNewsVal">...</div><div class="dash-sub" id="dashNewsSub"></div>
+                        <span class="dash-ic">📢</span><div class="dash-lbl">آخر خبر</div><div class="dash-val" id="dashNewsVal"><span class="skx h18"></span></div><div class="dash-sub" id="dashNewsSub"></div>
                     </div>
                 </div>
             </div>
@@ -706,7 +706,7 @@
 
             <div id="tkPaneList" style="display: none;">
                 <div id="ticketsListContainer">
-                    <p class="tk-empty">جاري تحميل الشكاوى...</p>
+                    <div class="skx-box"><span class="skx h46 w100"></span><span class="skx h46 w100"></span><span class="skx h46 w80"></span></div>
                 </div>
             </div>
         </div>
@@ -775,7 +775,7 @@
                             </tr>
                         </thead>
                         <tbody id="gradesTableBody">
-                            <tr><td colspan="5" style="text-align:center;">جاري تحميل الدرجات الخاصة بك...</td></tr>
+                            <tr class="skx-row"><td><span class="skx h18 w80"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td></tr><tr class="skx-row"><td><span class="skx h18 w80"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td></tr><tr class="skx-row"><td><span class="skx h18 w80"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td></tr><tr class="skx-row"><td><span class="skx h18 w80"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td></tr><tr class="skx-row"><td><span class="skx h18 w80"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -1790,7 +1790,7 @@
         function loadStudentGradesView() {
             const tbody = document.getElementById('gradesTableBody');
             const S = subjectNow(); const gradeName = (S.user && S.user.grade) || currentUser.grade;
-            tbody.innerHTML = '<tr><td colspan="5">جاري التحميل...</td></tr>';
+            tbody.innerHTML = '<tr class="skx-row"><td><span class="skx h18 w80"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td></tr><tr class="skx-row"><td><span class="skx h18 w80"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td></tr><tr class="skx-row"><td><span class="skx h18 w80"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td></tr><tr class="skx-row"><td><span class="skx h18 w80"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td></tr><tr class="skx-row"><td><span class="skx h18 w80"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td><td><span class="skx h18 w50"></span></td></tr>';
             Promise.all([loadCurriculum(gradeName), S.key ? db.ref('grades/' + S.key).once('value') : Promise.resolve({ val: () => ({}) })]).then(([subjects, snap]) => {
                 const userGrades = snap.val() || {};
                 tbody.innerHTML = '';
@@ -1811,7 +1811,7 @@
                     const tag = sub.counted ? '' : `<div class="gtag"><span class="st ${got >= mx / 2 ? 'st-ok' : 'st-bad'}">${got >= mx / 2 ? 'ناجح' : 'راسب'}</span> · غير مضافة للمجموع</div>`;
                     tbody.innerHTML += `
                         <tr>
-                            <td>${esc(sub.name)}${(window.__gChanged && window.__gChanged[sub.id]) ? ' <span class="new-tag">جديد</span>' : ''}${tag}</td>
+                            <td class="subj-cell" style="--sc:${subjColor(sub.name)}">${esc(sub.name)}${(window.__gChanged && window.__gChanged[sub.id]) ? ' <span class="new-tag">جديد</span>' : ''}${tag}</td>
                             <td>${cell(tw, sub.tw)}</td>
                             <td>${cell(wk, sub.wk)}</td>
                             <td>${cell(ex, sub.ex)}</td>
@@ -2644,6 +2644,144 @@ td .empty-state { padding: 14px 10px; }
   const _lo = window.logoutUser;
   window.logoutUser = function () { stopWatch(); kids = []; famFor = null; famP = null; activeCode = null; dots(['navDotGr', 'bnDotGr', 'navDotAt', 'bnDotAt'], 0); renderChildBar(); return _lo.apply(this, arguments); };
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && $('addKidOverlay').classList.contains('show')) { e.preventDefault(); submitAddKid(); } else if (e.key === 'Escape') closeAddKid(); });
+})();
+</script>
+<style id="addon2Css">
+/* ===== هياكل التحميل ===== */
+.skx { display: inline-block; vertical-align: middle; border-radius: 8px; background: linear-gradient(110deg, rgba(148,163,184,.28) 30%, rgba(148,163,184,.14) 50%, rgba(148,163,184,.28) 70%); background-size: 200% 100%; animation: skxSh 1.25s linear infinite; }
+@keyframes skxSh { to { background-position: -200% 0; } }
+.skx.h14 { height: 14px; } .skx.h18 { height: 18px; } .skx.h46 { height: 46px; border-radius: 12px; }
+.skx.w30 { width: 30%; } .skx.w50 { width: 50%; } .skx.w60 { width: 60%; } .skx.w80 { width: 80%; } .skx.w100 { width: 100%; }
+.skx-row td { padding: 14px 10px !important; }
+.skx-box { padding: 6px 2px; } .skx-box .skx { display: block; margin: 10px 0; }
+.dash-card .dash-val .skx { width: 60%; height: 20px; }
+/* ===== أيقونات متحركة ===== */
+@keyframes bellRing { 0%,100% { transform: rotate(0); } 8% { transform: rotate(16deg); } 16% { transform: rotate(-14deg); } 24% { transform: rotate(10deg); } 32% { transform: rotate(-8deg); } 40% { transform: rotate(0); } }
+@keyframes iconPop { 0% { transform: scale(.7); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+.sidebar-item:has(.nav-dot[style*="inline-flex"]) .sidebar-icon .ico,
+.bn-btn:has(.nav-dot[style*="inline-flex"]) .ic .ico,
+.dash-card:has(.nav-dot) .dash-ic .ico { animation: bellRing 2.2s ease-in-out infinite; transform-origin: 50% 12%; }
+.bn-btn.active .ic .ico { animation: iconPop .45s ease-out; }
+.sidebar-item:hover .sidebar-icon .ico, .dash-card:hover .dash-ic .ico { transform: translateY(-2px) scale(1.1); }
+.sidebar-icon .ico, .dash-ic .ico { transition: transform .25s; }
+.sidebar-item:active .sidebar-icon .ico, .bn-btn:active .ic .ico, .dash-card:active .dash-ic .ico { transform: scale(.82); }
+@keyframes shineTxt { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+#summaryGrade.shine { background: linear-gradient(100deg, currentColor 35%, #FDE68A 50%, currentColor 65%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: shineTxt 2.8s linear infinite; }
+/* ===== ألوان المواد ===== */
+.subj-cell { border-right: 5px solid var(--sc, #94A3B8); background: linear-gradient(270deg, color-mix(in srgb, var(--sc, #94A3B8) 12%, transparent), transparent 70%); font-weight: 800; }
+.gbar-row .gbar-name { display: flex; align-items: center; gap: 7px; }
+.gbar-row .gbar-name::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--sc); flex: none; }
+.gbar-fill { background: linear-gradient(270deg, color-mix(in srgb, var(--sc, #0EA5E9) 50%, #fff), var(--sc, #0EA5E9)) !important; color: var(--sc, #0EA5E9) !important; }
+.gbar-val { font-weight: 900; color: var(--sc); }
+/* ===== بطاقة الطالب ===== */
+.idcard-btn { width: 100%; margin: 14px 0 4px; height: 52px; border: none; border-radius: 16px; cursor: pointer; font: inherit; font-weight: 900; font-size: 15px; color: #0C4A6E; background: linear-gradient(135deg, #FDE68A, #F59E0B); box-shadow: 0 10px 22px rgba(245,158,11,.35); display: flex; align-items: center; justify-content: center; gap: 10px; }
+.idcard-btn svg { width: 22px; height: 22px; }
+#idCardOverlay { position: fixed; inset: 0; z-index: 5600; background: rgba(8,22,40,.78); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 14px; flex-direction: column; gap: 14px; }
+#idCardOverlay.show { display: flex; }
+#idCardOverlay .card-wrap { width: 100%; max-width: 520px; animation: viewIn .4s backwards; filter: drop-shadow(0 24px 40px rgba(0,0,0,.45)); }
+#idCardOverlay .card-wrap svg { width: 100%; height: auto; display: block; }
+#idCardOverlay .acts { display: flex; gap: 10px; width: 100%; max-width: 520px; }
+#idCardOverlay .acts button { flex: 1; height: 50px; border: none; border-radius: 14px; font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; }
+#idCardOverlay .save { background: linear-gradient(135deg, #0EA5E9, #0369A1); color: #fff; } #idCardOverlay .close { background: rgba(255,255,255,.92); color: #334155; }
+</style>
+<div id="idCardOverlay" role="dialog" aria-modal="true"><div class="card-wrap" id="idCardWrap"></div><div class="acts"><button type="button" class="save" onclick="saveIdCard()">💾 حفظ كصورة</button><button type="button" class="close" onclick="closeIdCard()">إغلاق</button></div></div>
+<script id="addon2Js">
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  /* ===== 9) ألوان المواد ===== */
+  const SC = [[/التربية الرياضية|بدني/, '#EA580C'], [/رياضيات|حساب|هندسة|جبر/, '#2563EB'], [/عرب/, '#DC2626'], [/علوم|فيزياء|كيمياء|أحياء/, '#059669'], [/إنجليز|انجليز|english|لغة أجنبية/i, '#7C3AED'], [/اجتماع|دراسات|تاريخ|جغراف/, '#B45309'], [/دين|إسلام|اسلام|قرآن|مسيح/, '#0D9488'], [/حاسب|كمبيوتر|تكنولوج|ICT/i, '#0891B2'], [/فني|فنون|رسم|موسيق/, '#DB2777']];
+  window.subjColor = function (name) { name = String(name || ''); for (const [re, c] of SC) if (re.test(name)) return c; return '#64748B'; };
+  const _rc = window.renderGradesChart;
+  if (typeof _rc === 'function') {
+    window.renderGradesChart = function (subjects, userGrades) {
+      _rc.apply(this, arguments);
+      const box = $('gradesChart'); if (!box) return;
+      Array.from(box.querySelectorAll('.gbar-row')).forEach((row, i) => { if (subjects[i]) row.style.setProperty('--sc', window.subjColor(subjects[i].name)); });
+      const lg = box.querySelector('.gchart-legend'); if (lg) { lg.textContent = 'اضغط على أي مادة لتشوف التفاصيل'; lg.style.cssText = 'text-align:center;font-size:12px;color:#64748B;margin-top:6px'; }
+    };
+  }
+  /* ===== شارة تلمع للتقدير الممتاز ===== */
+  const sg = $('summaryGrade');
+  if (sg) new MutationObserver(() => sg.classList.toggle('shine', /ممتاز/.test(sg.textContent))).observe(sg, { childList: true, characterData: true, subtree: true });
+
+  /* ===== 3) بطاقة الطالب الرقمية + QR ===== */
+  function qrMatrix(text) {
+    const data = Array.from(new TextEncoder().encode(text));
+    const V = [null, [16, 10, 1], [28, 16, 1], [44, 26, 1], [64, 18, 2], [86, 24, 2]]; // [data codewords, ec per block, blocks] لمستوى M
+    let ver = 0; for (let v = 1; v <= 5; v++) if (data.length <= V[v][0] - 2) { ver = v; break; }
+    if (!ver) return null;
+    const [dcw, ecn, nb] = V[ver], size = 17 + 4 * ver;
+    let bits = []; const put = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    put(4, 4); put(data.length, 8); data.forEach(b => put(b, 8));
+    for (let i = 0; i < 4 && bits.length < dcw * 8; i++) bits.push(0);
+    while (bits.length % 8) bits.push(0);
+    const cw = []; for (let i = 0; i < bits.length; i += 8) cw.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+    for (let p = 0; cw.length < dcw; p++) cw.push(p % 2 ? 0x11 : 0xEC);
+    // Reed-Solomon
+    const exp = new Array(512), log = new Array(256); let x = 1; for (let i = 0; i < 255; i++) { exp[i] = x; log[x] = i; x <<= 1; if (x & 256) x ^= 0x11D; } for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
+    const mul = (a, b) => (a && b) ? exp[log[a] + log[b]] : 0;
+    let gen = [1]; for (let i = 0; i < ecn; i++) { const n = new Array(gen.length + 1).fill(0); gen.forEach((c, j) => { n[j] ^= c; n[j + 1] ^= mul(c, exp[i]); }); gen = n; }
+    const rs = d => { const r = new Array(ecn).fill(0); d.forEach(b => { const f = b ^ r[0]; r.shift(); r.push(0); if (f) gen.slice(1).forEach((c, j) => { r[j] ^= mul(c, f); }); }); return r; };
+    const per = dcw / nb, blocks = [], ecs = []; for (let i = 0; i < nb; i++) { const d = cw.slice(i * per, (i + 1) * per); blocks.push(d); ecs.push(rs(d)); }
+    const final = []; for (let i = 0; i < per; i++) blocks.forEach(b => final.push(b[i])); for (let i = 0; i < ecn; i++) ecs.forEach(e => final.push(e[i]));
+    const m = Array.from({ length: size }, () => new Array(size).fill(0)), fn = Array.from({ length: size }, () => new Array(size).fill(false));
+    const set = (xx, yy, v) => { m[yy][xx] = v ? 1 : 0; fn[yy][xx] = true; };
+    const finder = (cx, cy) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const xx = cx + dx, yy = cy + dy; if (xx < 0 || yy < 0 || xx >= size || yy >= size) continue; const d = Math.max(Math.abs(dx), Math.abs(dy)); set(xx, yy, d !== 2 && d !== 4); } };
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    for (let i = 0; i < size; i++) { if (!fn[6][i]) set(i, 6, i % 2 === 0); if (!fn[i][6]) set(6, i, i % 2 === 0); }
+    if (ver >= 2) { const c = [6, 4 * ver + 10]; c.forEach(cy => c.forEach(cx => { if (fn[cy][cx]) return; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); })); }
+    const fmt = mask => { const d = (0 << 3) | mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537); const b = ((d << 10) | r) ^ 0x5412; const g = i => ((b >>> i) & 1) === 1;
+      for (let i = 0; i <= 5; i++) set(8, i, g(i)); set(8, 7, g(6)); set(8, 8, g(7)); set(7, 8, g(8)); for (let i = 9; i < 15; i++) set(14 - i, 8, g(i));
+      for (let i = 0; i < 8; i++) set(size - 1 - i, 8, g(i)); for (let i = 8; i < 15; i++) set(8, size - 15 + i, g(i)); set(8, size - 8, true); };
+    fmt(0);
+    let k = 0; for (let right = size - 1; right >= 1; right -= 2) { if (right === 6) right = 5; for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++) { const xx = right - j, up = ((right + 1) & 2) === 0, yy = up ? size - 1 - vert : vert; if (!fn[yy][xx] && k < final.length * 8) { m[yy][xx] = (final[k >>> 3] >>> (7 - (k & 7))) & 1; k++; } } }
+    for (let yy = 0; yy < size; yy++) for (let xx = 0; xx < size; xx++) if (!fn[yy][xx] && (xx + yy) % 2 === 0) m[yy][xx] ^= 1;
+    return m;
+  }
+  window.__qrMatrix = qrMatrix;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function schoolYear() { const d = new Date(), y = d.getFullYear(); return d.getMonth() >= 7 ? y + '/' + (y + 1) : (y - 1) + '/' + y; }
+  function buildCard(u, code) {
+    const m = qrMatrix('SP:' + code), qs = 150, cell = m ? qs / m.length : 0; let qr = '';
+    if (m) m.forEach((row, y) => row.forEach((v, x) => { if (v) qr += '<rect x="' + (x * cell).toFixed(2) + '" y="' + (y * cell).toFixed(2) + '" width="' + (cell + .4).toFixed(2) + '" height="' + (cell + .4).toFixed(2) + '"/>'; }));
+    const logoEl = document.querySelector('.logo-box img'), logo = logoEl ? logoEl.src : '';
+    const photo = (typeof safePhoto === 'function') ? safePhoto(u) : '';
+    const name = esc(u.fullName || ''), grade = esc(u.grade || ''), cls = esc((typeof shortClass === 'function' ? shortClass(u.classRoom) : u.classRoom) || '');
+    const ini = esc(String(u.fullName || '؟').trim().charAt(0));
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" direction="ltr" font-family="Cairo, Tahoma, Arial, sans-serif"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0EA5E9"/><stop offset=".55" stop-color="#0369A1"/><stop offset="1" stop-color="#082F49"/></linearGradient><clipPath id="av"><circle cx="540" cy="172" r="58"/></clipPath></defs>'
+      + '<rect width="640" height="400" rx="30" fill="url(#cg)"/><circle cx="60" cy="40" r="150" fill="#fff" opacity=".07"/><circle cx="620" cy="400" r="190" fill="#fff" opacity=".06"/>'
+      + '<rect x="0" y="0" width="640" height="82" rx="30" fill="#000" opacity=".16"/><rect x="0" y="52" width="640" height="30" fill="#000" opacity=".16"/>'
+      + (logo ? '<image href="' + logo + '" x="566" y="14" width="52" height="52"/>' : '')
+      + '<text x="556" y="42" text-anchor="end" unicode-bidi="plaintext" font-size="26" font-weight="800" fill="#fff">بوابة التعلم الذكي</text><text x="556" y="64" text-anchor="end" unicode-bidi="plaintext" font-size="14" fill="#BAE6FD">بطاقة طالب · ' + schoolYear() + '</text>'
+      + '<circle cx="540" cy="172" r="64" fill="#fff" opacity=".95"/>'
+      + (photo ? '<image href="' + photo + '" x="482" y="114" width="116" height="116" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>' : '<circle cx="540" cy="172" r="58" fill="#E0F2FE"/><text x="540" y="195" text-anchor="middle" font-size="62" font-weight="800" fill="#0369A1">' + ini + '</text>')
+      + '<text x="460" y="158" text-anchor="end" unicode-bidi="plaintext" font-size="34" font-weight="900" fill="#fff">' + name + '</text>'
+      + '<text x="460" y="200" text-anchor="end" unicode-bidi="plaintext" font-size="21" fill="#E0F2FE">' + grade + '</text>'
+      + '<text x="460" y="236" text-anchor="end" unicode-bidi="plaintext" font-size="21" fill="#FDE68A" font-weight="800">الفصل: ' + cls + '</text>'
+      + '<g transform="translate(36,112)"><rect x="-10" y="-10" width="' + (qs + 20) + '" height="' + (qs + 20) + '" rx="16" fill="#fff"/><g fill="#082F49">' + qr + '</g></g>'
+      + '<rect x="0" y="330" width="640" height="70" fill="#000" opacity=".2"/><text x="604" y="372" text-anchor="end" unicode-bidi="plaintext" font-size="20" fill="#fff">الرقم القومي / الكود:</text>'
+      + '<text x="300" y="372" text-anchor="end" font-size="26" font-weight="800" fill="#FDE68A" letter-spacing="2" font-family="monospace">' + esc(code) + '</text></svg>';
+  }
+  let curSvg = '';
+  window.openIdCard = function () {
+    if (!currentUser) return;
+    const S = (typeof subjectNow === 'function') ? subjectNow() : { user: currentUser, code: currentUser.nationalId };
+    const u = S.user; if (!u) { showToast('لسه مفيش بيانات طالب مربوطة', '⚠️'); return; }
+    curSvg = buildCard(u, String(S.code || u.nationalId || ''));
+    $('idCardWrap').innerHTML = curSvg; $('idCardOverlay').classList.add('show');
+  };
+  window.closeIdCard = function () { $('idCardOverlay').classList.remove('show'); };
+  window.saveIdCard = function () {
+    if (!curSvg) return;
+    const img = new Image(); img.onload = () => {
+      const c = document.createElement('canvas'); c.width = 1280; c.height = 800; c.getContext('2d').drawImage(img, 0, 0, 1280, 800);
+      c.toBlob(b => { if (!b) { showToast('تعذر حفظ الصورة', '❌'); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'student-card.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); showToast('تم حفظ البطاقة', '✅'); }, 'image/png');
+    }; img.onerror = () => showToast('تعذر حفظ الصورة', '❌'); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(curSvg);
+  };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeIdCard(); });
+  const grid = document.querySelector('#dashWrap .dash-grid');
+  if (grid) { const b = document.createElement('button'); b.type = 'button'; b.className = 'idcard-btn'; b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><circle cx="9" cy="11" r="2.4"/><path d="M5.5 16.5c.6-1.8 2-2.7 3.5-2.7s2.9.9 3.5 2.7M15 10h4M15 13.5h3"/></svg>بطاقتي الرقمية'; b.onclick = openIdCard; grid.parentNode.insertBefore(b, grid.nextSibling); }
 })();
 </script>
 </body>
