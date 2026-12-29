@@ -1608,7 +1608,7 @@
                         showToast(r.ok, "✅");
                         clearFails(); touchSession();
                         localStorage.setItem('adminPermission', r.perm);
-                        setTimeout(() => { window.location.href = 'admin.html'; }, 800);
+                        setTimeout(() => { try { sessionStorage.setItem('staffTicket', '1'); } catch (e) {} window.location.href = 'admin.html'; }, 800);
                     } else {
                         showToast(r.bad, "⚠️"); registerFail();
                     }
@@ -1650,7 +1650,7 @@
                                 showToast("مرحباً بك يا أستاذنا الفاضل! 👨‍🏫", "🎉");
                                 localStorage.setItem('adminPermission', 'teacher');
                                 localStorage.setItem('teacherData', JSON.stringify(foundUser));
-                                setTimeout(() => { window.location.href = 'admin.html'; }, 800);
+                                setTimeout(() => { try { sessionStorage.setItem('staffTicket', '1'); } catch (e) {} window.location.href = 'admin.html'; }, 800);
                             } else {
                                 showToast("تم تسجيل الدخول بنجاح! أهلاً بك 🌟", "🎉");
                                 setTimeout(() => { showHomePage(); updateHeaderUI(); }, 800);
@@ -1676,7 +1676,7 @@
                 if (['admin', 'control', 'attendance'].indexOf(role) > -1) {
                     showToast("مرحباً بك 🔓", "✅");
                     lsSet('adminPermission', role);
-                    setTimeout(() => { window.location.href = 'admin.html'; }, 800);
+                    setTimeout(() => { try { sessionStorage.setItem('staffTicket', '1'); } catch (e) {} window.location.href = 'admin.html'; }, 800);
                     return true;
                 }
                 return db.ref('users/' + idx.key).once('value').then(s => {
@@ -1688,7 +1688,7 @@
                         showToast("مرحباً بك يا أستاذنا الفاضل! 👨‍🏫", "🎉");
                         localStorage.setItem('adminPermission', 'teacher');
                         localStorage.setItem('teacherData', JSON.stringify(u));
-                        setTimeout(() => { window.location.href = 'admin.html'; }, 800);
+                        setTimeout(() => { try { sessionStorage.setItem('staffTicket', '1'); } catch (e) {} window.location.href = 'admin.html'; }, 800);
                     } else {
                         showToast("تم تسجيل الدخول بنجاح! أهلاً بك 🌟", "🎉");
                         setTimeout(() => { showHomePage(); updateHeaderUI(); }, 800);
@@ -2784,5 +2784,6 @@ td .empty-state { padding: 14px 10px; }
   if (grid) { const b = document.createElement('button'); b.type = 'button'; b.className = 'idcard-btn'; b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><circle cx="9" cy="11" r="2.4"/><path d="M5.5 16.5c.6-1.8 2-2.7 3.5-2.7s2.9.9 3.5 2.7M15 10h4M15 13.5h3"/></svg>بطاقتي الرقمية'; b.onclick = openIdCard; grid.parentNode.insertBefore(b, grid.nextSibling); }
 })();
 </script>
+<script>if (location.hash === '#login') { history.replaceState(null, '', location.pathname); window.addEventListener('load', function () { setTimeout(openSignInPage, 50); }); }</script>
 </body>
 </html>
