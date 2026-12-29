@@ -1126,13 +1126,13 @@
             const primary = gid[0] === 'p', n = Number(gid[1]);
             const core = (id, name) => SUB(id, name, 30, 10, 60, true);
             const extra = (id, name) => SUB(id, name, 30, 10, 60, false);
-            if (primary && n <= 3) return [core('arabic','اللغة العربية'), core('math','الرياضيات'), core('english','اللغة الإنجليزية'), extra('religion','التربية الدينية'), extra('art','التربية الفنية والموسيقية'), extra('pe','التربية الرياضية')];
-            if (primary) return [core('arabic','اللغة العربية'), core('math','الرياضيات'), core('english','اللغة الإنجليزية'), core('science','العلوم'), core('social','الدراسات الاجتماعية'), core('ict','تكنولوجيا المعلومات والمهارات المهنية'), extra('religion','التربية الدينية'), extra('art','التربية الفنية والموسيقية'), extra('pe','التربية الرياضية')];
-            return [core('arabic','اللغة العربية'), core('english','اللغة الإنجليزية'), core('math', gid === 'm1' ? 'الرياضيات (جبر وهندسة)' : 'الرياضيات'), core('science','العلوم'), core('social','الدراسات الاجتماعية'), extra('ict','الحاسب الآلي وتكنولوجيا المعلومات'), extra('religion','التربية الدينية'), extra('art','التربية الفنية'), extra('pe','التربية الرياضية')];
+            if (primary && n <= 3) return [core('arabic','اللغة العربية'), core('math','الرياضيات'), core('english','اللغة الإنجليزية'), extra('connect','اللغة الإنجليزية (Connect Plus)'), extra('religion','التربية الدينية'), extra('pe','التربية الرياضية والصحية'), extra('tokkatsu','أنشطة التوكاتسو')];
+            if (primary) return [core('arabic','اللغة العربية'), core('math','الرياضيات'), core('english','اللغة الإنجليزية'), core('science','العلوم'), core('social','الدراسات الاجتماعية'), extra('connect','اللغة الإنجليزية (Connect Plus)'), extra('ict','تكنولوجيا المعلومات (ICT)'), extra('skills','المهارات المهنية (زراعية / صناعية / اقتصاد منزلي)'), extra('religion','التربية الدينية'), extra('art','التربية الفنية'), extra('pe','التربية الرياضية')];
+            return [core('arabic','اللغة العربية'), core('english','اللغة الإنجليزية'), core('math', gid === 'm1' ? 'الرياضيات (جبر وهندسة)' : 'الرياضيات'), core('science','العلوم'), core('social','الدراسات الاجتماعية'), extra('connect','اللغة الإنجليزية (Connect Plus)'), extra('ict','الحاسب الآلي وتكنولوجيا المعلومات (ICT)'), extra('religion','التربية الدينية'), extra('art','التربية الفنية'), extra('pe','التربية الرياضية')];
         }
         function normSub(s) {
             const num = v => { v = Number(v); return isFinite(v) && v >= 0 ? v : 0; };
-            return { id: String(s.id || ''), name: String(s.name || ''), tw: num(s.tw), wk: num(s.wk), ex: num(s.ex), counted: s.counted !== false };
+            return { id: String(s.id || ''), name: String(s.name || '').replace('التربية الفنية والموسيقية', 'التربية الفنية'), tw: num(s.tw), wk: num(s.wk), ex: num(s.ex), counted: s.counted !== false };
         }
         function subMax(s) { return (s.tw || 0) + (s.wk || 0) + (s.ex || 0); }
         // يرجّع قائمة مواد الصف: المعدّلة من الأدمن لو موجودة، وإلا الافتراضية
@@ -1651,7 +1651,7 @@
             });
         }
 
-        const TEACHER_SUBJECTS = [['arabic','اللغة العربية'],['english','اللغة الإنجليزية'],['math','الرياضيات'],['science','العلوم'],['social','الدراسات الاجتماعية'],['ict','الحاسب الآلي / تكنولوجيا المعلومات'],['religion','التربية الدينية'],['art','التربية الفنية'],['pe','التربية الرياضية']];
+        const TEACHER_SUBJECTS = [['arabic','اللغة العربية'],['english','اللغة الإنجليزية'],['math','الرياضيات'],['science','العلوم'],['social','الدراسات الاجتماعية'],['ict','الحاسب الآلي / تكنولوجيا المعلومات'],['religion','التربية الدينية'],['art','التربية الفنية'],['connect','اللغة الإنجليزية (Connect Plus)'],['tokkatsu','أنشطة التوكاتسو'],['skills','المهارات المهنية'],['pe','التربية الرياضية']];
         function initTeacherForm() {
             const s = document.getElementById('teacherSubject'), g = document.getElementById('teacherGradeSel');
             if (!s || s.options.length > 1) return;
