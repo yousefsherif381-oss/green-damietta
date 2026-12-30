@@ -1126,9 +1126,11 @@
             const primary = gid[0] === 'p', n = Number(gid[1]);
             const core = (id, name) => SUB(id, name, 30, 10, 60, true);
             const extra = (id, name) => SUB(id, name, 30, 10, 60, false);
+            // الإعدادي من 280: أولى وتانية 50% أعمال + 20% أسبوعي + 30% امتحان، وتالتة امتحان فقط
+            const prep = (id, name, m) => gid === 'm3' ? SUB(id, name, 0, 0, m, true) : SUB(id, name, m * 0.5, m * 0.2, m * 0.3, true);
             if (primary && n <= 3) return [core('arabic','اللغة العربية'), core('math','الرياضيات'), core('english','اللغة الإنجليزية'), extra('connect','اللغة الإنجليزية (Connect Plus)'), extra('religion','التربية الدينية'), extra('pe','التربية الرياضية والصحية'), extra('tokkatsu','أنشطة التوكاتسو')];
             if (primary) return [core('arabic','اللغة العربية'), core('math','الرياضيات'), core('english','اللغة الإنجليزية'), core('science','العلوم'), core('social','الدراسات الاجتماعية'), extra('connect','اللغة الإنجليزية (Connect Plus)'), extra('ict','تكنولوجيا المعلومات (ICT)'), extra('skills','المهارات المهنية (زراعية / صناعية / اقتصاد منزلي)'), extra('religion','التربية الدينية'), extra('art','التربية الفنية'), extra('pe','التربية الرياضية')];
-            return [core('arabic','اللغة العربية'), core('english','اللغة الإنجليزية'), core('math', gid === 'm1' ? 'الرياضيات (جبر وهندسة)' : 'الرياضيات'), core('science','العلوم'), core('social','الدراسات الاجتماعية'), extra('connect','اللغة الإنجليزية (Connect Plus)'), extra('ict','الحاسب الآلي وتكنولوجيا المعلومات (ICT)'), extra('religion','التربية الدينية'), extra('art','التربية الفنية'), extra('pe','التربية الرياضية')];
+            return [prep('arabic','اللغة العربية', 80), prep('english','اللغة الإنجليزية', 60), prep('math', gid === 'm1' ? 'الرياضيات (جبر وهندسة)' : 'الرياضيات', 60), prep('science','العلوم', 40), prep('social','الدراسات الاجتماعية', 40), extra('connect','اللغة الإنجليزية (Connect Plus)'), extra('ict','الحاسب الآلي وتكنولوجيا المعلومات (ICT)'), extra('religion','التربية الدينية'), extra('art','التربية الفنية'), extra('pe','التربية الرياضية')];
         }
         function normSub(s) {
             const num = v => { v = Number(v); return isFinite(v) && v >= 0 ? v : 0; };
@@ -1444,7 +1446,7 @@
 
                 subjects.forEach(sub => {
                     const subData = userGrades[sub.id] || { termWork: 0, weekly: 0, exam: 0 };
-                    const inp = (cls, val, mx) => `<input type="number" class="form-control ${cls}" data-sub="${esc(sub.id)}" value="${Number(val) || 0}" min="0" max="${mx}" step="0.5"><small class="gin-max">حتى ${mx}</small>`;
+                    const inp = (cls, val, mx) => !mx ? `<input type="hidden" class="${cls}" data-sub="${esc(sub.id)}" value="0">—` : `<input type="number" class="form-control ${cls}" data-sub="${esc(sub.id)}" value="${Number(val) || 0}" min="0" max="${mx}" step="0.5"><small class="gin-max">حتى ${mx}</small>`;
                     tbody.innerHTML += `
                         <tr>
                             <td><strong>${esc(sub.name)}</strong>${sub.counted ? '' : '<div class="gin-note">غير مضافة للمجموع</div>'}</td>
@@ -2723,6 +2725,125 @@ td .empty-state { padding: 14px 10px; }
     document.addEventListener('touchmove', e => { if (!active) return; pull = e.touches[0].clientY - y0; if (pull > 0 && window.scrollY <= 0) { const p = Math.min(pull, 140); el.style.opacity = '1'; el.style.transform = 'translate(-50%,' + (p * .6 - 60) + 'px) rotate(' + p * 3 + 'deg)'; } else { el.style.transform = ''; el.style.opacity = '0'; } }, { passive: true });
     document.addEventListener('touchend', () => { if (!active) return; active = false; if (pull > 110 && window.scrollY <= 0) { el.classList.add('spin'); el.style.transform = 'translate(-50%,40px)'; haptic(15); setTimeout(() => location.reload(), 450); } else { el.style.transform = ''; el.style.opacity = '0'; } });
   }
+})();
+</script>
+<style>
+.ei{display:inline-block;width:1.15em;height:1.15em;vertical-align:-0.22em;margin-inline:.14em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ei-ok{stroke:#16a34a}.ei-no{stroke:#ef4444}.ei-warn{stroke:#f59e0b}
+button .ei-ok,button .ei-no,button .ei-warn,.btn-submit .ei{stroke:currentColor}
+</style>
+<script id="emojiIcons">
+/* يستبدل الإيموجي بأيقونات SVG بنفس لون النص */
+(function () {
+  var C = function (x, y, r) { return 'M' + (x - r) + ' ' + y + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0z'; };
+  var user = C(12, 8, 4) + 'M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7';
+  var users = C(9, 8, 3.5) + 'M2 21c0-4 3-6.5 7-6.5s7 2.500 7 6.500M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.800c2.500.8 4 3 4 6.200';
+  var doc = 'M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7';
+  var P = {
+    '🎬': 'M3 5h18v14H3zM10 9l5 3-5 3z',
+    '📚': 'M4 19V5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0 0 4h14M8 7h8',
+    '✏': 'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4',
+    '🎓': 'M2 9l10-5 10 5-10 5zM6 11.5V16c3.500 3 8.500 3 12 0v-4.500M22 9v6',
+    '🔬': 'M9 3h6M10 3v6L5 19a1.500 1.500 0 0 0 1.300 2h11.400a1.500 1.500 0 0 0 1.300-2L14 9V3M7.500 15h9',
+    '📐': 'M4 4v16h16zM8 12v4h4',
+    '🏠': 'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6',
+    '📊': 'M4 20h16M7 17v-6M12 17V5M17 17v-9',
+    '📅': 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',
+    '📨': 'M3 6h18v13H3zM3 7l9 7 9-7', '📩': 'M3 6h18v13H3zM3 7l9 7 9-7', '📭': 'M3 6h18v13H3zM3 7l9 7 9-7',
+    '👤': user, '👨': user, '👩': user, '👦': user,
+    '👥': users, '👪': users,
+    '🗑': 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6',
+    '📌': 'M9 4h6l-1 6 3 3H7l3-3zM12 13v8',
+    '✕': 'M6 6l12 12M18 6L6 18',
+    '🏆': 'M8 4h8v6a4 4 0 0 1-8 0zM8 6H4c0 3 1.500 5 4 5M16 6h4c0 3-1.500 5-4 5M12 14v4M8 21h8M9 18h6',
+    '🎖': C(12, 15, 6) + 'M8.500 10L6 3h4l2 5 2-5h4l-2.500 7',
+    '🌐': C(12, 12, 9) + 'M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+    '📢': 'M4 10v4h3l9 5V5l-9 5zM19 9a4 4 0 0 1 0 6M8 15l1 5h2',
+    '☰': 'M4 7h16M4 12h16M4 17h16',
+    '🔑': C(8, 15, 4) + 'M11 12l9-9M16 7l3 3',
+    '🚪': 'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10',
+    '➡': 'M5 12h14M13 6l6 6-6 6',
+    '✍': 'M4 20h16M6 16l1-4 9-9 4 4-9 9z',
+    '📋': 'M6 5h12v16H6zM9 3h6v4H9zM9 12h6M9 16h6',
+    '🔒': 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
+    '🔓': 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 7.500-2',
+    '💻': 'M5 5h14v11H5zM2 20h20',
+    '🚀': 'M21 3L3 10l7 3 3 8zM10 13l5-5',
+    '📸': 'M3 8h4l2-3h6l2 3h4v12H3z' + C(12, 13, 3.5),
+    '🖼': 'M3 5h18v14H3zM3 17l5-5 4 4 3-3 6 6' + C(16, 9, 1.5),
+    '💾': 'M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7',
+    '🖨': 'M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z',
+    '✅': 'M20 6L9 17l-5-5',
+    '❌': 'M6 6l12 12M18 6L6 18',
+    '⚠': 'M12 3l10 18H2zM12 10v5M12 18v.01',
+    '⛔': C(12, 12, 9) + 'M7 12h10',
+    '👁': 'M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z' + C(12, 12, 3),
+    '🙈': 'M3 3l18 18M9.900 5.200A11 11 0 0 1 12 5c6.500 0 10 7 10 7a17 17 0 0 1-3 3.800M6.500 6.500C3.700 8.400 2 12 2 12s3.500 7 10 7a10 10 0 0 0 4-.8M10 10a3 3 0 0 0 4 4',
+    '📱': 'M7 2h10v20H7zM11 18h2',
+    '⏳': 'M6 3h12M6 21h12M7 3c0 5 3 6 5 9-2 3-5 4-5 9M17 3c0 5-3 6-5 9 2 3 5 4 5 9',
+    '⏸': 'M8 5v14M16 5v14',
+    '🕒': C(12, 12, 9) + 'M12 7v5l3 2',
+    '🔔': 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
+    '🏫': 'M3 21h18M5 21V10l7-6 7 6v11M10 21v-5h4v5M12 9v.01',
+    '🏥': 'M5 4h14v17H5zM12 8v6M9 11h6',
+    '🔄': 'M20 11a8 8 0 0 0-14-5L4 8M4 4v4h4M4 13a8 8 0 0 0 14 5l2-2M20 20v-4h-4',
+    '🔍': C(11, 11, 7) + 'M16 16l5 5',
+    '👍': 'M7 11v10H3V11zM7 11l5-8c2 0 3 1.500 2 6h6a2 2 0 0 1 2 2.500l-2 8a2 2 0 0 1-2 1.500H7',
+    '📥': 'M12 3v12M7 10l5 5 5-5M4 20h16',
+    '📁': 'M3 6h6l2 3h10v11H3z', '🗂': 'M3 6h6l2 3h10v11H3z',
+    '🛡': 'M12 3l8 3v5c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10V6z',
+    '🧾': doc, '📝': doc,
+    '➕': 'M12 5v14M5 12h14',
+    '🔢': 'M9 4L7 20M17 4l-2 16M4 9h17M3 15h17',
+    '💡': 'M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2z',
+    '🎲': 'M4 4h16v16H4zM8.500 8.500v.01M15.500 15.500v.01M12 12v.01',
+    '🆕': C(12, 12, 9) + 'M12 8v8M8 12h8'
+  };
+  var DROP = ['✨', '🎉', '🌟', '👋'];          // زينة فقط: تتشال
+  var CLS = { '✅': 'ei-ok', '❌': 'ei-no', '⚠': 'ei-warn', '⛔': 'ei-no' };
+  var keys = Object.keys(P).concat(DROP);
+  var RE = new RegExp('(' + keys.join('|') + ')\\uFE0F?', 'gu');
+  var SKIP = 'script,style,textarea,select,option,svg,title,[contenteditable="true"]';
+  var NS = 'http://www.w3.org/2000/svg';
+
+  function icon(ch) {
+    var s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
+    s.setAttribute('viewBox', '0 0 24 24');
+    s.setAttribute('class', 'ei ' + (CLS[ch] || ''));
+    s.setAttribute('aria-hidden', 'true');
+    p.setAttribute('d', P[ch]);
+    s.appendChild(p);
+    return s;
+  }
+  function swap(node) {
+    var t = node.nodeValue, el = node.parentElement;
+    if (!t || !el || el.closest(SKIP)) return;
+    RE.lastIndex = 0;
+    if (!RE.test(t)) return;
+    var parts = t.split(RE), frag = document.createDocumentFragment();   // الفردي = إيموجي
+    for (var i = 0; i < parts.length; i++) {
+      if (i % 2) { if (P[parts[i]]) frag.appendChild(icon(parts[i])); }
+      else if (parts[i]) frag.appendChild(document.createTextNode(parts[i]));
+    }
+    // داخل flex/grid نحافظ على الأيقونة والنص عنصر واحد
+    if (frag.childNodes.length > 1 && /flex|grid/.test(getComputedStyle(el).display)) {
+      var w = document.createElement('span'); w.appendChild(frag); node.replaceWith(w);
+    } else node.replaceWith(frag);
+  }
+  function walk(root) {
+    if (root.nodeType === 3) return swap(root);
+    if (root.nodeType !== 1) return;
+    var it = document.createTreeWalker(root, 4), list = [], n;
+    while ((n = it.nextNode())) list.push(n);
+    list.forEach(swap);
+  }
+  walk(document.body);
+  new MutationObserver(function (ms) {
+    ms.forEach(function (m) {
+      if (m.type === 'characterData') swap(m.target);
+      else m.addedNodes.forEach(walk);
+    });
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
 })();
 </script>
 </body>
